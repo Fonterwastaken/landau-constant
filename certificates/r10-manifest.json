@@ -1,0 +1,12 @@
+{
+  "name": "R10 refinement certificate",
+  "source_sha256": "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f",
+  "json_sha256": "63229bdf3ef30d65868932739c608581820151357f6dede79ed4571e203c2c86",
+  "gzip_sha256": "7647c2a0700e88b001a616cf754137a518029af461104bc12c30532f7b438beb",
+  "original_zip_sha256": "0f6877b3aeae74628542ee512f53ee42cbb16951e35182e0082678432a7b1783",
+  "source_run": 49649927396,
+  "artifact_id": 16930134019,
+  "target": "5153/10000",
+  "minimum": "135082879847074993075447/262144000000000000000000",
+  "scope": "conditional on upstream analytic proof"
+}

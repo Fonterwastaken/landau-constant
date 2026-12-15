@@ -107,3 +107,7 @@ No peer-reviewed record is claimed.
 R13 structure job 152951567329 passed: 887 root nodes, 444 leaves, 8/8 negative controls. Archived raw JSON SHA-256: 63229bdf3ef30d65868932739c608581820151357f6dede79ed4571e203c2c86. The raw archive independently contains 139 splits, 278 feasible contracted children and 197 refinement terminals (386 unchanged root leaves). The first four R13 Lean lemmas passed in run 49658831538 with standard axioms only. Full scalar replay remains in progress as of this update.
 
 The circular-window audit separately compares the actual cyclic range minimum to a naive signed-integer oracle and tests wrap preservation. The two new Lean lemmas formalize the endpoint-preservation and three-shift logic; analytic angle estimates remain open. No new bound follows from those tests.
+
+## Permanent archive
+
+The R10 witness is preserved as `certificates/r10-tree.json.gz`. Its compressed SHA-256 is `7647c2a0700e88b001a616cf754137a518029af461104bc12c30532f7b438beb`; the uncompressed SHA-256 is `63229bdf3ef30d65868932739c608581820151357f6dede79ed4571e203c2c86`. Extract with `gzip -dc certificates/r10-tree.json.gz > r10-tree.json`. The R13 circular tests passed in job 152954618076; the initial report failed from Python variable shadowing, corrected without changing the assertions.

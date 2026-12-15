@@ -18,3 +18,8 @@ import Landau
 #print axioms Landau.edge_convex_projection
 #print axioms Landau.residual_tail_sq
 #print axioms Landau.rankone_budget
+#print axioms Landau.disk_of_boundary_seed
+#print axioms Landau.disk_of_directional_seed
+#print axioms Landau.admissible_analyticOn_closedBall
+#print axioms Landau.CoverProof.sound
+#print axioms Landau.lowerBound_of_cover

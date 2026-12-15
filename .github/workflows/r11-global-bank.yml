@@ -1,0 +1,44 @@
+name: R11 global adaptive bank replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/r11_global_bank.py'
+      - '.github/workflows/r11-global-bank.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  global-bank:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch hash-pinned upstream verifier
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/main/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
+          echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
+      - name: Download R10 exact adaptive bank
+        uses: actions/download-artifact@v4
+        with:
+          name: r10-adaptive-bank
+          run-id: 49650360401
+          github-token: ${{ github.token }}
+          path: bank
+      - run: python3 -I -B scripts/r11_global_bank.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11-global-bank.json --stop .516
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r11-global-bank
+          path: r11-global-bank.json

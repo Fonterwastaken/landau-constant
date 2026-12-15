@@ -1,0 +1,55 @@
+name: R11 polygon plus PSD dual support
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r11_dual_polygon.py'
+      - '.github/workflows/r11-dual-polygon.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  PYTHONOPTIMIZE: "0"
+jobs:
+  dual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 -m pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          name: r9-regenerated-checkpoint
+          run-id: 49647274030
+          github-token: ${{ github.token }}
+          path: checkpoint
+      - uses: actions/download-artifact@v4
+        with:
+          name: r11-frontier
+          run-id: 49651327936
+          github-token: ${{ github.token }}
+          path: frontier
+      - shell: bash
+        run: |
+          set -euo pipefail
+          f=$(find checkpoint -name c57b_r8_psd_witnesses.json -print -quit)
+          test -n "$f"
+          python3 research/c57b_r11_dual_polygon.py frontier/r11-frontier.json "$f" r11-dual-polygon.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r11-dual-polygon
+          path: r11-dual-polygon.json

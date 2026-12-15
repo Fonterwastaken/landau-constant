@@ -32,6 +32,8 @@ def aggregate(a):
  result={'minimum':str(F(m,DEN)),'minimum_decimal':float(F(m,DEN)),'target_met':F(m,DEN)>=F(a.target),'roots':444,'improved':sum(r['bound']>r['base'] for r in rows),'scalar_new_witnesses':new,'below':{t:sum(F(r['bound'],DEN)<F(t) for r in rows) for t in ['.5154','.5155','.5156','.5157','.5158','.5159','.516','.518','.520']},'worst':[[r['id'],str(F(r['bound'],DEN))] for r in sorted(rows,key=lambda x:x['bound'])[:16]],'scope':'conditional on upstream analytic proof; inherited pinned replay plus new signed scalar witnesses'}
  print('R19 GLOBAL REPLAY PASS',result,flush=True)
  result['leaves']=rows;Path(a.output).write_text(json.dumps(result,indent=2))
+def work(task):return R['worker'](task)
+def verify(pair):return R['verify'](pair)
 def main():
  p=argparse.ArgumentParser()
  for k in ('r18','r18_replay','output'):p.add_argument(k)
@@ -43,12 +45,12 @@ def main():
  R['BASE']=v;tasks=sorted((t for t in M['TASKS'] if t[0]%a.shards==a.shard),key=lambda t:v[t[0]])
  rows=[]
  with mp.get_context('fork').Pool(8) as pool:
-  for row in pool.imap_unordered(R['worker'],tasks,chunksize=1):
+  for row in pool.imap_unordered(work,tasks,chunksize=1):
    rows.append(row)
    if row['tree'] is not None:print('R19 root',row['id'],float(F(row['base'],DEN)),float(F(row['bound'],DEN)),row['evaluations'],flush=True)
  rows.sort(key=lambda r:r['id']);by={r['id']:r for r in rows};req(len(rows)==len(by)==len(tasks),'shard cover')
  with mp.get_context('fork').Pool(8) as pool:
-  checked=list(pool.imap_unordered(R['verify'],[(t,by[t[0]]) for t in tasks],chunksize=1))
+  checked=list(pool.imap_unordered(verify,[(t,by[t[0]]) for t in tasks],chunksize=1))
  req(len(checked)==len(rows) and all(by[i]['bound']==z for i,z,n in checked),'scalar replay')
  result={'shard':a.shard,'shards':a.shards,'prior_pins':PINS,'target':str(F(a.target)),'replay_pass':True,'scalar_new_witnesses':sum(n for i,z,n in checked),'leaves':rows}
  Path(a.output).write_text(json.dumps(result,indent=2));print('R19 SHARD REPLAY PASS',a.shard,len(rows),result['scalar_new_witnesses'],flush=True)

@@ -1,0 +1,33 @@
+name: Reproduce R5 checkpoint
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      PYTHONOPTIMIZE: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python research/c57b_r4_enhanced.py --budget 30000 --log-moments
+      - run: python research/c57b_r5.py --depth 3
+      - run: python research/c57b_r5_focus.py
+      - run: python scripts/check_frontier_hashes.py
+      - run: python scripts/replay_r5.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r5-regenerated-checkpoint
+          path: |
+            research/*frontier.json.gz
+            research/*results.json

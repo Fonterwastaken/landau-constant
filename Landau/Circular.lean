@@ -13,7 +13,7 @@ theorem circular_window_keep {l h a b k n : ℤ}
       k ≤ (if h < a + n then min h b else h) := by
   rcases hmem with hmem | hmem | hmem <;>
     rcases hmem with ⟨ha, hb⟩ <;>
-    split_ifs <;> simp only [max_le_iff, le_min_iff] <;> omega
+    split_ifs <;> (try simp only [max_le_iff, le_min_iff]) <;> omega
 
 /-- With the current interval inside a half turn and the widened anchor
 inside one turn, shifts by two or more full turns cannot intersect. -/

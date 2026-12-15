@@ -30,3 +30,6 @@ import Landau
 #print axioms Landau.disk_subset_of_projected_complement
 #print axioms Landau.circular_window_keep
 #print axioms Landau.circular_window_three_shifts
+#print axioms Landau.certifies_merge
+#print axioms Landau.certifies_split
+#print axioms Landau.certifies_refine

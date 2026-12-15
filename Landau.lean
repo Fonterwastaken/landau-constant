@@ -9,3 +9,4 @@ import Landau.Bridge
 import Landau.Domain
 import Landau.Consolidation
 import Landau.Circular
+import Landau.Solver

@@ -1,0 +1,36 @@
+name: R12 extremal structure exact algebra
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r12_extremal.py'
+      - 'research/R12_STATUS.md'
+      - '.github/workflows/r12.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extremal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Exact Schwarzian recurrence and finite grid tests
+        run: python3 -I -B research/c57b_r12_extremal.py --output r12-extremal.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r12-extremal
+          path: r12-extremal.json

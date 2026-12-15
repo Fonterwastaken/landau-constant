@@ -6,7 +6,7 @@ from pathlib import Path
 EXPECTED='85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f'
 CERT='63229bdf3ef30d65868932739c608581820151357f6dede79ed4571e203c2c86'
 def main():
- p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('certificate');p.add_argument('output');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('certificate');p.add_argument('output');a=p.parse_args();output=a.output
  src=Path(a.source).read_bytes();assert hashlib.sha256(src).hexdigest()==EXPECTED
  cert=Path(a.certificate).read_bytes();assert hashlib.sha256(cert).hexdigest()==CERT
  G=runpy.run_path(a.source)['main'].__globals__
@@ -42,7 +42,7 @@ def main():
     assert l<=x<=y<=h and all(x<=k<=y for k in valid),(n,l,h,a,b,d,valid,x,y)
    wrap_count+=1
  report={'source_sha256':EXPECTED,'certificate_sha256':CERT,'range_min_cases':range_count,'circular_window_cases':wrap_count,'empty_rejected':empty_count,'scope':'finite combinatorial tests only; analytic angle estimates not verified'}
- Path(a.output).write_text(json.dumps(report,indent=2));print('WINDOW AUDIT PASS',report,flush=True)
+ Path(output).write_text(json.dumps(report,indent=2));print('WINDOW AUDIT PASS',report,flush=True)
  # Public, already uploaded research data; log as chunks so a read-only
  # workflow can hand a compressed copy to a maintainer for archival.
  packed=gzip.compress(cert,compresslevel=9,mtime=0)

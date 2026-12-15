@@ -5,6 +5,8 @@ on:
     paths:
       - 'research/c57b_r12_extremal.py'
       - 'research/R12_STATUS.md'
+      - 'research/R12_LOCALIZATION.md'
+      - 'research/c57b_r12_localization.py'
       - '.github/workflows/r12.yml'
   workflow_dispatch:
 permissions:
@@ -29,8 +31,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Exact Schwarzian recurrence and finite grid tests
         run: python3 -I -B research/c57b_r12_extremal.py --output r12-extremal.json
+      - name: Exact finite-window error bounds
+        run: python3 -I -B research/c57b_r12_localization.py --output r12-localization.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: r12-extremal
-          path: r12-extremal.json
+          path: |
+            r12-extremal.json
+            r12-localization.json

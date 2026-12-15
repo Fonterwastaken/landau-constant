@@ -25,6 +25,8 @@ def check(box,r,c,rows,M=64,R=Q(13,25),saved=None):
  b=box.tolist();attempted=0;good=0;bad=0;witness=[];minlow=1e9
  for i in range(len(z)):
   j=(i+1)%len(z);v=unit(add(poly[i],poly[j]));assert sq(v)==1
+  # The midpoint need not satisfy the PSD constraints. Check its winding homotopy independently.
+  assert dot(poly[i],v)>0 and dot(poly[j],v)>0
   for k in (i,j):
    const=dot(sub(scale(z[k],r),c),v);w=[fl(T*dot(v,a)) for a in bs[k]];th=ce(D*T*(R+gap-const))+2*D*len(K);raw=sum(min(l*q,h*q) for (l,h),q in zip(b,w));low=raw
    if raw<=th:

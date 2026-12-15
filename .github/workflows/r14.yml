@@ -44,7 +44,10 @@ jobs:
           curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/446dcfe64dc98fa6cf2015844a116bbc12b0162e/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
           echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
       - name: Install LP proposal solver
-        run: python3 -m pip install numpy scipy
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy scipy
+          .venv/bin/python -I -c 'import numpy, scipy'
       - uses: actions/download-artifact@v4
         with:
           name: r10-adaptive-bank
@@ -67,7 +70,7 @@ jobs:
         run: gzip -dc certificates/r10-tree.json.gz > r10-tree.json
       - name: Adaptive global search
         run: |
-          python3 -I -B scripts/r14_solver.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11/r11-global-bank.json r13/r13-audit.json r10-tree.json r14-search.json --target ${{ matrix.target }} --depth ${{ matrix.depth }} --budget ${{ matrix.budget }}
+          .venv/bin/python -I -B scripts/r14_solver.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11/r11-global-bank.json r13/r13-audit.json r10-tree.json r14-search.json --target ${{ matrix.target }} --depth ${{ matrix.depth }} --budget ${{ matrix.budget }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,7 +78,7 @@ jobs:
           path: r14-search.json
       - name: Independent scalar replay of selected witnesses
         run: |
-          python3 -I -B scripts/r14_solver.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11/r11-global-bank.json r13/r13-audit.json r10-tree.json r14-replay.json --target ${{ matrix.target }} --depth ${{ matrix.depth }} --budget ${{ matrix.budget }} --verify r14-search.json
+          .venv/bin/python -I -B scripts/r14_solver.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11/r11-global-bank.json r13/r13-audit.json r10-tree.json r14-replay.json --target ${{ matrix.target }} --depth ${{ matrix.depth }} --budget ${{ matrix.budget }} --verify r14-search.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

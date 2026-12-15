@@ -33,7 +33,10 @@ jobs:
         run: |
           curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/446dcfe64dc98fa6cf2015844a116bbc12b0162e/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
           echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
-      - run: python3 -m pip install numpy scipy
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy scipy
+          .venv/bin/python -I -c 'import numpy, scipy'
       - uses: actions/download-artifact@v4
         with:
           name: r10-adaptive-bank
@@ -54,14 +57,14 @@ jobs:
           path: r13
       - run: gzip -dc certificates/r10-tree.json.gz > r10-tree.json
       - name: Search free normal root certificates
-        run: python3 -I -B scripts/r14_free_normals.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11/r11-global-bank.json r13/r13-audit.json r10-tree.json r14-free.json --target .51535
+        run: .venv/bin/python -I -B scripts/r14_free_normals.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11/r11-global-bank.json r13/r13-audit.json r10-tree.json r14-free.json --target .51535
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: r14-free
           path: r14-free.json
       - name: Replay without LP or normal search
-        run: python3 -I -B scripts/r14_free_normals.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11/r11-global-bank.json r13/r13-audit.json r10-tree.json r14-free-replay.json --target .51535 --verify r14-free.json
+        run: .venv/bin/python -I -B scripts/r14_free_normals.py /tmp/verify_r2.py bank/r10-adaptive-bank.json r11/r11-global-bank.json r13/r13-audit.json r10-tree.json r14-free-replay.json --target .51535 --verify r14-free.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

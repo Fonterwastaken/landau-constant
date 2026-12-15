@@ -1,0 +1,81 @@
+name: R16 square and irregular hyperbolic certificates
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r16_*.py'
+      - 'scripts/r16_merge.py'
+      - '.github/workflows/r16.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  metrics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Exact square comparison
+        run: python3 -B research/c57b_r16_square.py --output r16-square.json
+      - name: Exact perturbation constants, local cusp and finite-window transfer
+        run: python3 -B research/c57b_r16_perturbation.py --output r16-perturbation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r16-metrics
+          path: r16-*.json
+  merge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-search-0.5154
+          run-id: 49661391001
+          github-token: ${{ github.token }}
+          path: search
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-free
+          run-id: 49661390843
+          github-token: ${{ github.token }}
+          path: free
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-replay-0.5154
+          run-id: 49661391001
+          github-token: ${{ github.token }}
+          path: sr
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-free-replay
+          run-id: 49661390843
+          github-token: ${{ github.token }}
+          path: fr
+      - run: python3 -I -B scripts/r16_merge.py search/r14-search.json free/r14-free.json sr/r14-replay.json fr/r14-free-replay.json r16-merge.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r16-merge
+          path: r16-merge.json

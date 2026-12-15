@@ -1,0 +1,41 @@
+name: R10 adaptive PSD bank
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r10_adaptive_bank.py'
+      - '.github/workflows/r10-adaptive-bank.yml'
+  workflow_dispatch:
+permissions: {}
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+jobs:
+  adaptive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch hash-pinned upstream verifier
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/main/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
+          echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
+      - name: Install numerical proposal tools
+        run: python3 -m pip install numpy scipy
+      - name: Adaptively separate PSD cuts and rebuild exact bank
+        run: python3 research/c57b_r10_adaptive_bank.py /tmp/verify_r2.py r10-adaptive-bank.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r10-adaptive-bank
+          path: r10-adaptive-bank.json

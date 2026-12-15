@@ -47,3 +47,5 @@ A seed in the target disk and boundary separation imply disk containment by the 
 ## R9 checkpoint
 
 See [R9 status](research/R9_STATUS.md): 192 rank-one log-moment cuts, 2,519 eliminated cells, 894 local certificates at 0.5153 and 356 at 0.520. The latter leaves 104,191 unresolved cells. No new universal lower bound. R9 reproduction in CI includes the mixed-radius tail experiment.
+
+R9 also includes a direct global integrated-log functional benchmark at moment degrees 8, 16 and 32. The strongest verified local arithmetic certificate yields J >= -0.341351, not a Landau radius. A separate hash-pinned workflow benchmarks the published Uyar verifier and ranks its 444 leaves (pending CI).

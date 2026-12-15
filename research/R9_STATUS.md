@@ -21,3 +21,11 @@ For a holomorphic nonconstant f on a neighborhood of a closed disk K, its image 
 ## Reproduce
 
 After R8 reproduction, run c57b_r9.py and c57b_r9_mixed.py. Compare local results with regenerated output; heuristic candidate counts can vary with eigensolver/BLAS. The original frontier archives remain in the downloadable checkpoint. CI must be checked before claiming the new Lean declarations are compiled.
+
+## Direct global log functional (local replay)
+
+Symmetrize h by (h(z)+conj(h(conj(z))))/2 to preserve Re h(t) on real t and the log Bloch constraint. The real log coefficients obey Caratheodory bounds and |c2|<=1. For the linear functional J=integral_0^0.7 Re h(t) dt, optimize its truncated linear part against Toeplitz PSD rank-one cuts at nine radii, then subtract an exact bound on the log-series tail. Nonnegative rational LP dual weights provide an exact global lower bound on J independently of optimizer convergence. Degrees 8, 16, 32 gave respectively J >= -0.456727, -0.358206, -0.341351. Tail upper bounds 0.075514918, 0.003085821, 0.000008839; 6, 14 and 30 active dual weights. All three exact replays passed locally. Degree-32 outer separation did not converge fully within 100 iterations, but feasibility of the dual certificate is independent of convergence. J is not a disk radius and does not by itself improve Landau's bound.
+
+## Benchmark the stronger published method
+
+Ali Uyar (5 Dec 2026), DOI 10.5281/zenodo.24852147, published a standalone verifier with 444 certified leaves and degree-80/100 Toeplitz witnesses. An isolated read-only workflow hash-checks and executes the original verifier, then records exact per-leaf clearance values for prioritizing new work. No third-party source is republished here. CI pending. This is a reproduction, not our own bound.

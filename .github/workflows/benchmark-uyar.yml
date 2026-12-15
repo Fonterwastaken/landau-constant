@@ -1,0 +1,38 @@
+name: Benchmark published Uyar certificate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/benchmark_uyar.py'
+      - '.github/workflows/benchmark-uyar.yml'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Fetch exact public research commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA" || git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch and hash-check published upstream verifier
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/main/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
+          echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
+      - name: Run unmodified published verifier
+        run: python3 -I -B /tmp/verify_r2.py
+      - name: Identify weakest leaves
+        run: python3 -I -B scripts/benchmark_uyar.py /tmp/verify_r2.py uyar-leaves.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uyar-leaf-benchmark
+          path: uyar-leaves.json

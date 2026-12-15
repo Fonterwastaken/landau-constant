@@ -56,6 +56,7 @@ jobs:
       - run: python research/c57b_r8_dual_contour.py
       - run: python research/c57b_r9.py
       - run: python research/c57b_r9_mixed.py
+      - run: python research/c57b_r9_global_moments.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

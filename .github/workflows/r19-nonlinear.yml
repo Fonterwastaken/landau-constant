@@ -1,0 +1,35 @@
+name: R19 nonlinear Liouville comparison
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r19_nonlinear.py'
+      - 'certificates/r19-nonlinear-*.json'
+      - '.github/workflows/r19-nonlinear.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - run: .venv/bin/python -B research/c57b_r19_nonlinear.py certificates/r19-nonlinear-{2,3,4}.json --output r19-nonlinear-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r19-nonlinear
+          path: r19-nonlinear-replay.json

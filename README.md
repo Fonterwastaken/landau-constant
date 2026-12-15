@@ -57,3 +57,7 @@ See [R13 audit ledger](research/R13_AUDIT.md) for frozen inputs, the exact R10 r
 ## R14–R15 checkpoint
 
 R14's full composite scalar replay reached 0.5153202118750371 (run 49661391001, job 152960653211). The separate free-normal certificate reached 0.5153500790220726 (run 49661390843); its 48 new witnesses passed scalar replay, with earlier R10/R11 values inherited and separately scalar-checked by the composite replay. Both bounds remain conditional on the upstream analytic argument. R15 provides an independent fixed-triangular-lattice PDE comparison certificate and a general localization bootstrap, not a new universal lower bound. See [R15 status](research/R15_STATUS.md).
+
+### R18 numerical checkpoint
+
+The targeted global search and exact scalar replay (Actions [49675290511](https://github.com/Fonterwastaken/landau-constant/actions/runs/49675290511)) passed: conditional minimum **67554514615522158441699 / 131072000000000000000000 ≈ 0.515400044368913** over all 444 original roots. All 12 previously weak roots closed; 173 remain below 0.5155. This is not an end-to-end Lean theorem. See [final research roadmap](research/FINAL_ROADMAP.md).

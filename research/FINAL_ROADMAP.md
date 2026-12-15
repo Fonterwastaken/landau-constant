@@ -1,6 +1,6 @@
 # R18–R22: global-bound-first research roadmap
 
-Frozen baseline: R16 exact merge 67551313482972157735971/131072000000000000000000
+Historical baseline: R16 exact merge 67551313482972157735971/131072000000000000000000
 (0.5153756216657421), conditional on upstream analytic proof.
 R17.3–5 all four CI jobs passed; no new universal bound there.
 Targets are gates, not promised results.
@@ -65,7 +65,7 @@ Add nearest-point constraints, distance strata, rotate a nearest
 witness to the positive axis; prove no admissible configuration lost.
 
 B3. Adversarial benchmark: antipodal contacts and off-axis probes,
-non-surrounding contacts with d<1, both gaps 143..150 (missed by
+non-surrounding contacts with d<1, secondary gaps between the applicable R17 cap (128..143) and 150 degrees (missed by
 previous class split), pairs 150..180, degenerate/cocircular cases,
 dense/continuous E. Include regular lattices as controls, not evidence
 of universal coverage. Benchmark .5 baseline separately from .51537.
@@ -164,3 +164,36 @@ witnesses support it; run independent classical-baseline path.
 R20: finish formal analytic/numeric bridge and publish reviewed
 lower bound. R21–22: variational comparison and exact-value research.
 Numerical thresholds are goals, not estimates of guaranteed success.
+
+## Verified execution update — R18A
+
+Actions run 49675290511, job 153009936289: SEARCH PASS and REPLAY PASS.
+All 12 previously weak roots improved in one free-normal evaluation each,
+without new splits. The complete 444-root minimum is now
+67554514615522158441699/131072000000000000000000 = 0.515400044368913...
+(conditional on the upstream analytic argument). Exact scalar replay checked
+12 new witnesses, inherited the previously scalar-replayed cover, and
+reported target_met=True. Certificate JSON SHA256:
+4cddbac9b4cecc703d16d8294e75f4dff277e7471d0be0081b7a123d3a005a2d.
+Below .5154: 0; .5155: 173; .516: 307; .520: 432. Weakest root is now 373.
+The next numerical gate is .5155. Because the stopping threshold and the
+starting centers/profiles changed, the improvement cannot be attributed
+solely to free normals; run a controlled ablation before drawing that conclusion.
+
+## Geometry pilot and methodological decision
+
+Local exact replay of a weighted probe-boundary dual with 24 probes,
+836 candidate boxes, 4520 incidence pairs and 64 panels certified a
+boundary mean of 2821723255841189/250000000000000000 (~.011286893).
+No improvement over C=.51537. A feasible four-box discrete relaxed selection
+has objective 123304123/8000000000 (~.0154130); with the mandatory nearest
+point minorant it has objective 765182471/12800000000 (~.05977988).
+These are feasible objectives of a finite relaxation, not counterexamples
+to the actual covering theorem. The coarse incidence model must be strengthened
+before spending resources on exact MILP or finer PDE meshes. Add nearest-point
+constraints, separation probes, joint feasible cell positions, and stronger
+boundary data. For r=.7,V=.4,C=.51537, required means for .5154,.5155,.516,.518,.520
+are approximately .143794,.144074,.145470,.151042,.156592 respectively.
+A conditional PDE bootstrap can use the stronger replayed R18 baseline only
+in a subsequent, noncircular proof. Independent baseline remains .5 (or a
+separately justified stronger external result).

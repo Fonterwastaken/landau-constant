@@ -1,0 +1,41 @@
+name: R15 certified hyperbolic metrics
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r15_pde.py'
+      - 'research/c57b_r15_localization.py'
+      - 'research/R15_STATUS.md'
+      - '.github/workflows/r15.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Exact PDE interval certificate
+        run: python3 -I -B research/c57b_r15_pde.py --output r15-pde.json
+      - name: Exact localization factors and derivative identity regression
+        run: python3 -I -B research/c57b_r15_localization.py --output r15-localization.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r15-certificates
+          path: |
+            r15-pde.json
+            r15-localization.json

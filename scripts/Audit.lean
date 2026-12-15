@@ -24,3 +24,7 @@ import Landau
 #print axioms Landau.CoverProof.sound
 #print axioms Landau.lowerBound_of_cover
 #print axioms Landau.disk_of_domain_seed
+#print axioms Landau.r10_rational_slack
+#print axioms Landau.exists_shrink_for_strict_target
+#print axioms Landau.budget_step
+#print axioms Landau.disk_subset_of_projected_complement

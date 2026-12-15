@@ -2,7 +2,7 @@
 
 Computational and formal research on the Landau constant (C57b) using Lean 4.
 
-**Open research. No new universal lower bound, exact solution or peer-reviewed novelty is claimed.** The target is LowerBound (13 / 25), not a theorem.
+**Open research.** R10's archived exact replay gives the conditional global lower bound 0.5153002923853874, dependent on the analytic proof of Ali Uyar. No end-to-end Lean theorem, exact solution or peer-reviewed novelty is claimed. The target LowerBound (13 / 25) remains open.
 
 ## Research checkpoint R5
 
@@ -49,3 +49,7 @@ A seed in the target disk and boundary separation imply disk containment by the 
 See [R9 status](research/R9_STATUS.md): 192 rank-one log-moment cuts, 2,519 eliminated cells, 894 local certificates at 0.5153 and 356 at 0.520. The latter leaves 104,191 unresolved cells. No new universal lower bound. R9 reproduction in CI includes the mixed-radius tail experiment.
 
 R9 also includes a direct global integrated-log functional benchmark at moment degrees 8, 16 and 32. The strongest verified local arithmetic certificate yields J >= -0.341351, not a Landau radius. A separate hash-pinned workflow benchmarks the published Uyar verifier and ranks its 444 leaves (pending CI).
+
+## R10–R13 consolidated status
+
+See [R13 audit ledger](research/R13_AUDIT.md) for frozen inputs, the exact R10 result, known proof obligations and reproduction gates. R11's 17 additional polygon certificates are local, not a universal bound. R12 explores the metric extremal formulation; exact algebra tests passed, not the conjecture. R13 runs a separate structural and signed-scalar replay of the archived R10 tree. Check Actions before asserting completion.

@@ -12,3 +12,7 @@ Remaining obligations:
 7. Universal LowerBound (13 / 25), then investigation of the exact value.
 
 A green Lean build verifies only its actual declarations. A numerical replay is not a kernel proof. A frontier with unresolved boxes cannot establish global coverage.
+
+## R13 audit update
+
+The R11 domain lemma passed Lean. The current R10 rational is strictly above 0.5153; the endpoint-attainment issue is avoided by proving the smaller attained-radius target. See [R13 ledger](../research/R13_AUDIT.md) for the actual remaining analytic and certificate-link obligations. No universal LowerBound is proved by the existing supporting lemmas.

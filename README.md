@@ -43,3 +43,7 @@ See [R8 status](research/R8_STATUS.md): 192 rank-one PSD witnesses, 11,490 elimi
 ## R9 analytic bridge
 
 A seed in the target disk and boundary separation imply disk containment by the open mapping theorem and connectedness. This avoids a winding-number calculation for certificates with a known seed. A proof-tree interface makes every impossible leaf, certified leaf, split and contraction explicit. No completed proof tree or new global bound is asserted.
+
+## R9 checkpoint
+
+See [R9 status](research/R9_STATUS.md): 192 rank-one log-moment cuts, 2,519 eliminated cells, 894 local certificates at 0.5153 and 356 at 0.520. The latter leaves 104,191 unresolved cells. No new universal lower bound. R9 reproduction in CI includes the mixed-radius tail experiment.

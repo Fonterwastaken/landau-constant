@@ -1,0 +1,48 @@
+name: R17 forced point angular cover
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r17_forced.py'
+      - 'research/R17_FORCED.md'
+      - '.github/workflows/r17-forced.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [general, "95", "99", contact]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Integer array environment
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - name: Exact continuous gap cover
+        run: .venv/bin/python -B research/c57b_r17_forced.py --case ${{ matrix.case }} --output r17-forced.json
+      - name: Replay saved probe choices
+        run: .venv/bin/python -B research/c57b_r17_forced.py --case ${{ matrix.case }} --verify r17-forced.json --output r17-forced-replay.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r17-forced-${{ matrix.case }}
+          path: r17-forced*.json

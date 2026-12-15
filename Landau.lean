@@ -8,3 +8,4 @@ import Landau.Residual
 import Landau.Bridge
 import Landau.Domain
 import Landau.Consolidation
+import Landau.Circular

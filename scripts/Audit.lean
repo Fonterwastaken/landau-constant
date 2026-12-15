@@ -28,3 +28,5 @@ import Landau
 #print axioms Landau.exists_shrink_for_strict_target
 #print axioms Landau.budget_step
 #print axioms Landau.disk_subset_of_projected_complement
+#print axioms Landau.circular_window_keep
+#print axioms Landau.circular_window_three_shifts

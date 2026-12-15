@@ -1,0 +1,43 @@
+name: R13 circular window and archive audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/r13_window_audit.py'
+      - '.github/workflows/r13-window.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  window:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch immutable upstream source
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/446dcfe64dc98fa6cf2015844a116bbc12b0162e/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
+          echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: r10-tree
+          run-id: 49649927396
+          github-token: ${{ github.token }}
+          path: certificate
+      - run: python3 -I -B scripts/r13_window_audit.py /tmp/verify_r2.py certificate/r10-tree.json r13-window.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r13-window
+          path: r13-window.json

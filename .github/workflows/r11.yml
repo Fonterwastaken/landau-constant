@@ -1,0 +1,73 @@
+name: R11 star polygon contour certificates
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r11_polygon.py'
+      - '.github/workflows/r11.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  PYTHONOPTIMIZE: "0"
+jobs:
+  obstruction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 -m pip install numpy scipy
+      - run: python3 research/c57b_r11_polygon.py --output r11-obstruction.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r11-obstruction
+          path: r11-obstruction.json
+  frontier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 -m pip install numpy scipy
+      - name: Download exact R9 checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: r9-regenerated-checkpoint
+          run-id: 49647274030
+          github-token: ${{ github.token }}
+          path: checkpoint
+      - name: Probe actual unresolved coefficient cells
+        shell: bash
+        run: |
+          set -euo pipefail
+          f=$(find checkpoint -name c57b_r9_pending.npz -print -quit)
+          test -n "$f"
+          python3 research/c57b_r11_polygon.py --frontier "$f" --count 64 --output r11-frontier.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r11-frontier
+          path: r11-frontier.json

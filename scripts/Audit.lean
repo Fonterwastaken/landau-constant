@@ -23,3 +23,4 @@ import Landau
 #print axioms Landau.admissible_analyticOn_closedBall
 #print axioms Landau.CoverProof.sound
 #print axioms Landau.lowerBound_of_cover
+#print axioms Landau.disk_of_domain_seed

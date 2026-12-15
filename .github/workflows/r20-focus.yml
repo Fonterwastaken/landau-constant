@@ -1,0 +1,119 @@
+name: R20 focus unvisited child 429
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/r20_focus.py'
+      - '.github/workflows/r20-focus.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  PYTHONOPTIMIZE: "0"
+jobs:
+  focus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch immutable upstream verifier
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/446dcfe64dc98fa6cf2015844a116bbc12b0162e/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
+          echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy scipy
+          .venv/bin/python -I -c 'import numpy, scipy'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r10-adaptive-bank
+          run-id: 49650360401
+          github-token: ${{ github.token }}
+          path: bank
+      - uses: actions/download-artifact@v4
+        with:
+          name: r11-global-bank
+          run-id: 49651492074
+          github-token: ${{ github.token }}
+          path: r11
+      - uses: actions/download-artifact@v4
+        with:
+          name: r13-scalar
+          run-id: 49658831664
+          github-token: ${{ github.token }}
+          path: r13
+      - run: gzip -dc certificates/r10-tree.json.gz > r10-tree.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-search-0.5154
+          run-id: 49661391001
+          github-token: ${{ github.token }}
+          path: search
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-free
+          run-id: 49661390843
+          github-token: ${{ github.token }}
+          path: free
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-replay-0.5154
+          run-id: 49661391001
+          github-token: ${{ github.token }}
+          path: sr
+      - uses: actions/download-artifact@v4
+        with:
+          name: r14-free-replay
+          run-id: 49661390843
+          github-token: ${{ github.token }}
+          path: fr
+      - uses: actions/download-artifact@v4
+        with:
+          name: r18-targeted
+          run-id: 49675290511
+          github-token: ${{ github.token }}
+          path: r18
+      - uses: actions/download-artifact@v4
+        with:
+          name: r18-replay
+          run-id: 49675290511
+          github-token: ${{ github.token }}
+          path: r18r
+      - uses: actions/download-artifact@v4
+        with:
+          name: r19-global
+          run-id: 49677129545
+          github-token: ${{ github.token }}
+          path: r19
+      - uses: actions/download-artifact@v4
+        with:
+          name: r19-stage
+          run-id: 49677077721
+          github-token: ${{ github.token }}
+          path: stage
+      - uses: actions/download-artifact@v4
+        with:
+          name: r20-shard-5
+          run-id: 49678015034
+          github-token: ${{ github.token }}
+          path: sh5
+      - name: Focus unvisited sibling and exact replay
+        run: |
+          .venv/bin/python -I -B scripts/r20_focus.py r18/r18-search.json r18r/r18-replay.json r19/r19-global.json stage/r19-stage.json sh5/r20-shard-5.json r20-focus.json --source /tmp/verify_r2.py --bank bank/r10-adaptive-bank.json --r11 r11/r11-global-bank.json --r13 r13/r13-audit.json --r10 r10-tree.json --search search/r14-search.json --free free/r14-free.json --search_replay sr/r14-replay.json --free_replay fr/r14-free-replay.json --target .518 --goal .5157 --depth 5 --budget 32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r20-focus
+          path: r20-focus.json

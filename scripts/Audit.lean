@@ -13,3 +13,6 @@ import Landau
 #print axioms Landau.linear_contract_lower
 #print axioms Landau.weighted_budget
 #print axioms Landau.dual_support
+#print axioms Landau.antipodal_min
+#print axioms Landau.antipodal_barrier
+#print axioms Landau.edge_convex_projection

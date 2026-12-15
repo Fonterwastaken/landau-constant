@@ -10,7 +10,7 @@ The historical computational run reports 166,426 unresolved coefficient boxes an
 
 ## Formal verification
 
-Lean 4 and Mathlib are pinned. Run lake update, lake exe cache get, lake build Landau, and lake env lean scripts/Audit.lean. The initial nine declarations cover elementary interval, perturbation and algebraic facts, not the analytic reductions or global Landau bound. The first nine lemmas passed CI run 49631597170 with only standard Lean axioms. R6 adds five algebraic lemmas pending CI.
+Lean 4 and Mathlib are pinned. Run lake update, lake exe cache get, lake build Landau, and lake env lean scripts/Audit.lean. The initial nine declarations cover elementary interval, perturbation and algebraic facts, not the analytic reductions or global Landau bound. The first nine lemmas passed CI run 49631597170 with only standard Lean axioms. R6 adds five algebraic lemmas, now verified in CI run 49637327775. R7 adds three scalar lemmas pending CI.
 
 ## Reproduce the computational experiments
 
@@ -31,3 +31,7 @@ See research/STATUS.md and docs/FORMALIZATION.md for scope and outstanding oblig
 ## R6 checkpoint
 
 See [R6 status](research/R6_STATUS.md). Local replay: 1,908 new certificates, 25,900 eliminated cells, 138,618 pending. The dual method is LP-based, not a complete SDP or a proof of the global target. CI now runs the R5/R6 reproduction separately from Lean.
+
+## R7 checkpoint
+
+See [R7 status](research/R7_STATUS.md): 6,798 new local certificates, 11,868 eliminated cells, 119,952 pending. A rational real-axis obstruction establishes a limitation of concentric-circle radial tests. Nonradial edge certificates handle a neighborhood of that map but not the full class. No new global lower bound.

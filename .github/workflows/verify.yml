@@ -15,11 +15,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          persist-credentials: false
-      - run: git rev-parse HEAD && python3 scripts/audit_lean.py
+      - name: Fetch exact commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
       - uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: true
@@ -34,9 +43,18 @@ jobs:
     env:
       PYTHONOPTIMIZE: '0'
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          persist-credentials: false
+      - name: Fetch exact commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: python3 research/c57b_obstruction_certificate.py
       - run: python3 research/c57b_r3.py

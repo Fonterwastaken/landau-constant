@@ -12,4 +12,18 @@ The historical computational run reports 166,426 unresolved coefficient boxes an
 
 Lean 4 and Mathlib are pinned. Run lake update, lake exe cache get, lake build Landau, and lake env lean scripts/Audit.lean. The initial nine declarations cover elementary interval, perturbation and algebraic facts, not the analytic reductions or global Landau bound. The first CI build has not yet been verified.
 
-Historical scripts and checkpoint data are separate from the formal proof. See docs/FORMALIZATION.md for proof obligations. No license for third-party materials is asserted.
+## Reproduce the computational experiments
+
+Install Python 3.12 and pip install -r requirements.txt. Run:
+```sh
+python research/c57b_obstruction_certificate.py
+python research/c57b_r3.py
+python research/c57b_r4_enhanced.py --budget 30000 --log-moments
+OPENBLAS_NUM_THREADS=2 python research/c57b_r5.py --depth 3
+OPENBLAS_NUM_THREADS=2 python research/c57b_r5_focus.py
+python scripts/check_frontier_hashes.py
+python scripts/replay_r5.py
+```
+The original compressed frontier files are not yet committed. The manual Actions workflow "Reproduce R5 checkpoint" regenerates the data, compares canonical hashes with the original and uploads regenerated outputs as artifacts. The exact original data and auxiliary logs remain in the offline checkpoint archive. No independent reproduction in Actions has yet been confirmed.
+
+See research/STATUS.md and docs/FORMALIZATION.md for scope and outstanding obligations. No license for third-party materials is asserted.

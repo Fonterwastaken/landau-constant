@@ -16,3 +16,5 @@ import Landau
 #print axioms Landau.antipodal_min
 #print axioms Landau.antipodal_barrier
 #print axioms Landau.edge_convex_projection
+#print axioms Landau.residual_tail_sq
+#print axioms Landau.rankone_budget

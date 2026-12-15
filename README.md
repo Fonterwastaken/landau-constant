@@ -10,7 +10,7 @@ The historical computational run reports 166,426 unresolved coefficient boxes an
 
 ## Formal verification
 
-Lean 4 and Mathlib are pinned. Run lake update, lake exe cache get, lake build Landau, and lake env lean scripts/Audit.lean. The initial nine declarations cover elementary interval, perturbation and algebraic facts, not the analytic reductions or global Landau bound. The first nine lemmas passed CI run 49631597170 with only standard Lean axioms. R6 adds five algebraic lemmas, now verified in CI run 49637327775. R7 adds three scalar lemmas pending CI.
+Lean 4 and Mathlib are pinned. Run lake update, lake exe cache get, lake build Landau, and lake env lean scripts/Audit.lean. The initial nine declarations cover elementary interval, perturbation and algebraic facts, not the analytic reductions or global Landau bound. The first nine lemmas passed CI run 49631597170 with only standard Lean axioms. R6 adds five algebraic lemmas, now verified in CI run 49637327775. R7 adds three scalar lemmas verified in CI run 49640075554. R8 adds two algebraic lemmas pending CI.
 
 ## Reproduce the computational experiments
 
@@ -24,7 +24,7 @@ OPENBLAS_NUM_THREADS=2 python research/c57b_r5_focus.py
 python scripts/check_frontier_hashes.py
 python scripts/replay_r5.py
 ```
-The original compressed frontier files are not yet committed. The manual Actions workflow "Reproduce R5 checkpoint" regenerates the data, compares canonical hashes with the original and uploads regenerated outputs as artifacts. The exact original data and auxiliary logs remain in the offline checkpoint archive. No independent reproduction in Actions has yet been confirmed.
+The original compressed frontier files are not yet committed. The manual Actions workflow "Reproduce R5 checkpoint" regenerates the data, compares canonical hashes with the original and uploads regenerated outputs as artifacts. The exact original data and auxiliary logs remain in the offline checkpoint archive. R5-R7 reproduction passed in Actions run 49640075666.
 
 See research/STATUS.md and docs/FORMALIZATION.md for scope and outstanding obligations. No license for third-party materials is asserted.
 
@@ -35,3 +35,7 @@ See [R6 status](research/R6_STATUS.md). Local replay: 1,908 new certificates, 25
 ## R7 checkpoint
 
 See [R7 status](research/R7_STATUS.md): 6,798 new local certificates, 11,868 eliminated cells, 119,952 pending. A rational real-axis obstruction establishes a limitation of concentric-circle radial tests. Nonradial edge certificates handle a neighborhood of that map but not the full class. No new global lower bound.
+
+## R8 checkpoint
+
+See [R8 status](research/R8_STATUS.md): 192 rank-one PSD witnesses, 11,490 eliminations, 1,396 new local certificates and 107,066 remaining cells in the local experiment. Conditional Parseval tails and adaptive dual contour support. No new global lower bound; R8 CI pending.

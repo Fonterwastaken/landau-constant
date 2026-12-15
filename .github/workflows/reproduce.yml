@@ -1,10 +1,11 @@
-name: Reproduce R5-R7 checkpoint
+name: Reproduce R5-R8 checkpoint
 on:
   push:
     branches: [main]
     paths:
       - 'research/c57b_r6*.py'
       - 'research/c57b_r7*.py'
+      - 'research/c57b_r8*.py'
       - 'scripts/replay_r7.py'
       - 'scripts/replay_r6.py'
       - '.github/workflows/reproduce.yml'
@@ -48,13 +49,18 @@ jobs:
       - run: python scripts/replay_r7.py
       - run: python research/c57b_r7_obstruction.py
       - run: python research/c57b_r7_contour.py
+      - run: python research/c57b_r8.py
+      - run: python research/c57b_r8_nonradial.py
+      - run: python research/c57b_r8_adaptive.py
+      - run: python research/c57b_r8_dual_contour.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r7-regenerated-checkpoint
+          name: r8-regenerated-checkpoint
           path: |
             research/*frontier.json.gz
             research/*results.json
             research/*certificates.json
             research/*witnesses.json
             research/*pending.npz
+            research/*adaptive_cuts.json

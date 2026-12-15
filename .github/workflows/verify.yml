@@ -29,9 +29,16 @@ jobs:
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: python3 scripts/audit_lean.py
-      - uses: leanprover/lean-action@v1
-        with:
-          use-mathlib-cache: true
+      - name: Install elan
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib dependencies
+        run: lake update
+      - name: Download Mathlib cache
+        run: lake exe cache get
       - name: Explicit build (warnings are errors)
         run: lake build Landau
       - name: Report theorem dependencies

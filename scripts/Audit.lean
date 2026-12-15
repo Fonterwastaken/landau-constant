@@ -8,3 +8,8 @@ import Landau
 #print axioms Landau.sum_support
 #print axioms Landau.schur_identity
 #print axioms Landau.schur_budget_nonneg
+#print axioms Landau.quadratic_tangent
+#print axioms Landau.linear_contract_upper
+#print axioms Landau.linear_contract_lower
+#print axioms Landau.weighted_budget
+#print axioms Landau.dual_support

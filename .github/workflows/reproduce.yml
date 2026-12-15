@@ -1,5 +1,11 @@
-name: Reproduce R5 checkpoint
+name: Reproduce R5 and R6 checkpoint
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/c57b_r6*.py'
+      - 'scripts/replay_r6.py'
+      - '.github/workflows/reproduce.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,16 +33,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements-r6.txt
       - run: python research/c57b_r4_enhanced.py --budget 30000 --log-moments
       - run: python research/c57b_r5.py --depth 3
       - run: python research/c57b_r5_focus.py
       - run: python scripts/check_frontier_hashes.py
       - run: python scripts/replay_r5.py
+      - run: python research/c57b_r6.py --passes 1 --focus 128
+      - run: python research/c57b_r6_dual.py --focus 24
+      - run: python scripts/replay_r6.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r5-regenerated-checkpoint
+          name: r6-regenerated-checkpoint
           path: |
             research/*frontier.json.gz
             research/*results.json
+            research/*certificates.json
+            research/*witnesses.json

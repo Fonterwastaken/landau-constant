@@ -10,7 +10,7 @@ The historical computational run reports 166,426 unresolved coefficient boxes an
 
 ## Formal verification
 
-Lean 4 and Mathlib are pinned. Run lake update, lake exe cache get, lake build Landau, and lake env lean scripts/Audit.lean. The initial nine declarations cover elementary interval, perturbation and algebraic facts, not the analytic reductions or global Landau bound. The first CI build has not yet been verified.
+Lean 4 and Mathlib are pinned. Run lake update, lake exe cache get, lake build Landau, and lake env lean scripts/Audit.lean. The initial nine declarations cover elementary interval, perturbation and algebraic facts, not the analytic reductions or global Landau bound. The first nine lemmas passed CI run 49631597170 with only standard Lean axioms. R6 adds five algebraic lemmas pending CI.
 
 ## Reproduce the computational experiments
 
@@ -27,3 +27,7 @@ python scripts/replay_r5.py
 The original compressed frontier files are not yet committed. The manual Actions workflow "Reproduce R5 checkpoint" regenerates the data, compares canonical hashes with the original and uploads regenerated outputs as artifacts. The exact original data and auxiliary logs remain in the offline checkpoint archive. No independent reproduction in Actions has yet been confirmed.
 
 See research/STATUS.md and docs/FORMALIZATION.md for scope and outstanding obligations. No license for third-party materials is asserted.
+
+## R6 checkpoint
+
+See [R6 status](research/R6_STATUS.md). Local replay: 1,908 new certificates, 25,900 eliminated cells, 138,618 pending. The dual method is LP-based, not a complete SDP or a proof of the global target. CI now runs the R5/R6 reproduction separately from Lean.

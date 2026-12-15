@@ -1,0 +1,100 @@
+name: R10 exact refinement and high degree dual probes
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/refine_uyar_r10.py'
+      - 'scripts/replay_uyar_refinement.py'
+      - 'research/c57b_r10_moments.py'
+      - 'research/c57b_r10_bank.py'
+      - '.github/workflows/r10.yml'
+  workflow_dispatch:
+permissions: {}
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch hash-pinned upstream verifier
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/main/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
+          echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
+      - name: Refine all weak leaves to 0.5153
+        run: python3 -I -B scripts/refine_uyar_r10.py /tmp/verify_r2.py r10-tree.json --target .5153 --depth 4
+      - name: Independent tree replay
+        run: python3 -I -B scripts/replay_uyar_refinement.py /tmp/verify_r2.py r10-tree.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r10-tree
+          path: r10-tree.json
+  moments:
+    strategy:
+      fail-fast: false
+      matrix:
+        degree: [80, 100, 120]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install numerical proposal tools
+        run: python3 -m pip install numpy scipy
+      - name: Solve and exactly replay integrated log dual
+        run: python3 research/c57b_r10_moments.py --degree ${{ matrix.degree }} --output moments-${{ matrix.degree }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r10-moments-${{ matrix.degree }}
+          path: moments-${{ matrix.degree }}.json
+  new-bank:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch hash-pinned upstream verifier
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/aliuyar1234/verified-math-bounds/main/143-landau-bloch-constant/verify_r2.py -o /tmp/verify_r2.py
+          echo "85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f  /tmp/verify_r2.py" | sha256sum -c -
+      - name: Install numerical proposal tools
+        run: python3 -m pip install numpy scipy
+      - name: Generate exact new degree 120 profiles and probe weak leaves
+        run: python3 research/c57b_r10_bank.py /tmp/verify_r2.py r10-bank.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r10-bank
+          path: r10-bank.json

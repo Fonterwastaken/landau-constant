@@ -87,12 +87,15 @@ theorem evalZ_sound (l : List Row) (s : Scale) :
   unfold lo0 score
   have he : List.ofFn (fun i : Fin l.length => ((l.get i).panel s).v*((l.get i).panel s).w) =
       l.map (fun x => (x.panel s).v*(x.panel s).w) := by
+    change List.ofFn ((fun x : Row => (x.panel s).v*(x.panel s).w) ∘ l.get) = _
     rw [← List.map_ofFn, List.ofFn_get]
   rw [he]
+  clear he
   induction l with
   | nil => simp [totals,zero,evalZ]
   | cons a l ih =>
-    simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalZ,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    rw [List.map_cons, List.sum_cons, ih]
+    simp only [totals,add,term,evalZ,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
     simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
@@ -101,12 +104,15 @@ theorem evalCL_sound (l : List Row) (s : Scale) :
   unfold loc score
   have he : List.ofFn (fun i : Fin l.length => ((l.get i).panel s).v*((l.get i).panel s).cl) =
       l.map (fun x => (x.panel s).v*(x.panel s).cl) := by
+    change List.ofFn ((fun x : Row => (x.panel s).v*(x.panel s).cl) ∘ l.get) = _
     rw [← List.map_ofFn, List.ofFn_get]
   rw [he]
+  clear he
   induction l with
   | nil => simp [totals,zero,evalCL]
   | cons a l ih =>
-    simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalCL,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    rw [List.map_cons, List.sum_cons, ih]
+    simp only [totals,add,term,evalCL,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
     simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
@@ -115,12 +121,15 @@ theorem evalCU_sound (l : List Row) (s : Scale) :
   unfold hic score
   have he : List.ofFn (fun i : Fin l.length => ((l.get i).panel s).v*((l.get i).panel s).cu) =
       l.map (fun x => (x.panel s).v*(x.panel s).cu) := by
+    change List.ofFn ((fun x : Row => (x.panel s).v*(x.panel s).cu) ∘ l.get) = _
     rw [← List.map_ofFn, List.ofFn_get]
   rw [he]
+  clear he
   induction l with
   | nil => simp [totals,zero,evalCU]
   | cons a l ih =>
-    simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalCU,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    rw [List.map_cons, List.sum_cons, ih]
+    simp only [totals,add,term,evalCU,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
     simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
@@ -129,12 +138,15 @@ theorem evalSL_sound (l : List Row) (s : Scale) :
   unfold los score
   have he : List.ofFn (fun i : Fin l.length => ((l.get i).panel s).v*((l.get i).panel s).sl) =
       l.map (fun x => (x.panel s).v*(x.panel s).sl) := by
+    change List.ofFn ((fun x : Row => (x.panel s).v*(x.panel s).sl) ∘ l.get) = _
     rw [← List.map_ofFn, List.ofFn_get]
   rw [he]
+  clear he
   induction l with
   | nil => simp [totals,zero,evalSL]
   | cons a l ih =>
-    simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalSL,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    rw [List.map_cons, List.sum_cons, ih]
+    simp only [totals,add,term,evalSL,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
     simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
@@ -143,12 +155,15 @@ theorem evalSU_sound (l : List Row) (s : Scale) :
   unfold his score
   have he : List.ofFn (fun i : Fin l.length => ((l.get i).panel s).v*((l.get i).panel s).su) =
       l.map (fun x => (x.panel s).v*(x.panel s).su) := by
+    change List.ofFn ((fun x : Row => (x.panel s).v*(x.panel s).su) ∘ l.get) = _
     rw [← List.map_ofFn, List.ofFn_get]
   rw [he]
+  clear he
   induction l with
   | nil => simp [totals,zero,evalSU]
   | cons a l ih =>
-    simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalSU,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    rw [List.map_cons, List.sum_cons, ih]
+    simp only [totals,add,term,evalSU,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
     simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 

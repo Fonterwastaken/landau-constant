@@ -37,7 +37,7 @@ def replay(coarse,rec):
         # A single full rectangle may have zero area after clipping. It
         # must still be replayed, never removed merely by area.
         req(isinstance(rows,list) and len(rows)==1 and rows[0][1]==b,'fine root')
-        req(rows[0][0] in ('i','p','w','v','c','z','m'),'fine terminal')
+        req(rows[0][0] in ('i','p','w','v','c','z','m','a','d'),'fine terminal')
         if not terminal(H,rows[0]):return False
     return True
 def proposals(H,i):

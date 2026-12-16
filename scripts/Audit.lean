@@ -120,3 +120,8 @@ import Landau
 #print axioms Landau.FourierPositive.zero_mean_weight_cap
 #print axioms Landau.FourierPositive.coarse_cap22
 #print axioms Landau.NormalizedAngle.normalized_pair_data
+
+#print axioms Landau.DomainNormalization.shrunk_image
+#print axioms Landau.DomainNormalization.normalized_unit_ball
+#print axioms Landau.DomainNormalization.disk_transfer
+#print axioms Landau.DomainNormalization.no_disk_transfer

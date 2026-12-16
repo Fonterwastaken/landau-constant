@@ -129,7 +129,7 @@ theorem sharp_pair (a m d c : ℝ)
   have hk : 0 ≤ kappa := by norm_num [kappa]
   by_cases hmR : m ≤ radius
   · have hf : 0 ≤ 1-d/radius := by
-      have hh := (div_le_iff₀ hR).2 (by simpa using hdR : d ≤ 1*radius)
+      have hh : d/radius ≤ 1 := (div_le_iff₀ hR).2 (by simpa using hdR)
       linarith
     have hp := mul_nonneg (mul_nonneg hk hd) hf
     linarith
@@ -160,7 +160,9 @@ theorem sharp_pair (a m d c : ℝ)
       nlinarith
     have hbound := spectral_sharp_pair_linearize m d radius kappa hR hprod
     have heq : kappa*d*(radius-d)/radius = kappa*d*(1-d/radius) := by
-      field_simp [ne_of_gt hR] <;> ring
+      calc
+        kappa*d*(radius-d)/radius = kappa*d*((radius-d)/radius) := by ring
+        _ = kappa*d*(1-d/radius) := by rw [sub_div, div_self (ne_of_gt hR)]
     rwa [heq] at hbound
 
 end

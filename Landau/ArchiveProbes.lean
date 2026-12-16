@@ -49,7 +49,9 @@ theorem rotation_cancel (z : PairData) :
 theorem inverse {z : PairData} (M : PairModel z) (w : ℂ) :
     fromArchive M (toArchive M w) = w := by
   unfold fromArchive toArchive
-  split_ifs <;> (rw [← mul_assoc,rotation_cancel,one_mul]; simp)
+  split_ifs
+  · rw [← mul_assoc,rotation_cancel,one_mul,star_star]
+  · rw [← mul_assoc,rotation_cancel,one_mul]
 
 theorem distance {z : PairData} (M : PairModel z) (x y : ℂ) :
     dist (toArchive M x) (toArchive M y) = dist x y := by
@@ -58,8 +60,7 @@ theorem distance {z : PairData} (M : PairModel z) (x y : ℂ) :
   · rw [NormalizedAngle.rotation_dist _ _ _ (rotation_norm z)]
     rw [dist_eq_norm,dist_eq_norm]
     change ‖(starRingEnd ℂ) x-(starRingEnd ℂ) y‖=‖x-y‖
-    rw [← map_sub]
-    simp
+    exact (by rw [← map_sub]; exact norm_star _ )
   · exact NormalizedAngle.rotation_dist _ _ _ (rotation_norm z)
 
 theorem from_distance {z : PairData} (M : PairModel z) (x y : ℂ) :
@@ -69,8 +70,8 @@ theorem from_distance {z : PairData} (M : PairModel z) (x y : ℂ) :
   split_ifs
   · rw [dist_eq_norm,dist_eq_norm]
     change ‖(starRingEnd ℂ) (star (rotation z)*x)-(starRingEnd ℂ) (star (rotation z)*y)‖=‖x-y‖
-    rw [← map_sub]
-    simpa [dist_eq_norm] using NormalizedAngle.rotation_dist (star (rotation z)) x y hn
+    rw [← map_sub, norm_star]
+    exact (by simpa only [dist_eq_norm] using NormalizedAngle.rotation_dist (star (rotation z)) x y hn)
   · exact NormalizedAngle.rotation_dist _ _ _ hn
 
 /-- The witness angle is measured in archive grid units. Cuts are

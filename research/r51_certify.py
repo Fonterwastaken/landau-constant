@@ -74,12 +74,13 @@ def main():
     # rectangle may overlap any previously accepted one; no duplicated
     # subrectangle checks or guillotine partition are required.
     accepted=[];gaps=[root];start=time.monotonic();n=0;bad=0;seen=set()
+    todo=[];hard=[];search_started=False
     def state():
         g=complement(root,[r[1] for r in accepted])
         return dict(method='R51',target='263/500',R='263/250',slab=i,grid=4096,channels=5,root=list(root),
                     nearest_interval=[str(H.A0),str(H.A1)],records=accepted,remaining=[list(b) for b in g],
                     complete=not g,evaluations=n,rejected_proposals=bad,
-                    remaining_area=sum(map(area,g)),scope='mixed stable R36/R41/R45 terminal replay, exact closed rectangle union')
+                    remaining_area=sum(map(area,g)),search_pending=[list(b) for _,_,b in todo] if search_started else [],search_hard=hard if search_started else [],scope='mixed stable R36/R41/R45 terminal replay, exact closed rectangle union')
     def refresh():
         nonlocal gaps
         gaps=complement(root,[r[1] for r in accepted])
@@ -95,13 +96,14 @@ def main():
         if check(r):
             accepted.append(r);refresh();return True
         bad+=1;return False
-    prior=[]
+    prior=[];queue_hints=[]
     for f in a.sources.rglob('r51-cover.json'):
         d=json.loads(f.read_text())
         if d.get('slab')!=i:continue
         identity(d,i,H)
         req(complement(root,[r[1] for r in d['records']])==[tuple(b) for b in d['remaining']],'prior union identity')
         prior.extend(d['records'])
+        queue_hints.extend(d.get('search_pending',[])+d.get('search_hard',[]))
     same=[r for s in sources if s['slab']==i for r in s['leaves']]+prior+local+r53_fine.proposals(H,i)+r58_conditional.proposals(H,i)
     same.sort(key=lambda r:area(r[1]),reverse=True)
     for k,r in enumerate(same):
@@ -123,19 +125,30 @@ def main():
     def distance(a,b):return abs(a[0]+a[1]-b[0]-b[1])*1200+abs(a[2]+a[3]-b[2]-b[3])
     # Each failed box is split and kept. All remaining boxes are recovered
     # from the union at the end, irrespective of budgets or search order.
-    todo=[];serial=0
+    serial=0;search_started=True;queued=set()
     def push(b):
         nonlocal serial
-        serial+=1;heapq.heappush(todo,(-area(b),serial,tuple(b)))
+        b=tuple(b)
+        if area(b)<=0 or b in queued:return
+        queued.add(b);serial+=1;heapq.heappush(todo,(-area(b),serial,b))
     # Start with demonstrated successful tile sizes. Exact cover is
     # checked by the complement, so tiling is merely a search policy.
-    for l,u,dl,du in gaps:
-        for h in range(l,u,5):
-            for d in range(dl,du,12000):
-                push((h,min(h+5,u),d,min(d+12000,du)))
-    last=None
+    # Reuse the unfinished search subdivision where it intersects the
+    # freshly checked complement. Any missing area is tiled separately.
+    for g in gaps:
+        pieces=[]
+        for hint in queue_hints:
+            if len(hint)!=4 or not contains(root,hint):continue
+            b=intersect(g,hint)
+            if b is not None:pieces.append(b);push(b)
+        for l,u,dl,du in complement(g,pieces):
+            for h in range(l,u,5):
+                for d in range(dl,du,12000):
+                    push((h,min(h+5,u),d,min(d+12000,du)))
+    last=None;processed=0
     while todo and n<a.budget and time.monotonic()-start<a.seconds:
-        _,_,b=heapq.heappop(todo)
+        _,_,b=heapq.heappop(todo);processed+=1
+        if processed%50==0:save(a.output,state())
         if not any(intersect(b,g) for g in gaps):continue
         rec=None
         if H.infeasible(b):rec=['i',list(b)]
@@ -170,6 +183,6 @@ def main():
         if axes:
             j=max(axes,key=lambda j:(b[j+1]-b[j])*(2500 if j==0 else 1));m=(b[j]+b[j+1])//2
             l=list(b);u=list(b);l[j+1]=m;u[j]=m;push(l);push(u)
-        if serial%50==0:save(a.output,state())
+        else:hard.append(list(b))
     d=state();save(a.output,d);print('R51 RESULT',i,len(accepted),'remaining',len(d['remaining']),'area',d['remaining_area'],'complete',d['complete'],flush=True)
 if __name__=='__main__':main()

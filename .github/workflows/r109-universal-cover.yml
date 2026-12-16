@@ -32,6 +32,7 @@ jobs:
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 074063781836922cb02701cd12943c9f51731afa
           test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
       - run: lake exe cache get
+      - run: python3 scripts/port_uniformization_435.py
       - run: lake build Landau.UniversalCoverBridge
       - name: Audit imported proof
         run: |

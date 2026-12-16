@@ -1,0 +1,39 @@
+name: R145 slab20 explicit witness transcripts
+on:
+  push:
+    branches: [r145-slab20-transcripts]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {start: 0, end: 12}
+          - {start: 12, end: 23}
+          - {start: 23, end: 48}
+          - {start: 48, end: 59}
+          - {start: 59, end: 79}
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA" || git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 -m pip install numpy
+      - run: python3 research/export_slab20_transcripts.py --start ${{ matrix.start }} --end ${{ matrix.end }} --output out/trace.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slab20-transcripts-${{ matrix.start }}
+          path: out/trace.json

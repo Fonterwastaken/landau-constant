@@ -26,8 +26,7 @@ theorem weighted_box {n : ℕ} (C : Fin n → Fin n → ℝ)
     by_cases h : i = j
     · subst j
       rw [div_self (hw i).ne']
-      ring_nf
-      exact le_rfl
+      ring_nf <;> exact le_rfl
     · have hY := HessianTail.weighted_young (w j) (w i) (x i) (x j) (hw j) (hw i)
       have hh := mul_le_mul_of_nonneg_left hY (hc i j h)
       rw [← hs i j]
@@ -143,6 +142,40 @@ theorem checked {n : ℕ} (B : Block n) (h : Check B)
     intro i _
     rw [hr]]
   exact hcast
+
+/-- The actual R40 inverse coefficient majorants (not exported
+arbitrary matrix entries). -/
+def majorant : ℕ → ℚ
+  | 1 => 1/2
+  | 3 => 1/24
+  | 4 => 2893/64000
+  | 5 => (7/30+3966/5000)/32
+  | 6 => (5/12*(2893/1000)+4721/6000)/64
+  | _ => 0
+
+def powCoeff : ℕ → ℕ → ℚ
+  | 0, n => if n = 0 then 1 else 0
+  | k+1, n => ∑ i ∈ Finset.range (n+1), majorant i*powCoeff k (n-i)
+
+def edge (M n m : ℕ) : ℚ :=
+  |1-(n:ℚ)*(m:ℚ)/M|/2
+
+def actualMatrix (k j M : ℕ) (i l : Fin (5-k)) : ℚ :=
+  let n := k+2+i.val
+  let m := k+2+l.val
+  if i = l then
+    1-(n:ℚ)^2/M +
+      (if j ≠ 0 ∧ 6 < n+j then edge M n (n+j)*(n:ℚ)/(n+j) else 0)
+  else if j ≠ 0 ∧ max n m-min n m = j then edge M n m else 0
+
+def actualBox (r : ℚ) (k : ℕ) (i : Fin (5-k)) : ℚ :=
+  r^(k+2+i.val)*powCoeff k (k+2+i.val)
+
+/-- Only weights and an upper cap are proposed by Python. The
+matrix and majorants are computed in Lean from the true channel. -/
+def actualBlock (r : ℚ) (M k j : ℕ)
+    (w : Fin (5-k) → ℚ) (cap : ℚ) : Block (5-k) :=
+  ⟨actualMatrix k j M,actualBox r k,w,cap⟩
 
 end QuadraticBox
 end Landau

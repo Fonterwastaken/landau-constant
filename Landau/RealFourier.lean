@@ -73,7 +73,6 @@ theorem mode_moments (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
           _ = _ := by rw [mode_mul_conj,one_mul]
       rw [he,div_eq_mul_inv,mul_inv_rev]
       field_simp [hn']
-      <;> ring
     rw [hh,intervalIntegral.integral_const_mul,hinv]
     ring
 

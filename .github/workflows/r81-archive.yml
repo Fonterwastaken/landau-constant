@@ -1,0 +1,89 @@
+name: R81 archive fully replayed 0526 certificate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r81-archive.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: r81-final-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: "49780405982"
+    steps:
+      - name: Require all 21 actual global replay jobs to have succeeded
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" > jobs.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('run.json'));jobs=json.load(open('jobs.json'))['jobs']
+          assert r['id']==int(os.environ['SOURCE_RUN'])
+          assert r['head_sha']=='d35dc2feae717c6c98ad6a9b46d80eee7efc6e86c7c90a77c920393379fbb0c0'
+          assert r['status']=='completed'
+          selected=[j for j in jobs if j['name'].startswith('replay (')]
+          assert len(selected)==21 and {j['name'] for j in selected}=={f'replay ({i})' for i in range(21)}
+          assert all(j['status']=='completed' and j['conclusion']=='success' for j in selected)
+          collect=[j for j in jobs if j['name']=='collect']
+          assert len(collect)==1 and collect[0]['conclusion']=='success'
+          print('R81 CONFIRMED ALL 21 GLOBAL REPLAYS',flush=True)
+          PY
+      - name: Fetch current main without replacing other work
+        run: |
+          set -euo pipefail
+          mkdir repo
+          cd repo
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin main
+          git checkout -b main FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49780405982
+          name: r47-package
+          path: repo/certificates/r47_0526
+      - name: Verify the archived bytes and push with fast-forward retry
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('repo/certificates/r47_0526')
+          raw=(p/'GLOBAL.json').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='23694a46a7bb5c46f2c8e518392b9c38738a55d5f54ce0de0e4ec81331887eee'
+          m=json.loads(raw);assert m['target']=='263/500' and m['complete'] is True
+          assert [r['slab'] for r in m['slabs']]==list(range(21))
+          for r in m['slabs']:
+              assert r['complete'] is True
+              for n in ('cover','replay'):
+                  assert hashlib.sha256((p/f"slab-{r['slab']}"/f'{n}.json').read_bytes()).hexdigest()==r[n+'_sha256']
+          jobs=json.load(open('jobs.json'))['jobs']
+          out={'target':'263/500','source_run':49780405982,'source_revision':'d35dc2feae717c6c98ad6a9b46d80eee7efc6e86c7c90a77c920393379fbb0c0','global_replay_pass':True,'replays':[{k:j[k] for k in ('id','name','status','conclusion')} for j in jobs if j['name'].startswith('replay (')],'manifest_sha256':hashlib.sha256(raw).hexdigest()}
+          (p/'REPLAY.json').write_text(json.dumps(out,indent=2)+'\n')
+          print('R81 ARCHIVE HASH PASS',flush=True)
+          PY
+          cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f certificates/r47_0526
+          git diff --cached --quiet || git commit -m "Archive fully replayed global Landau .526 certificate"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "R81 ARCHIVE PASS"
+              exit 0
+            fi
+            git fetch --no-tags origin main
+            git rebase FETCH_HEAD
+          done
+          exit 1

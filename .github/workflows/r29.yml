@@ -1,0 +1,88 @@
+name: R29 near-centre exact certificates
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r29.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -m py_compile research/r29_adaptive.py research/r29_local_check.py
+          .venv/bin/python -B research/r29_local_check.py --output r29-local.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r29-local
+          path: r29-local.json
+  frontier:
+    needs: local
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,1,2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - name: Exact search
+        run: .venv/bin/python -B research/r29_adaptive.py --target .525 --step-denom 400 --slab ${{ matrix.slab }} --channels 5 --budget 6000000 --seconds 1800 --output r29-cover.json
+      - name: Replay completed cover
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r29-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r29_adaptive.py --target .525 --step-denom 400 --slab ${{ matrix.slab }} --channels 5 --budget 7000000 --seconds 1400 --verify r29-cover.json --output r29-replay.json
+          else
+            echo "Incomplete slab, preserve search frontier."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r29-slab-${{ matrix.slab }}
+          path: r29-*.json
+      - name: Require complete replay for slab success
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          a=json.loads(Path('r29-cover.json').read_text())
+          b=json.loads(Path('r29-replay.json').read_text())
+          assert a['complete'] and b['complete'] and not a['pending'] and not a['open'] and not b['pending'] and not b['open']
+          assert all(a[k]==b[k] for k in a if k!='inner_evaluations')
+          PY

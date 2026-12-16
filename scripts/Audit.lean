@@ -80,3 +80,13 @@ import Landau
 #print axioms Landau.SpectralTerminal.norm_minorant
 #print axioms Landau.SpectralTerminal.score_contradiction
 #print axioms Landau.SpectralTerminal.witness_family_exclusion
+
+#print axioms Landau.SpectralProfile.sqDist_mono_radius
+#print axioms Landau.SpectralProfile.sqDist_antitone_cos
+#print axioms Landau.SpectralProfile.sqDist_upper
+#print axioms Landau.SpectralProfile.distance_of_sq_bound
+#print axioms Landau.SpectralProfile.inv_H_antitone
+#print axioms Landau.SpectralProfile.one_le_inv_H
+#print axioms Landau.SpectralProfile.profile_sound
+#print axioms Landau.SpectralProfile.profile_zero
+#print axioms Landau.SpectralProfile.lower_table_sound

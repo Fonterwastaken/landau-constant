@@ -188,7 +188,11 @@ theorem plane_cover (U : Opens ℂ) (hc : IsConnected (U:Set ℂ))
   refine ⟨Q,?_,?_,?_⟩
   · exact (UniversalCover.isCoveringMap c).comp_homeomorph D.toHomeomorph
   · intro z
-    have hD : IsLocalDiffeomorphAt mℂ mℂ 1 D z := D.isLocalDiffeomorph z |>.of_le (by simp)
+    let D1 : disk ≃ₘ^1⟮mℂ,mℂ⟯ UniversalCover c :=
+      { toEquiv := D.toEquiv
+        contMDiff_toFun := D.contMDiff_toFun.of_le (by simp)
+        contMDiff_invFun := D.contMDiff_invFun.of_le (by simp) }
+    have hD : IsLocalDiffeomorphAt mℂ mℂ 1 D z := D1.isLocalDiffeomorph z
     exact IsLocalDiffeomorphAt.comp mℂ mℂ mℂ hD (UniversalCover.isLocalDiffeomorph_proj c (D z))
   · change UniversalCover.proj (e.symm (cayley (e (b:UniversalCover c)) ⟨0,_⟩)) = c
     rw [cayley_zero,e.symm_apply_apply]

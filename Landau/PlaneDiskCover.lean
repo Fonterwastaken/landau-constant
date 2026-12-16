@@ -47,7 +47,6 @@ theorem phi_im (h : UpperHalfPlane) (z : ℂ) (hz : ‖z‖ < 1) :
     rw [Complex.div_im,← Complex.normSq_eq_norm_sq]
     simp only [Complex.normSq_apply,Complex.sub_re,Complex.sub_im,Complex.mul_re,
       Complex.mul_im,Complex.conj_re,Complex.conj_im,Complex.one_re,Complex.one_im]
-    congr 1
     ring
   rw [he]
   exact div_pos (mul_pos h.im_pos hp) (Complex.normSq_pos.mpr (den_phi z hz))
@@ -65,7 +64,8 @@ theorem psi_norm (h v : UpperHalfPlane) : ‖psi h v‖ < 1 := by
   by_contra! hbad
   have hh := mul_nonneg (sub_nonneg.mpr hbad)
     (add_nonneg (norm_nonneg ((v:ℂ)-(h:ℂ))) (norm_nonneg ((v:ℂ)-conj (h:ℂ))))
-  nlinarith [mul_pos (mul_pos (show (0:ℝ)<4 by norm_num) v.im_pos) h.im_pos]
+  have hpos : 0 < 4*(v:ℂ).im*(h:ℂ).im := mul_pos (mul_pos (by norm_num) v.im_pos) h.im_pos
+  nlinarith only [he,hh,hpos]
 
 theorem psi_phi (h : UpperHalfPlane) (z : ℂ) (hz : ‖z‖ < 1) :
     psi h (phi h z) = z := by
@@ -92,8 +92,8 @@ theorem phi_zero (h : UpperHalfPlane) : phi h 0 = (h:ℂ) := by simp [phi]
 theorem phi_diff (h : UpperHalfPlane) (z : ℂ) (hz : ‖z‖ < 1) :
     DifferentiableAt ℂ (phi h) z := by
   unfold phi
-  exact (differentiableAt_const.sub (differentiableAt_id.mul_const _)).div
-    (differentiableAt_const.sub differentiableAt_id) (den_phi z hz)
+  exact ((differentiableAt_const (c := (h:ℂ))).sub (differentiableAt_id.mul_const _)).div
+    ((differentiableAt_const (c := (1:ℂ))).sub differentiableAt_id) (den_phi z hz)
 
 theorem psi_diff (h : UpperHalfPlane) (v : ℂ) (hv : 0 < v.im) :
     DifferentiableAt ℂ (psi h) v := by
@@ -113,11 +113,11 @@ def cayley (h : UpperHalfPlane) : disk ≃ₘ⟮mℂ,mℂ⟯ UpperHalfPlane wher
       apply DifferentiableOn.analyticAt (s := ball (0:ℂ) 1) _ (isOpen_ball.mem_nhds z.property)
       intro w hw
       exact (phi_diff h w (by simpa [mem_ball,dist_zero_right] using hw)).differentiableWithinAt
-    have hc := (UpperHalfPlane.contMDiffAt_ofComplex (n := 1) (phi_im h z hz)).comp z
-      (hd.contDiffAt.contMDiffAt.comp z ((contMDiff_subtype_val (U := disk) (n := 1)) z))
+    have hc := (UpperHalfPlane.contMDiffAt_ofComplex (n := ∞) (phi_im h z hz)).comp z
+      (hd.contDiffAt.contMDiffAt.comp z ((contMDiff_subtype_val (U := disk) (n := ∞)) z))
     simpa [Function.comp_def,UpperHalfPlane.ofComplex_apply_of_im_pos (phi_im h z hz)] using hc
   contMDiff_invFun := by
-    apply ContMDiff.of_comp_isOpenEmbedding (isOpen_ball.isOpenEmbedding_subtypeVal)
+    apply (ContMDiff.subtypeVal_comp_iff disk _).mp
     intro v
     have hd : AnalyticAt ℂ (psi h) (v:ℂ) := by
       apply DifferentiableOn.analyticAt (s := {w : ℂ | 0 < w.im}) _
@@ -153,7 +153,7 @@ theorem plane_cover (U : Opens ℂ) (hc : IsConnected (U:Set ℂ))
         continuous_toFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
         continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _ }
     have : ContractibleSpace (ball (x:ℂ) r) := Metric.contractibleSpace_ball hr
-    exact ⟨V,continuous_subtype_val.continuousAt.preimage_mem_nhds (ball_mem_nhds _ hr),he.simplyConnectedSpace_iff.mpr inferInstance⟩
+    exact ⟨V,continuous_subtype_val.continuousAt.preimage_mem_nhds (ball_mem_nhds _ hr),he.toHomotopyEquiv.simplyConnectedSpace⟩
   have hnc : ¬ CompactSpace U := by
     intro h
     let : CompactSpace U := h
@@ -162,7 +162,10 @@ theorem plane_cover (U : Opens ℂ) (hc : IsConnected (U:Set ℂ))
       simpa using hh.isClosed
     have he : (U:Set ℂ) = univ := (IsClopen.eq_univ ⟨hcl,U.isOpen⟩ hc.nonempty)
     have hbu : Bornology.IsBounded (univ : Set ℂ) := he ▸ hb
-    exact not_isBounded_univ hbu
+    obtain ⟨R,_,hR⟩ := hbu.subset_ball_lt 1 (0:ℂ)
+    have ht := hR (mem_univ ((R:ℂ)+1))
+    rw [mem_ball,dist_zero_right,← Complex.ofReal_one,← Complex.ofReal_add,Complex.norm_real,Real.norm_eq_abs] at ht
+    linarith [le_abs_self (R+1)]
   have hF : MDifferentiable mℂ mℂ (Subtype.val : U → ℂ) :=
     contMDiff_subtype_val.mdifferentiable (n := 1) (by norm_num)
   have hFbound : Bornology.IsBounded (range (Subtype.val : U → ℂ)) := by simpa using hb
@@ -170,7 +173,7 @@ theorem plane_cover (U : Opens ℂ) (hc : IsConnected (U:Set ℂ))
   let y : ℂ := (c:ℂ)+(r/2:ℝ)
   have hy : y ∈ (U:Set ℂ) := hbr (by
     rw [mem_ball,dist_eq_norm]
-    simp [y,Real.norm_eq_abs,abs_of_pos (half_pos hr)]
+    rw [show y-(c:ℂ) = ((r/2:ℝ):ℂ) by dsimp [y]; ring,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (half_pos hr)]
     linarith)
   have hnon : ∃ x y : U, (x:ℂ) ≠ (y:ℂ) := by
     refine ⟨c,⟨y,hy⟩,?_⟩
@@ -185,7 +188,8 @@ theorem plane_cover (U : Opens ℂ) (hc : IsConnected (U:Set ℂ))
   refine ⟨Q,?_,?_,?_⟩
   · exact (UniversalCover.isCoveringMap c).comp_homeomorph D.toHomeomorph
   · intro z
-    exact (D.isLocalDiffeomorph z).comp (UniversalCover.isLocalDiffeomorph_proj c (D z))
+    have hD : IsLocalDiffeomorphAt mℂ mℂ 1 D z := D.isLocalDiffeomorph z |>.of_le (by simp)
+    exact IsLocalDiffeomorphAt.comp mℂ mℂ mℂ hD (UniversalCover.isLocalDiffeomorph_proj c (D z))
   · change UniversalCover.proj (e.symm (cayley (e (b:UniversalCover c)) ⟨0,_⟩)) = c
     rw [cayley_zero,e.symm_apply_apply]
     exact UniversalCover.proj_basepointLift c

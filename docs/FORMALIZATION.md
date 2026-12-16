@@ -80,7 +80,12 @@ not the older attained-radius Target in Statement.lean. See
 
 | Mixed low/high Fourier edge accounting | [R133](https://github.com/Fonterwastaken/landau-constant/actions/runs/49925612038) | Kernel and axiom audits PASS for high_edge, row_high_nonpositive and finite_remainder. Every edge with upper index at least seven is included in the reduction to low-degree finite sums, under the stated summability and projection bounds. |
 
+| Unified unconditional metric construction and coherent conditional reduction | [R132](https://github.com/Fonterwastaken/landau-constant/actions/runs/49925339281) | Kernel and axiom audits PASS on pinned Lean 4.35. `ReleaseReduction.conditional_0526` has exactly one mathematical premise, `CoherentCover.TerminalObligation`; the same-cover logarithmic caps also pass. No unconditional terminal exclusion follows from this alone. |
+
 ## Remaining dependencies of the final theorem
+
+**Current release target (R132):** prove `CoherentCover.TerminalObligation` on the actual coherent cover model, then instantiate `ReleaseReduction.conditional_0526`. The construction of the metric is already discharged on the pinned 4.35 branch. The outstanding work is analytic inverse jets (R135–R137), actual weighted Fourier expansion and sharp caps, checked transcendental/panel data and every terminal transcript. R133 already provides mixed-edge tail reduction conditional on summability and projection bounds. The legacy 4.34 main branch and 4.35 release branch must be unified and audited before publication.
+
 
 - A. Build the covering disk and local inverse for a bounded plane domain using
   the pinned uniformization dependency; transport Schwarz--Pick and curvature

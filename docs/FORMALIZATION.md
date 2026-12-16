@@ -46,6 +46,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Cauchy inverse Taylor coefficient bound | [R111](https://github.com/Fonterwastaken/landau-constant/actions/runs/49898199530) | Kernel and axiom audit PASS; for any holomorphic map of unit disk into itself the actual Taylor coefficients defined by iterated derivatives have norm at most one. Applied to the same local inverse in a pair model; existence of that model remains a premise. |
 
+| Actual minimum normalization and cusp comparison boundary transfer | [R112](https://github.com/Fonterwastaken/landau-constant/actions/runs/49898207047), [R113](https://github.com/Fonterwastaken/landau-constant/actions/runs/49898214886) | Kernel and axiom audits PASS; normalization including local lifts conditional on RawMetric existence, and cusp comparison conditional on logarithmic lower bound, boundary escape and curvature identity. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

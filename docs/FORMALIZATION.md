@@ -27,12 +27,14 @@ not the older attained-radius Target in Statement.lean. See
 | Positive weighted integrals and coarse Fourier cap | [R94](https://github.com/Fonterwastaken/landau-constant/actions/runs/49884383727) | Weighted domination and zero-mean inequality; exact cap 22 conditional on Fourier coefficient identity |
 | Normalized angular pair geometry | [R95](https://github.com/Fonterwastaken/landau-constant/actions/runs/49884294298) | Rotation, actual nearest and outside-cone points, exact archived root parameters |
 
+| Shrunk image, strict cusp radius and exact normalization transfer | [R97](https://github.com/Fonterwastaken/landau-constant/actions/runs/49885390541) | Actual bounded open connected image; strict cusp consequence and scale transfer conditional on density comparison and tau bound |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using
   the pinned uniformization dependency; transport Schwarz--Pick and curvature
   normalization. Prove density blow-up, minimum and cusp comparison. The
-  R84 independent build does not prove these transfers.
+  R84 independent build does not prove these transfers. R97 proves the exact image-domain and scaling steps; R99 tests the actual upstream import and exclusion of the plane by Liouville on a separate 4.35 branch.
 - B. Derive the inverse Taylor and Fourier coefficient identities from actual analytic hypotheses. R93 proves the pointwise energy series; the interchange with integration and coefficient expansion remain. R90 proves the actual rational moment certificates and conditional transfer; derive their analytic row constraints and coarse cap from holomorphic data. Integrate
   tail absorption, and directional Hessian inequalities. The scalar supporting
   lemmas do not yet provide the analytic origin of the bounds.

@@ -26,6 +26,9 @@ def replay_leaf(H,box,rec):
         ok,_,z=H.single_replay(box,rec[2],rec[3]);return ok,z
     if tag=='c':
         ok,_,z=H.single_replay(box,(Q(rec[2]),Q(rec[3])),1);return ok,z
+    if tag=='z':
+        import r41_probe_catalog
+        return r41_probe_catalog.replay(H,box,rec)
     return False,None
 
 def coarse(a):
@@ -73,8 +76,10 @@ def fine(a):
         and d['slab']==a.slab and 0<=a.sub<4,'frontier identity')
     H.T=H.B['T']=8192;H.DS=H.B['DS']=131072
     H.B['cosp'].cache_clear()
-    import r38_disks
+    import r38_disks,r40_tail,r41_probe_catalog
+    r40_tail.install(H)
     r38_disks.install(H)
+    r41_probe_catalog.install(H)
     H.setup('.526',5,4*a.slab+a.sub,1600)
     hh=H.ceil(Q(((H.PI/2-H.SEP/2)/H.TAU*H.T).h,H.S));req(hh==1853,'fine angular extent')
     roots=[]
@@ -84,11 +89,11 @@ def fine(a):
     start=time.monotonic();rows=[];total=0
     out={'target':'263/500','slab':a.slab,'sub':a.sub,
          'nearest_interval':[str(H.A0),str(H.A1)],
-         'angular_grid':H.T,'distance_grid':H.DS,'method':'R38','radial_extent':H.D,
+         'angular_grid':H.T,'distance_grid':H.DS,'method':'R41','radial_extent':H.D,
          'source_sha256':d['source_sha256'],'frontier_sha256':sha(a.frontier),
          'expected_roots':[[i,list(b)] for i,b in roots],'complete':False,'rows':rows}
     save(a.output,out)
-    last=None
+    last=None;last_pair=None
     for i,root in roots:
         H.FAST_SEARCH=True;H.FAIL_ANGLES.clear()
         stack=[root];tree=[];n=0;worst=None;openb=[]
@@ -108,6 +113,10 @@ def fine(a):
                         if rec is None and width<=Q(1,100):
                             center,c,m=H.adaptive_center(b);n+=c
                             if center is not None:rec=['c',list(b),str(center[0]),str(center[1])];z=m
+                        if rec is None and width<=Q(1,100):
+                            pp,c,m=r41_probe_catalog.search(H,b,budget=4000 if width>Q(3,1000) else 12000,preferred=last_pair);n+=c
+                            if pp is not None:
+                                rec=r41_probe_catalog.record(b,pp);z=m;last_pair=pp
                         if rec is None:
                             probes=[0,1,2,12,13,14,15,16,17,3,4,5,6,7,8,9,10,11,18,19,20,21,22,23]
                             if width>Q(1,100):probes=probes[:3]

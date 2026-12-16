@@ -43,3 +43,9 @@ import Landau
 #print axioms Landau.spectral_probe_root
 #print axioms Landau.spectral_max_minorant
 #print axioms Landau.spectral_weighted_minorant
+
+#print axioms Landau.spectral_sharp_pair_identity
+#print axioms Landau.spectral_sharp_pair_linearize
+#print axioms Landau.spectral_weighted_tail_identity
+#print axioms Landau.spectral_weighted_tail_nonpos
+#print axioms Landau.spectral_conditional_probe

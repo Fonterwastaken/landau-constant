@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+"""R29: near-centre adaptive probes and conditional third-witness geometry.
+R28 vectorized exact tables and lazy profile channels. No floating acceptance.
+"""
+import argparse,json,runpy,time
+from pathlib import Path
+from fractions import Fraction as Q
+from math import isqrt
+from r27_moment_caps import limits
+from r28_fast_table import table as fast_table
+from functools import lru_cache
+import numpy as np
+B=runpy.run_path(str(Path(__file__).with_name('r21_gu_cover.py')))['main'].__globals__
+I=B['I'];S=B['S'];cv=B['cv'];hull=B['hull'];log=B['log'];ceil=B['ceil'];req=B['req']
+PI=B['PI'];TAU=B['TAU'];T=B['T'];DS=B['DS'];RS=B['RS'];CS=B['CS'];FS=B['FS'];BS=B['BS']
+lower=B['lower'];upper=B['upper']
+SEP=Q(3,10);KAP=Q(231,10000)
+SPECS=[(Q(9,10),18),(Q(92,100),24),(Q(92,100),26),(Q(9,10),22),
+       (Q(93,100),28),(Q(925,1000),27),(Q(89,100),20),(Q(9,10),26)]
+BANK=[(Q(a,1000),Q(b,1000),Q(c,1000)) for a,b,c in [
+ (900,250,500),(900,260,500),(900,240,500),(900,220,500),
+ (600,270,500),(900,280,500),(900,300,500),(600,240,400),
+ (900,250,0),(900,270,0),(0,260,500),(900,230,500),
+ (800,0,-500),(900,180,500),(900,160,400),(900,120,200),
+ (900,100,0),(700,150,300),(900,200,600),(700,220,500),
+ (900,0,-700),(1000,0,-350),(600,0,-500),(700,100,100)]]
+R=D=CHANNELS=IX=CL=FOUR=WEIGHTS=A0=A1=None
+def conv(p,q):
+ return [sum((p[i]*q[n-i] for i in range(n+1)),Q(0)) for n in range(7)]
+def caps(r,M):
+ # Gu's log-cover Fourier coefficient bounds at specified radii.
+ L3,L4,L5=limits()
+ p=[Q(0),Q(1,2),Q(0),Q(1,24),L3/64,(Q(7,30)+L4/5)/32,(Q(5,12)*L3+L5/6)/64]
+ pw=[Q(1)]+[Q(0)]*6;E=[Q(0)]*4
+ req(7*(7-3)>=M,'negative tail row sums')
+ for k in range(1,5):
+  pw=conv(p,pw)
+  ns=list(range(k+2,7))
+  b={n:r**n*pw[n] for n in ns}
+  for j in range(4):
+   old=Q(0)
+   diag={n:Q(1)-Q(n*n,M) for n in ns}
+   for n in ns:
+    w=diag[n]
+    if j:
+     w+=(abs(M-n*(n+j))+(abs(M-n*(n-j)) if n-j>=k+2 else 0))/Q(2*M)
+    old+=max(w,Q(0))*b[n]**2
+   if j:
+    for n in ns:
+     m=n+j;w=abs(1-Q(n*m,M))/2
+     if m>6:
+      diag[n]+=w
+     elif b[n] and b[m]:
+      # Unequal Young inequality, exact even when the caps differ greatly.
+      diag[n]+=w*b[m]/b[n]
+      diag[m]+=w*b[n]/b[m]
+   new=sum((max(diag[n],Q(0))*b[n]**2 for n in ns),Q(0))
+   E[j]+=min(old,new)/k
+ K=r*r/(4*M);x=r*r/4;U=1-x
+ base=-log(cv(U))-K*(U**-2-1)
+ bounds=[]
+ for j in range(4):
+  c=base+E[j]
+  if j in (2,3):
+   Sj=x/U-(x*(1+x)/U**3+j*x/U**2)/M
+   cj=p[j+1]
+   c+=r**j*((j+1)*cj+2*cj*abs(Sj))
+  bounds.append(Q((TAU*c).h,S))
+ top=2*A0/(A0*A0-r*r);cap=log(cv(top))-K*(top*top-1)
+ Hmin=(A0-r)*(1-log(cv(A0-r)))
+ req(cap.l>0 and (2*K/Hmin**2).h<S,'positive monotone clipped cusp')
+ return K,bounds,Q(cap.l,S)
+@lru_cache(maxsize=DS+128)
+def radial_terms(d2):
+ dist=cv(d2).sqrt();H=dist*(1-log(dist))
+ return -log(H),1/H**2-1
+@lru_cache(maxsize=512)
+def angle_min(lo,hi):
+ return B['angular_min'](IX,CL,lo,hi)
+@lru_cache(maxsize=64)
+def thresholds(lim):
+ return tuple((v*BS*FS).numerator//(v*BS*FS).denominator for v in lim)
+def setup(target,count,slab,denom=400):
+ global R,D,CHANNELS,IX,CL,FOUR,WEIGHTS,A0,A1
+ R=2*Q(target);req(Q(104,100)<=R<=Q(105,100),'target range')
+ c=1-SEP**2/2;req((1-c)/(1+c)<KAP,'cosine pair cap')
+ req(type(denom) is int and denom in (200,400,800,1600),'stratum denominator')
+ A0=1+Q(slab,denom);A1=min(R,A0+Q(1,denom))
+ radial_terms.cache_clear();angle_min.cache_clear();thresholds.cache_clear();cached_prof.cache_clear()
+ req(1<=A0<A1<=R,'nearest-point slab')
+ D=ceil((R-A0)/(1-KAP)*RS)
+ IX=np.arange(T,dtype=np.int64)
+ co=[B['cosp'](i) for i in range(T)]
+ CL=np.array([max(-CS,lower(v,CS)) for v in co],dtype=np.int64)
+ fl=np.array([max(-FS,lower(v,FS)) for v in co],dtype=np.int64)
+ fh=np.array([min(FS,upper(v,FS)) for v in co],dtype=np.int64)
+ FOUR=[]
+ for j in (1,2,3):
+  a=(j*IX)%T;b=(j*(IX+1))%T;sa=(a-T//4)%T;sb=(b-T//4)%T
+  FOUR.append((fl[sb]-fh[sa],fh[sb]-fl[sa],fl[a]-fh[b],fh[a]-fl[b]))
+ # Exact lower panel integrals for 1, 1+-cos(j u), 1+-sin(j u).
+ # Weight integral is nonnegative even if interval enclosure crosses zero.
+ base=lower(TAU,FS)//T
+ WEIGHTS=[(0,np.full(T,base,dtype=np.int64))]
+ for j,(a,b,c,d) in enumerate(FOUR,1):
+  for w in (a,-b,c,-d):
+   WEIGHTS.append((j,np.maximum(0,base+w//j)))
+ CHANNELS=[]
+ for ratio,M in SPECS[:count]:
+  r=Q(int(ratio*A0*RS),RS);req(0<r<A0,'exact scaled radius')
+  try:K,lim,cap=caps(r,M)
+  except ValueError as exc:
+   if str(exc)!='positive monotone clipped cusp':raise
+   print('SKIP INVALID ENERGY',str(r),M,flush=True);continue
+  a=fast_table(A0,r,K,cap,DS,BS)
+  req(T*int(a.max())*max(int(np.abs(w).max()) for row in FOUR for w in row)<2**63,'dot range')
+  req(T*int(a.max())*max(int(w.max()) for j,w in WEIGHTS)<2**63,'weight range')
+  req(2*2000000*1000000*CS<2**63 and (2000000+1000000)**2*DS+RS**2<2**63,'distance range')
+  CHANNELS.append((r,M,K,lim,a))
+  print('ENERGY',str(r),M,[float(x) for x in lim],float(cap),flush=True)
+ req(bool(CHANNELS),'no valid energy channels')
+ for a,b,c in BANK:
+  req(a*a*Q(D,RS)**2+(abs(b)+abs(c)*(B['PI_HI']/2-SEP/2+2*B['PI_HI']/T))**2<R*R,'probe inside disk')
+@lru_cache(maxsize=1536)
+def cached_prof(idx,rad,lo,hi):
+ r,M,K,lim,bt=CHANNELS[idx]
+ req(rad>=A0*RS,'radius')
+ if Q(rad,RS)>=1+r:return np.zeros(T,dtype=np.int64)
+ req(rad<=2000000,'radius range')
+ cs=angle_min(lo,hi);rr=int(r*RS)
+ d=rad*rad+rr*rr-(2*rad*rr*cs)//CS
+ idx=np.clip((d*DS+RS**2-1)//RS**2,0,DS)
+ return bt[idx]
+def score(ch,v):
+ lim=ch[3];J0=int(v.sum())*lower(TAU,FS)//T;scale=BS*FS
+ cut=thresholds(tuple(lim))
+ if J0>cut[0]:return Q(J0,scale)/lim[0]-1
+ for j,(a,b,c,d) in enumerate(FOUR,1):
+  re=max(0,int(v@a),-int(v@b));im=max(0,int(v@c),-int(v@d))
+  value=J0+isqrt(re*re+im*im)//j
+  if value>cut[j]:return Q(value,scale)/lim[j]-1
+ return Q(0)
+def profiles(box,p,q,v=None):
+ hl,hh,dl,dh=box
+ for idx in range(len(CHANNELS)):
+  z=np.maximum(cached_prof(idx,p,-hh,-hl),cached_prof(idx,q,T//2+hl,T//2+hh))
+  if v is not None:z=np.maximum(z,cached_prof(idx,*v))
+  yield z
+def test_profiles(vs):
+ # Only construct the later channels if all earlier ones fail.
+ # Joint survivors retain all channels; excluded witnesses need none.
+ out=[]
+ for ch,v in zip(CHANNELS,vs):
+  z=score(ch,v)
+  if z>0:return z,None
+  out.append(v)
+ req(len(out)==len(CHANNELS),'complete profile vector')
+ return Q(0),out
+def maxscore(vs):
+ return test_profiles(vs)[0]
+def infeasible(box):
+ return A0+Q(box[2],RS)>R+KAP*Q(box[3],RS)
+def pair(box):
+ hl,hh,dl,dh=box;m=min(R+KAP*Q(dh,RS),A1+Q(dh,RS))
+ return profiles(box,ceil((m+Q(dh,RS))*RS),ceil(min(A1,m-Q(dl,RS))*RS))
+def radius_bound(box,side,probe,tl,th):
+ hl,hh,dl,dh=box;a,b,c=BANK[probe]
+ h=TAU*hull(Q(hl,T),Q(hh,T));d=hull(Q(dl,RS),Q(dh,RS))
+ x=a*d;y=side*b-c*h
+ cs=B['cosint'](tl,th);sn=B['cosint'](tl-T//4,th-T//4);p=x*cs+y*sn
+ # The perpendicular projection removes one dependency loss in the disk root.
+ t=-x*sn+y*cs;arg=R*R-t**2
+ req(arg.h>=0,'probe projection')
+ z2=p+I(arg.h,arg.h).sqrt()
+ Z=min(2*R,Q((p+(R*R-x**2-y**2+p**2).sqrt()).h,S),
+       Q(z2.h,S),R+Q((x**2+y**2).sqrt().h,S))
+ return Z
+def envelope_at(box,tl,th,Z):
+ hl,hh,dl,dh=box
+ # q is the nearer endpoint at pi+h. A point outside its SEP cone
+ # must have radius >=m+d by the choice of the other endpoint.
+ eps=ceil(Q((cv(SEP)/TAU*T).h,S));lo=tl-(T//2+hh);hi=th-(T//2+hl)
+ near=any(lo<=k*T+eps and hi>=k*T-eps for k in range(-2,3))
+ mmin=A0+Q(dl,RS);mmax=min(R+KAP*Q(dh,RS),A1+Q(dh,RS))
+ if Z<A0:return None
+ if near:
+  if Z<mmin-Q(dh,RS):return None
+  p=min(mmax+Q(dh,RS),Z+2*Q(dh,RS));q=min(mmax-Q(dl,RS),Z)
+ else:
+  if Z<mmin+Q(dl,RS):return None
+  p=min(mmax+Q(dh,RS),Z);q=min(mmax-Q(dl,RS),Z-2*Q(dl,RS))
+ q=min(q,A1)
+ if min(p,q,Z)<A0:return None
+ return profiles(box,ceil(p*RS),ceil(q*RS),(ceil(Z*RS),tl,th))
+def point(box,side,probe,tl,th):
+ return envelope_at(box,tl,th,radius_bound(box,side,probe,tl,th))
+def single_replay(box,probe,side,budget=10000):
+ stack=[(-T//2,T//2)];n=0;worst=None
+ while stack:
+  if n>=budget:return False,n,None
+  l,u=stack.pop();n+=1
+  v=point(box,side,probe,l,u)
+  if v is None:continue
+  z=maxscore(v)
+  if z>0:
+   worst=z if worst is None else min(worst,z);continue
+  if u-l<=1:return False,n,None
+  m=(l+u)//2;stack.extend([(m,u),(l,m)])
+ return True,n,worst
+def shared_single(box,choices,budget=5000):
+ # In an angular interval, increasing Z weakens every conditional
+ # endpoint and witness radius bound. An exclusion at Z therefore
+ # excludes any probe with a smaller outer disk radius there.
+ active={(i,side) for i in choices for side in (1,-1)}
+ stack=[(-T//2,T//2,tuple(sorted(active)))];n=0
+ while stack and active and n<budget:
+  l,u,ids=stack.pop()
+  ids=[x for x in ids if x in active]
+  if not ids:continue
+  rows=sorted((radius_bound(box,s,i,l,u),i,s) for i,s in ids)
+  # Binary search largest excluded Z; an accepted exclusion is exact.
+  lo=-1;hi=len(rows)
+  while hi-lo>1:
+   m=(lo+hi)//2;Z,i,s=rows[m]
+   v=envelope_at(box,l,u,Z);n+=1
+   if v is None or maxscore(v)>0:lo=m
+   else:hi=m
+  rem=tuple((i,s) for _,i,s in rows[lo+1:])
+  if not rem:continue
+  if u-l<=1:active.difference_update(rem)
+  else:
+   m=(l+u)//2;stack.extend([(m,u,rem),(l,m,rem)])
+ if stack or not active:return None,n,None
+ # Replay the winning probe alone, so the certificate is independent
+ # of the shared search and its monotonicity optimization.
+ for i,s in sorted(active):
+  ok,c,z=single_replay(box,i,s);n+=c
+  if ok:return (i,s),n,z
+ return None,n,None
+def third_witness(box,va,vb,choices,budget=1500):
+ # The actual configuration in this joint cell must cover every
+ # additional probe. Choose one BEFORE its unknown witness angle.
+ # It may coincide with either of the first two witnesses.
+ fixed=[np.maximum(x,y) for x,y in zip(va,vb)]
+ n=0
+ for probe,side in choices:
+  stack=[(-T//2,T//2)];worst=None;ok=True
+  while stack:
+   if n>=budget:return False,n,None
+   l,u=stack.pop();n+=1
+   v=point(box,side,probe,l,u)
+   if v is None:continue
+   z=maxscore(np.maximum(x,y) for x,y in zip(fixed,v))
+   if z>0:
+    worst=z if worst is None else min(worst,z);continue
+   if u-l<=1:ok=False;break
+   m=(l+u)//2;stack.extend([(m,u),(l,m)])
+  if ok:return True,n,worst
+ return False,n,None
+def half_test(A,C):
+ # A and C are complete possible-angle covers after single-point
+ # screening. Use independently minimized weighted integrals on
+ # disjoint halves; each includes the conditional endpoint bounds.
+ scale=BS*FS
+ for idx,ch in enumerate(CHANNELS):
+  for cut in (0,-T//12,T//12,-T//6,T//6):
+   sel=((IX-cut)%T)<T//2
+   for j,w in WEIGHTS:
+    wa=w[sel];wb=w[~sel]
+    a=min(int(v[idx][sel]@wa) for _,_,v in A)
+    b=min(int(v[idx][~sel]@wb) for _,_,v in C)
+    z=Q(a+b,scale)/ch[3][j]-1
+    if z>0:return z
+ return None
+def check_probe(box,probe,angle_width=8,joint_budget=5000):
+ # The angle partitions are reconstructed in replay, not trusted.
+ # For each of the two probes all possible witnesses are covered.
+ count=0;single=0;inf=0;wmin=None;survivors=[]
+ for side in (1,-1):
+  stack=[(-T//2,T//2)];A=[]
+  while stack:
+   l,u=stack.pop();count+=1;v=point(box,side,probe,l,u)
+   if v is None:inf+=1;continue
+   z,v=test_profiles(v)
+   if z>0:
+    single+=1;wmin=z if wmin is None else min(wmin,z);continue
+   if u-l<=angle_width:A.append((l,u,v))
+   else:
+    m=(l+u)//2;stack.extend([(m,u),(l,m)])
+  if not A:return True,'single',count,wmin
+  survivors.append(A)
+ A,C=survivors
+ # The expensive disjoint-half calculation is a fallback, not the
+ # default: the hierarchical maximum is usually much cheaper.
+ def half_fallback(kind,n):
+  z=half_test(A,C)
+  if z is not None:return True,'halves',count+n,z if wmin is None else min(z,wmin)
+  return False,kind,count+n,None
+ # Hierarchical Cartesian cover: every member of a family dominates its
+ # componentwise minimum. An entire rectangle can therefore close at once.
+ class Family:
+  def __init__(self,items):
+   req(bool(items),'nonempty family')
+   self.items=items
+   self.v=[x.copy() for x in items[0][2]]
+   for item in items[1:]:
+    for x,y in zip(self.v,item[2]):np.minimum(x,y,out=x)
+   self.parts=None
+  def rank(self):
+   return len(self.items),self.items[-1][1]-self.items[0][0]
+  def split(self,side):
+   nonlocal wmin,count
+   if self.parts is not None:return self.parts
+   if len(self.items)>1:
+    m=len(self.items)//2;self.parts=[Family(self.items[:m]),Family(self.items[m:])]
+   else:
+    l,u,_=self.items[0]
+    req(u-l>1,'angular split')
+    m=(l+u)//2;self.parts=[]
+    for x,y in ((l,m),(m,u)):
+     count+=1;v=point(box,side,probe,x,y)
+     if v is None:continue
+     z,v=test_profiles(v)
+     if z>0:
+      wmin=z if wmin is None else min(wmin,z);continue
+     self.parts.append(Family([(x,y,v)]))
+   return self.parts
+ stack=[(Family(A),Family(C))];n=0
+ while stack:
+  a,b=stack.pop();n+=1
+  if n>joint_budget:return half_fallback('budget',n)
+  z=maxscore(np.maximum(x,y) for x,y in zip(a.v,b.v))
+  if z>0:
+   wmin=z if wmin is None else min(wmin,z);continue
+  if max(a.rank(),b.rank())<=(1,1):
+   choices=[(12,1),(13,1),(14,1),(15,1),(16,1),(17,1),(20,1),(21,1),(22,1),(23,1),(13,-1),(15,-1)]
+   ok,c,z=third_witness(box,a.v,b.v,choices)
+   count+=c
+   if ok:
+    if z is not None:wmin=z if wmin is None else min(wmin,z)
+    continue
+   return half_fallback('angle',n)
+  if a.rank()>=b.rank():
+   stack.extend((x,b) for x in a.split(1))
+  else:
+   stack.extend((a,y) for y in b.split(-1))
+ return True,'family',count+n,wmin
+
+def children(box,j,m):
+ req(j in (0,2) and box[j]<m<box[j+1],'split')
+ a=list(box);b=list(box);a[j+1]=m;b[j]=m;return tuple(a),tuple(b)
+def split(box):
+ widths=[Q(box[1]-box[0],T)*Q(6284,1000),Q(box[3]-box[2],RS)]
+ axes=[i for i in (0,1) if box[2*i+1]-box[2*i]>1]
+ if not axes:return None
+ j=2*max(axes,key=lambda i:widths[i]);m=(box[j]+box[j+1])//2
+ return j,m,*children(box,j,m)
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--target',default='.525');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');p.add_argument('--seconds',type=int,default=0);p.add_argument('--step-denom',type=int,default=400);p.add_argument('--shared',action='store_true');p.add_argument('--h-parts',type=int,default=1);p.add_argument('--h-part',type=int,default=0);a=p.parse_args()
+ req(__debug__ and 1<=a.channels<=len(SPECS),'setup')
+ setup(a.target,a.channels,a.slab,a.step_denom);start=time.time()
+ hh=ceil(Q(((PI/2-SEP/2)/TAU*T).h,S))
+ req(1<=a.h_parts<=hh and 0<=a.h_part<a.h_parts,'angular partition')
+ root=(hh*a.h_part//a.h_parts,hh*(a.h_part+1)//a.h_parts,0,D)
+ stack=[root];tree=[];n=inner=0;stats={};margin=None;openb=[]
+ old=json.loads(Path(a.verify).read_text()) if a.verify else None
+ if old:req(old['complete'] and old['root']==list(root) and old['target']==str(Q(a.target)) and old['channels']==a.channels and old['slab']==a.slab and old['step_denom']==a.step_denom and old['h_parts']==a.h_parts and old['h_part']==a.h_part,'prior')
+ while stack and inner+n<a.budget and (not a.seconds or time.time()-start<a.seconds):
+  box=stack.pop()
+  if old:
+   req(n<len(old['tree']),'short tree');record=old['tree'][n];req(record[1]==list(box),'old box')
+   if record[0]=='s':
+    j,m=record[2:];l,u=children(box,j,m);stack.extend([u,l]);tree.append(record);n+=1;continue
+  n+=1;rec=None;z=None
+  if infeasible(box):rec=['i',list(box)]
+  else:
+   z=maxscore(pair(box))
+   if z>0:rec=['p',list(box)]
+   else:
+    z=None
+    width=max(Q(box[1]-box[0],T)*Q(6284,1000),Q(box[3]-box[2],RS))
+    if old and record[0]=='w':choices=[record[2]]
+    elif old and record[0]=='v':choices=[]
+    elif width<=Q(1,100):choices=[12,13,14,0,1,2,15,16,17,3,4,5,6,7,8,9,10,11,18,19,20,21,22,23]
+    elif width<=Q(3,100):choices=[12,13,0,1,2]
+    else:choices=[]
+    if old and record[0]=='v':
+     ok,c,m=single_replay(box,record[2],record[3]);inner+=c
+     req(ok,'single probe replay')
+     rec=record;z=m
+    elif not old and choices:
+     # First try a small, close-to-centre existential probe; the
+     # expensive two-witness joint search is only a fallback.
+     for i in [12,13,14]:
+      if i not in choices:continue
+      ok,c,m=single_replay(box,i,1,budget=700);inner+=c
+      if ok:
+       rec=['v',list(box),i,1];z=m;break
+     if rec is None and a.shared:
+      w,c,m=shared_single(box,choices);inner+=c
+      if w is not None:
+       rec=['v',list(box),w[0],w[1]];z=m
+    for i in ([] if rec is not None else choices):
+     ok,kind,c,m=check_probe(box,i);inner+=c
+     if ok:
+      rec=['w',list(box),i,kind];z=m;break
+     if inner+n>=a.budget:break
+  if rec is None:
+   sp=split(box)
+   if sp is None:rec=['o',list(box)];openb.append(list(box))
+   else:
+    j,m,l,u=sp;rec=['s',list(box),j,m];stack.extend([u,l])
+  else:
+   key=rec[3] if rec[0]=='w' else rec[0];stats[key]=stats.get(key,0)+1
+   if z is not None:margin=z if margin is None else min(margin,z)
+  if old:req(record==rec and rec[0]!='o','replay terminal')
+  tree.append(rec)
+  if n%100==0:print('R29 COVER',a.target,n,inner,stats,len(stack),len(openb),round(time.time()-start,1),flush=True)
+ complete=not stack and not openb
+ req(not complete or n==2*sum(stats.values())-1,'complete tree count')
+ if old:req(len(old['tree'])==n and complete,'replay complete')
+ out={'slab':a.slab,'step_denom':a.step_denom,'h_parts':a.h_parts,'h_part':a.h_part,'nearest_interval':[str(A0),str(A1)],'target':str(Q(a.target)),'R':str(R),'channels':a.channels,'energy_bounds':[[str(ch[0]),ch[1],[str(x) for x in ch[3]]] for ch in CHANNELS],'root':list(root),'complete':complete,'outer_nodes':n,'inner_evaluations':inner,'terminal_types':stats,'open':openb,'pending':[list(b) for b in stack],'minimum_relative_margin':str(margin),'scope':'analytic metric reduction, R27 spectral bounds, R28 integer tables, R29 adaptive third-witness geometry','tree':tree}
+ if old:
+  for key in ('slab','step_denom','h_parts','h_part','nearest_interval','target','R','channels','energy_bounds','root','complete','outer_nodes','terminal_types','open','pending','minimum_relative_margin','tree'):
+   req(old[key]==out[key],'replay mismatch '+key)
+ Path(a.output).write_text(json.dumps(out,separators=(',',':')))
+ print('R29 SLAB COVER',{k:v for k,v in out.items() if k not in ('tree','open','pending')},'seconds',time.time()-start,flush=True)
+if __name__=='__main__':main()

@@ -8,7 +8,7 @@ import argparse,base64,gzip,heapq,json,time,os
 from r49_consolidate import scan,extent,req
 from r51_union import complement,contains,area
 from r43_verify import load_solver,terminal
-import r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as M,r48_radius,r53_fine
+import r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as M,r48_radius,r53_fine,r58_conditional
 
 def save(path,data):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data,separators=(',',':')));os.replace(tmp,path)
@@ -93,7 +93,7 @@ def main():
         identity(d,i,H)
         req(complement(root,[r[1] for r in d['records']])==[tuple(b) for b in d['remaining']],'prior union identity')
         prior.extend(d['records'])
-    same=[r for s in sources if s['slab']==i for r in s['leaves']]+prior+local+r53_fine.proposals(H,i)
+    same=[r for s in sources if s['slab']==i for r in s['leaves']]+prior+local+r53_fine.proposals(H,i)+r58_conditional.proposals(H,i)
     same.sort(key=lambda r:area(r[1]),reverse=True)
     for k,r in enumerate(same):
         if not gaps:break
@@ -137,6 +137,10 @@ def main():
             if pp is not None:
                 r=A.record(b,pp)
                 if accept(r):last=pp;learned.append((b,r));continue
+            if wa<=6:
+                first,seconds=r58_conditional.centers(H,b)
+                ok,c=r58_conditional.verify(H,b,first,seconds,budget=3500);n+=c
+                if ok and accept(r58_conditional.record(b,first,seconds)):continue
             if last is not None and wa<=4:
                 cs,c,_=M.search(H,b,[last],budget=5000);n+=c
                 if cs is not None:

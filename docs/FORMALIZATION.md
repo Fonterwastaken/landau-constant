@@ -82,6 +82,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Unified unconditional metric construction and coherent conditional reduction | [R132](https://github.com/Fonterwastaken/landau-constant/actions/runs/49925339281) | Kernel and axiom audits PASS on pinned Lean 4.35. `ReleaseReduction.conditional_0526` has exactly one mathematical premise, `CoherentCover.TerminalObligation`; the same-cover logarithmic caps also pass. No unconditional terminal exclusion follows from this alone. |
 
+| Actual polar archive geometry and panel transfer | [R134](https://github.com/Fonterwastaken/landau-constant/actions/runs/49927947734) | Kernel and axiom audits PASS for distance_sq, second_polar and cell_from_polar. The same actual omitted point is retained; certified outward cosine and distance intervals, panel weights and transcript data remain necessary. |
+
 ## Remaining dependencies of the final theorem
 
 **Current release target (R132):** prove `CoherentCover.TerminalObligation` on the actual coherent cover model, then instantiate `ReleaseReduction.conditional_0526`. The construction of the metric is already discharged on the pinned 4.35 branch. The outstanding work is analytic inverse jets (R135–R137), actual weighted Fourier expansion and sharp caps, checked transcendental/panel data and every terminal transcript. R133 already provides mixed-edge tail reduction conditional on summability and projection bounds. The legacy 4.34 main branch and 4.35 release branch must be unified and audited before publication.

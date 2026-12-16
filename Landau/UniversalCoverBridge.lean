@@ -1,5 +1,8 @@
 import Landau.CoverUniformization
 import TauCeti.Geometry.Manifold.Instances.UniversalCover
+import TauCeti.Topology.SeparatedMap
+import Rado.Topology.PoincareVolterra
+import Rado.Surface.Charts
 
 namespace Landau
 namespace UniversalCoverBridge
@@ -11,6 +14,7 @@ open TauCeti CoverUniformization
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 variable [IsManifold mℂ 1 X] [LocallyPathConnectedSpace X]
 variable [SemilocallySimplyConnectedSpace X] [PathConnectedSpace X]
+variable [T2Space X] [SecondCountableTopology X]
 
 theorem proj_surjective (x₀ : X) :
     Function.Surjective (UniversalCover.proj : UniversalCover x₀ → X) := by
@@ -20,10 +24,9 @@ theorem proj_surjective (x₀ : X) :
 
 /-- Compose two actual external Lean developments: the universal
 cover with its pulled-back manifold structure and uniformization.
-The Hausdorff and second-countability assumptions remain explicit
-until their compatibility lemmas are ported to the same mathlib pin. -/
+The covering space is Hausdorff by separatedness and second countable
+by Poincare-Volterra, not by an additional hypothesis. -/
 theorem hyperbolic_cover (x₀ : X)
-    [T2Space (UniversalCover x₀)] [SecondCountableTopology (UniversalCover x₀)]
     (hX : ¬ CompactSpace X)
     (F : X → ℂ) (hF : MDifferentiable mℂ mℂ F)
     (hb : Bornology.IsBounded (range F))
@@ -31,11 +34,25 @@ theorem hyperbolic_cover (x₀ : X)
     Nonempty (UniversalCover x₀ ≃ₘ⟮mℂ,mℂ⟯ UpperHalfPlane) := by
   let P : UniversalCover x₀ → X := UniversalCover.proj
   have hp : Function.Surjective P := proj_surjective x₀
+  have hcov : IsCoveringMap P := UniversalCover.isCoveringMap x₀
+  letI : T2Space (UniversalCover x₀) := hcov.t2Space
+  letI : LocallyCompactSpace (UniversalCover x₀) := Rado.locallyCompactSpace
+  letI : LocallyConnectedSpace (UniversalCover x₀) := Rado.locallyConnectedSpace
+  have hloc := hcov.isLocalHomeomorph
+  letI : SecondCountableTopology (UniversalCover x₀) := by
+    apply Rado.poincare_volterra (fun z => Rado.locally_secondCountable z) hcov.continuous
+    intro z
+    let L := hloc.localInverseAt z
+    have hz : z ∈ L.target := hloc.self_mem_localInverseAt_target
+    refine ⟨L.target,L.open_target.mem_nhds hz,?_⟩
+    intro w hw he
+    apply L.symm.injOn hw hz
+    simpa [L,hloc.localInverseAt_symm] using he
   have hP : ContMDiff mℂ mℂ 1 P := UniversalCover.contMDiff_proj x₀
   have hnc : ¬ CompactSpace (UniversalCover x₀) := by
     intro hc
     letI : CompactSpace (UniversalCover x₀) := hc
-    exact hX (hp.compactSpace hP.continuous)
+    exact hX (Function.Surjective.compactSpace hP.continuous hp)
   let G : UniversalCover x₀ → ℂ := F ∘ P
   have hG : MDifferentiable mℂ mℂ G := hF.comp (hP.mdifferentiable (by norm_num))
   have hbG : Bornology.IsBounded (range G) := hb.subset (by

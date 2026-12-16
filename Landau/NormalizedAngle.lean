@@ -96,6 +96,7 @@ theorem normalized_pair_data (U : Set ℂ)
   have hVno := rotate_no_disk U radius v hv hno
   have hVunit : Metric.ball (0 : ℂ) 1 ⊆ V := by
     intro w hw
+    change v*w ∈ U
     apply hunit
     rw [Metric.mem_ball, dist_zero_right, norm_mul, hv, one_mul]
     simpa [Metric.mem_ball,dist_zero_right] using hw
@@ -105,7 +106,8 @@ theorem normalized_pair_data (U : Set ℂ)
   have hVmin : ∀ w ∈ Vᶜ, a ≤ ‖w‖ := by
     intro w hw
     have h := hqmin (v*w) hw
-    rwa [norm_mul, hv, one_mul] at h
+    rw [norm_mul, hv, one_mul] at h
+    exact h
   let c := Real.cos (3/10)
   have hc : (191/200 : ℝ) ≤ c := by
     unfold c
@@ -146,7 +148,9 @@ theorem normalized_pair_data (U : Set ℂ)
   have hh : 0 ≤ h := by dsimp [h]; linarith
   have hh' : h ≤ Real.pi/2-3/20 := by dsimp [h]; linarith
   let z : PairData := ⟨a,m,d,h,Real.pi⟩
-  have hz : z.Geometry := ⟨ha,haR,ham,hd,hlin,Real.pi_pos,Real.pi_lt_d2.le,hh,hh'⟩
+  have hpi : Real.pi ≤ 22/7 := by
+    first | exact Real.pi_lt_22_div_7.le | linarith [Real.pi_lt_d4] | linarith [Real.pi_lt_d6]
+  have hz : z.Geometry := ⟨ha,haR,ham,hd,hlin,Real.pi_pos,hpi,hh,hh'⟩
   exact ⟨V,p,z,hV,hVno,hVunit,hVa,hp,hVmin,hpc,hpmin,by dsimp [z,m,d];ring,
     rfl,rfl,hz,hsharp⟩
 

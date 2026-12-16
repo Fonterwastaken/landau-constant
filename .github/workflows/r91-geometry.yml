@@ -27,16 +27,16 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: lake update
       - run: lake exe cache get
-      - run: lake build Landau.OppositeProbe
+      - run: lake build Landau.OmittedGeometry
       - name: Audit geometry
         run: |
-          printf '%s\n' 'import Landau.OppositeProbe' '#print axioms Landau.OppositeProbe.linear_pair' '#print axioms Landau.OppositeProbe.sharp_pair' > AuditR91.lean
+          printf '%s\n' 'import Landau.OmittedGeometry' '#print axioms Landau.OppositeProbe.linear_pair' '#print axioms Landau.OppositeProbe.sharp_pair' '#print axioms Landau.OmittedGeometry.actual_pair_caps' > AuditR91.lean
           lake env lean -DwarningAsError=true AuditR91.lean | tee axioms.log
           python3 - <<'PY'
           import re
           s=open('axioms.log').read()
-          for n in ('linear_pair','sharp_pair'):
-              m=re.search(r"'Landau\.OppositeProbe\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
+          for n in ('OppositeProbe.linear_pair','OppositeProbe.sharp_pair','OmittedGeometry.actual_pair_caps'):
+              m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m is not None, n
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
           PY

@@ -67,7 +67,7 @@ theorem mode_moments (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
         rw [h,norm_zero] at h'
         norm_num at h'
       field_simp [hn',hmode]
-      linear_combination F (circleMap 0 r t)*(r:ℂ)^n * mode_mul_conj n t
+      linear_combination F (circleMap 0 r t)*(1-(r:ℂ)^n) * mode_mul_conj n t
     rw [hh,intervalIntegral.integral_const_mul,hinv]
     ring
 
@@ -103,11 +103,11 @@ theorem real_moment (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
       ring
     rw [he,intervalIntegral.integral_const_mul,hm]
   have hreC : (∫ t in (0:ℝ)..2*Real.pi, (C t).re) = 0 := by
-    have h := intervalIntegral_re (hC.intervalIntegrable 0 (2*Real.pi))
+    have h := intervalIntegral_re (μ := volume) (hC.intervalIntegrable 0 (2*Real.pi))
     simpa [RCLike.re_eq_complex_re,hC0] using h
   have hreD : (∫ t in (0:ℝ)..2*Real.pi, (D t).re) =
       2*Real.pi*r^n*(conj v*CauchyCoefficients.coefficient F n).re := by
-    have h := intervalIntegral_re (hD.intervalIntegrable 0 (2*Real.pi))
+    have h := intervalIntegral_re (μ := volume) (hD.intervalIntegrable 0 (2*Real.pi))
     rw [hD0] at h
     simpa [RCLike.re_eq_complex_re,Complex.mul_re,Complex.mul_im,Complex.ofReal_re,
       Complex.ofReal_im,Complex.ofReal_pow] using h
@@ -118,7 +118,7 @@ theorem real_moment (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
     ring
   have hh := congrArg (fun G : ℝ → ℝ => ∫ t in (0:ℝ)..2*Real.pi, G t) he
   rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_add
-    (hC.re.intervalIntegrable _ _) (hD.re.intervalIntegrable _ _),hreC,hreD,zero_add] at hh
+    ((Complex.continuous_re.comp hC).intervalIntegrable _ _) ((Complex.continuous_re.comp hD).intervalIntegrable _ _),hreC,hreD,zero_add] at hh
   change (∫ t in (0:ℝ)..2*Real.pi, (A t).re*(B t).re) = _
   linarith
 
@@ -128,7 +128,7 @@ theorem mean (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
       2*Real.pi*(F 0).re := by
   have hc := FourierCauchy.inverse_moment F r hr hF 0
   simp [CauchyCoefficients.coefficient] at hc
-  have h := intervalIntegral_re ((circle_continuous F r hr hF).intervalIntegrable 0 (2*Real.pi))
+  have h := intervalIntegral_re (μ := volume) ((circle_continuous F r hr hF).intervalIntegrable 0 (2*Real.pi))
   rw [hc] at h
   simpa [RCLike.re_eq_complex_re,Complex.mul_re] using h
 
@@ -144,7 +144,7 @@ theorem coefficient_cap (F : ℂ → ℂ) (r B : ℝ) (hr : 0 < r)
   have hB : 0 ≤ B := by
     have h := FourierPositive.weighted_integral_cap
       (fun t => (F (circleMap 0 r t)).re) (fun _ => 1) 0 (2*Real.pi) B
-      (by positivity) (circle_continuous F r hr hF).re continuous_const
+      (by positivity) (Complex.continuous_re.comp (circle_continuous F r hr hF)) continuous_const
       (fun t _ => hbound t) (fun _ _ => zero_le_one)
     rw [show (fun t => (F (circleMap 0 r t)).re * (1:ℝ)) =
       (fun t => (F (circleMap 0 r t)).re) from funext (fun t => mul_one _),
@@ -158,26 +158,27 @@ theorem coefficient_cap (F : ℂ → ℂ) (r B : ℝ) (hr : 0 < r)
   let v : ℂ := c / (‖c‖:ℂ)
   have hcn : 0 < ‖c‖ := norm_pos_iff.mpr hc
   have hv : ‖v‖ = 1 := by
-    simp [v,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hcn,hcn.ne']
+    simp [v,Complex.norm_real,hcn.ne']
   let W : ℝ → ℝ := fun t => (v*mode n t).re
-  have hW : Continuous W := (continuous_const.mul (mode_continuous n)).re
+  have hV : Continuous (fun t => v*mode n t) := continuous_const.mul (mode_continuous n)
+  have hW : Continuous W := Complex.continuous_re.comp hV
   have hW0 : (∫ t in (0:ℝ)..2*Real.pi, W t) = 0 := by
     have hp := (mode_moments (fun _ => (1:ℂ)) 1 zero_lt_one
-      differentiableOn_const n hn).1
+      (differentiableOn_const 1) n hn).1
     simp only [one_mul] at hp
-    have hh := intervalIntegral_re ((continuous_const.mul (mode_continuous n)).intervalIntegrable 0 (2*Real.pi))
+    have hh := intervalIntegral_re (μ := volume) (hV.intervalIntegrable 0 (2*Real.pi))
     rw [intervalIntegral.integral_const_mul,hp,mul_zero] at hh
     simpa [W,RCLike.re_eq_complex_re] using hh
   have hR : (conj v*c).re = ‖c‖ := by
     unfold v
-    rw [map_div,Complex.conj_ofReal,div_mul_eq_mul_div,Complex.conj_mul']
+    rw [map_div₀ (starRingEnd ℂ),Complex.conj_ofReal,div_mul_eq_mul_div,Complex.conj_mul']
     have hh : ((‖c‖:ℝ):ℂ) ≠ 0 := by exact_mod_cast hcn.ne'
     have he : ((‖c‖:ℝ):ℂ)^2/((‖c‖:ℝ):ℂ) = (‖c‖:ℂ) := by
       field_simp [hh]
     rw [he,Complex.ofReal_re]
   have h := FourierPositive.zero_mean_weight_cap
     (fun t => (F (circleMap 0 r t)).re) W 0 (2*Real.pi) B (by positivity)
-    (circle_continuous F r hr hF).re hW (fun t _ => hbound t)
+    (Complex.continuous_re.comp (circle_continuous F r hr hF)) hW (fun t _ => hbound t)
     (fun t _ => by
       calc
         |W t| ≤ ‖v*mode n t‖ := Complex.abs_re_le_norm _
@@ -188,7 +189,7 @@ theorem coefficient_cap (F : ℂ → ℂ) (r B : ℝ) (hr : 0 < r)
   change |Real.pi*r^n*(conj v*c).re| ≤ _ at h
   rw [hR,abs_of_nonneg (by positivity)] at h
   change r^n*‖c‖ ≤ _
-  apply (mul_le_mul_left Real.pi_pos).mp
+  apply (mul_le_mul_iff_right₀ Real.pi_pos).mp
   nlinarith only [h]
 
 end

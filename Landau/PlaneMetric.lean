@@ -51,6 +51,7 @@ theorem derivative_nonzero (V W : Opens ℂ) (Q : V → W)
     filter_upwards [hmem] with w hw
     obtain ⟨v,hv,rfl⟩ := hw
     change G (F v) = (v:ℂ)
+    dsimp only [F,G]
     rw [extendOpen_eq V (fun x => (Q x:ℂ)) v]
     rw [extendOpen_eq W (fun x => (L x:ℂ)) (Q v)]
     exact congrArg Subtype.val ((hQ z).localInverse_left_inv hv)
@@ -73,21 +74,22 @@ theorem familyConstruction : CoverNormalization.FamilyConstruction := by
     let F := extendOpen disk (fun z => (Q z:ℂ))
     have hF : DifferentiableOn ℂ F (ball 0 1) := by
       intro z hz
-      exact (extendOpen_diff disk _ ⟨z,hz⟩
-        ((contMDiff_subtype_val (U := W) (n := 1) (Q ⟨z,hz⟩)).comp
-          ⟨z,hz⟩ (hQ ⟨z,hz⟩).contMDiffAt)).differentiableWithinAt
+      let v : disk := ⟨z,hz⟩
+      exact (extendOpen_diff disk (fun x => (Q x:ℂ)) v
+        ((contMDiff_subtype_val (U := W) (n := 1) (Q v)).comp
+          v (hQ v).contMDiffAt)).differentiableWithinAt
     have hm : MapsTo F (ball 0 1) U := by
       intro z hz
-      rw [show F z = (Q ⟨z,hz⟩:ℂ) from extendOpen_eq disk _ ⟨z,hz⟩]
+      rw [show F z = (Q ⟨z,hz⟩:ℂ) from extendOpen_eq disk (fun x => (Q x:ℂ)) ⟨z,hz⟩]
       exact (Q ⟨z,hz⟩).property
     have hz0 : F 0 = (c:ℂ) := by
-      rw [show F 0 = (Q ⟨0,mem_ball_self (by norm_num)⟩:ℂ) from extendOpen_eq disk _ _]
+      rw [show F 0 = (Q ⟨0,mem_ball_self (by norm_num)⟩:ℂ) from extendOpen_eq disk (fun x => (Q x:ℂ)) ⟨0,mem_ball_self (by norm_num)⟩]
       exact congrArg Subtype.val h0
     have hn : ∀ z ∈ ball (0:ℂ) 1, deriv F z ≠ 0 :=
       fun z hz => derivative_nonzero disk W Q hQ ⟨z,hz⟩
     refine ⟨CoverLifting.pointedCover U F c hF hm hz0 hn ?_⟩
     have he : (fun z : ball (0:ℂ) 1 => (⟨F z,hm z.property⟩ : U)) = Q :=
-      funext (fun z => Subtype.ext (extendOpen_eq disk _ z))
+      funext (fun z => Subtype.ext (extendOpen_eq disk (fun x => (Q x:ℂ)) z))
     rw [he]
     exact hcov
   exact ⟨fun c => Classical.choice (hpoint c)⟩

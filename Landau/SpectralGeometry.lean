@@ -62,4 +62,55 @@ theorem spectral_weighted_minorant {ι : Type*} (s : Finset ι)
   intro i hi
   exact mul_le_mul_of_nonneg_left (hab i hi) (hw i hi)
 
+
+/-- Expansion underlying the sharper opposite-cone disk inequality. -/
+theorem spectral_sharp_pair_identity (m d R c : ℝ) :
+    (m - d)^2 + 2*c*(m-d)*(m+d-R) + (m+d-R)^2 - R^2 =
+      2*((1+c)*m*(m-R) - (1-c)*d*(R-d)) := by
+  ring
+
+/-- Sharp pair product bound implies the linearized upper bound for m. -/
+theorem spectral_sharp_pair_linearize (m d R k : ℝ)
+    (hR : 0 < R) (h : m*(m-R) ≤ k*d*(R-d)) :
+    m ≤ R + k*d*(R-d)/R := by
+  have hp : R*(m-R) ≤ k*d*(R-d) := by
+    nlinarith [sq_nonneg (m-R)]
+  have hq : m-R ≤ k*d*(R-d)/R :=
+    (le_div_iff₀ hR).2 (by nlinarith [hp])
+  linarith
+
+/-- Exact row-sum identity for the R40 weighted Young tail. -/
+theorem spectral_weighted_tail_identity (n j M : ℝ)
+    (hM : 0 < M) (hj : 0 ≤ j) (hn : j < n) :
+    1 - n^2/M + (n*(n+j)/M-1)*n/(2*(n+j)) +
+      (n*(n-j)/M-1)*n/(2*(n-j)) =
+        -(j^2)/((n+j)*(n-j)) := by
+  have hp : 0 < n+j := by linarith
+  have hm : 0 < n-j := by linarith
+  field_simp [ne_of_gt hM, ne_of_gt hp, ne_of_gt hm] <;> ring
+
+/-- Consequently the full tail row is nonpositive. -/
+theorem spectral_weighted_tail_nonpos (n j M : ℝ)
+    (hM : 0 < M) (hj : 0 ≤ j) (hn : j < n) :
+    1 - n^2/M + (n*(n+j)/M-1)*n/(2*(n+j)) +
+      (n*(n-j)/M-1)*n/(2*(n-j)) ≤ 0 := by
+  rw [spectral_weighted_tail_identity n j M hM hj hn]
+  have hp : 0 < n+j := by linarith
+  have hm : 0 < n-j := by linarith
+  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg j))
+    (le_of_lt (mul_pos hp hm))
+
+/-- The second probe may depend on the first witness, but not on its own
+witness. Complete exclusion of every conditional second-witness family
+contradicts the existence of compatible witnesses. -/
+theorem spectral_conditional_probe {α β γ : Type*}
+    (P : α → Prop) (Q : β → γ → Prop) (C : α → β → γ → Prop)
+    (hfirst : ∃ a, P a) (hsecond : ∀ b, ∃ c, Q b c)
+    (hexcl : ∀ a, P a → ∃ b, ∀ c, Q b c → C a b c)
+    (hcompat : ∀ a b c, P a → Q b c → ¬ C a b c) : False := by
+  obtain ⟨a, ha⟩ := hfirst
+  obtain ⟨b, hb⟩ := hexcl a ha
+  obtain ⟨c, hc⟩ := hsecond b
+  exact hcompat a b c ha hc (hb c hc)
+
 end Landau

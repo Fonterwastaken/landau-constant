@@ -38,8 +38,10 @@ theorem zero_mean_weight_cap (F W : ℝ → ℝ) (a b B : ℝ)
     simp [smul_eq_mul]
   have hEq : (∫ t in a..b, G t * W t) = -(∫ t in a..b, F t * W t) := by
     simp only [G, sub_mul]
-    rw [intervalIntegral.integral_sub ((continuous_const.mul hW).intervalIntegrable a b)
-      ((hF.mul hW).intervalIntegrable a b), intervalIntegral.integral_const_mul, hW0]
+    have hBW : Continuous (fun t => B * W t) := continuous_const.mul hW
+    have hFW : Continuous (fun t => F t * W t) := hF.mul hW
+    rw [intervalIntegral.integral_sub (hBW.intervalIntegrable a b)
+      (hFW.intervalIntegrable a b), intervalIntegral.integral_const_mul, hW0]
     ring
   calc
     |∫ t in a..b, F t * W t| = |∫ t in a..b, G t * W t| := by
@@ -49,6 +51,7 @@ theorem zero_mean_weight_cap (F W : ℝ → ℝ) (a b B : ℝ)
       apply intervalIntegral.integral_mono_on hab ((hG.mul hW).abs.intervalIntegrable a b) (hG.intervalIntegrable a b)
       intro t ht
       have hg0 : 0 ≤ G t := sub_nonneg.mpr (hbound t ht)
+      change |G t * W t| ≤ G t
       rw [abs_mul, abs_of_nonneg hg0]
       exact (mul_le_mul_of_nonneg_left (hweight t ht) hg0).trans_eq (mul_one _)
     _ = _ := hG0
@@ -64,6 +67,7 @@ theorem coarse_cap22 (n : ℕ) (hn : n ≤ 80) (x : ℝ)
   have hpow : (99/100 : ℝ)^80 ≤ (99/100 : ℝ)^n := by
     obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le hn
     rw [hk,pow_add]
+    clear hk
     have hp : (99/100 : ℝ)^k ≤ 1 := by
       induction k with
       | zero => norm_num

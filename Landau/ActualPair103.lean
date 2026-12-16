@@ -284,5 +284,48 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
   change (∫ t in -Real.pi..Real.pi, F t) ≤ 7/5 at hcap
   linarith [exact_margin]
 
+open SpectralReduction SpectralAssembly SpectralCover
+
+/-- The actual closed rectangle, including its boundary. -/
+def record : Rect := ⟨637,695,0,53230⟩
+
+/-- Direct substitution of the archived grid coordinates gives the
+rounded radius and angular intervals used by the panel proof. -/
+theorem record_geometry (z : PairData) (hz : z.Geometry)
+    (hs : z.InSlab 0) (hb : z.InRect record) (hpi : z.pi = Real.pi) :
+    (1 ≤ z.a ∧ z.a ≤ 401/400) ∧
+    (1 ≤ z.m+z.d ∧ z.m+z.d ≤ 1107/1000) ∧
+    504/1000 ≤ Real.pi/2-z.h ∧ Real.pi/2-z.h ≤ 595/1000 := by
+  rcases hz with ⟨ha, _haR, ham, hd, hm, _hp, hpiU, _hh0, _hh⟩
+  have haU := hs.2
+  norm_num [upper,radius] at haU
+  have ha' : z.a ≤ 401/400 := by linarith
+  change (637:ℝ) ≤ 4096*z.h/(2*z.pi) ∧ 4096*z.h/(2*z.pi) ≤ 695 ∧
+    0 ≤ 1000000*z.d ∧ 1000000*z.d ≤ 53230 at hb
+  have hdU : z.d ≤ 53230/1000000 := by linarith [hb.2.2.2]
+  have hp0 : 0 < 2*z.pi := by rw [hpi]; linarith [Real.pi_pos]
+  have hL := (le_div_iff₀ hp0).1 hb.1
+  have hU := (div_le_iff₀ hp0).1 hb.2.1
+  rw [hpi] at hL hU hpiU
+  have hpiL := Real.pi_gt_d2
+  unfold radius kappa at hm
+  refine ⟨⟨ha,ha'⟩,⟨by linarith,by linarith⟩,?_,?_⟩ <;> linarith
+
+/-- The concrete terminal is impossible under the remaining analytic
+density and energy premises, with the actual archive coordinates
+rather than abstract radius and angle hypotheses. -/
+theorem archived_record_exclusion (z : PairData) (rho : ℝ → ℝ)
+    (hz : z.Geometry) (hs : z.InSlab 0) (hb : z.InRect record)
+    (hpi : z.pi = Real.pi)
+    (hE : Continuous (fun t => energy K (rho t)))
+    (hrho : ∀ t, 1 ≤ rho t ∧ rho t ≤ top)
+    (hcq : ∀ t, (H (distance z.a (-(Real.pi/2-z.h)) t))⁻¹ ≤ rho t)
+    (hcp : ∀ t, (H (distance (z.m+z.d) (Real.pi/2-z.h) t))⁻¹ ≤ rho t)
+    (hcap : (∫ t in -Real.pi..Real.pi, energy K (rho t)*(1+Real.cos t)) ≤ 7/5) :
+    False := by
+  obtain ⟨hq,hp,hl,hu⟩ := record_geometry z hz hs hb hpi
+  exact concrete_exclusion rho z.a (z.m+z.d) (-(Real.pi/2-z.h)) (Real.pi/2-z.h)
+    hq hp ⟨by linarith,by linarith⟩ ⟨hl,hu⟩ hE hrho hcq hcp hcap
+
 end
 end Landau.PairTerminal103

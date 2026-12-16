@@ -72,6 +72,8 @@ def fine(a):
         and d['slab']==a.slab and 0<=a.sub<4,'frontier identity')
     H.T=H.B['T']=8192;H.DS=H.B['DS']=131072
     H.B['cosp'].cache_clear()
+    import r32_fourth
+    r32_fourth.install()
     H.setup('.525',5,4*a.slab+a.sub,1600)
     hh=H.ceil(Q(((H.PI/2-H.SEP/2)/H.TAU*H.T).h,H.S));req(hh==1853,'fine angular extent')
     roots=[]
@@ -81,7 +83,7 @@ def fine(a):
     start=time.monotonic();rows=[];total=0
     out={'target':'21/40','slab':a.slab,'sub':a.sub,
          'nearest_interval':[str(H.A0),str(H.A1)],
-         'angular_grid':H.T,'distance_grid':H.DS,'radial_extent':H.D,
+         'angular_grid':H.T,'distance_grid':H.DS,'fourth_harmonic':True,'radial_extent':H.D,
          'source_sha256':d['source_sha256'],'frontier_sha256':sha(a.frontier),
          'expected_roots':[[i,list(b)] for i,b in roots],'complete':False,'rows':rows}
     save(a.output,out)

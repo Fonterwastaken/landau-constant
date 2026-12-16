@@ -17,3 +17,5 @@ import Landau.SpectralGeometry
 
 import Landau.SpectralCover
 import Landau.SpectralReduction
+
+import Landau.SpectralMoment

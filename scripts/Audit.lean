@@ -57,3 +57,8 @@ import Landau
 #print axioms Landau.SpectralReduction.extent_bound
 #print axioms Landau.SpectralReduction.root_of_geometry
 #print axioms Landau.SpectralReduction.limit_transfer
+
+#print axioms Landau.SpectralMoment.log_upper_step
+#print axioms Landau.SpectralMoment.log_lower_step
+#print axioms Landau.SpectralMoment.log_lower_tangent
+#print axioms Landau.SpectralMoment.linear_certificate

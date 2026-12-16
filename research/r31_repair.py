@@ -12,6 +12,8 @@ def main():
     p.add_argument('--cover',type=Path,required=True)
     p.add_argument('--sub',type=int,required=True)
     p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--fourth',action='store_true')
+    p.add_argument('--coarse',action='store_true')
     a=p.parse_args()
     prior=json.loads(a.cover.read_text())
     H.req(Q(prior['target'])==Q(21,40) and prior['step_denom']==400 and prior['h_parts']==1,'source')
@@ -20,15 +22,24 @@ def main():
     # The same outward formulas, now with twice the angular and distance resolution.
     oldT=H.T
     H.req(oldT==4096 and H.DS==65536,'old grids')
-    H.T=H.B['T']=8192
-    H.DS=H.B['DS']=131072
-    H.B['cosp'].cache_clear()
-    H.setup('.525',5,4*prior['slab']+a.sub,1600)
+    if a.fourth:
+        import r32_fourth
+        r32_fourth.install()
+    if a.coarse:
+        H.req(a.sub==0,'coarse stratum')
+        mult=1
+        H.setup('.525',5,prior['slab'],400)
+    else:
+        mult=2
+        H.T=H.B['T']=8192
+        H.DS=H.B['DS']=131072
+        H.B['cosp'].cache_clear()
+        H.setup('.525',5,4*prior['slab']+a.sub,1600)
     hh=H.ceil(Q(((H.PI/2-H.SEP/2)/H.TAU*H.T).h,H.S))
     roots=[]
     for l,u,dl,du in prior['open']:
-        if dl>H.D or 2*l>hh:continue
-        roots.append((2*l,min(hh,2*u),dl,min(H.D,du)))
+        if dl>H.D or mult*l>hh:continue
+        roots.append((mult*l,min(hh,mult*u),dl,min(H.D,du)))
     rows=[];start=time.time()
     for box in roots:
         stack=[box];tree=[];n=0;worst=None;openb=[]
@@ -80,7 +91,7 @@ def main():
         print('R31 LOCAL', {k:v for k,v in row.items() if k!='tree'},flush=True)
         a.output.write_text(json.dumps({'target':'21/40','source_slab':prior['slab'],
              'sub':a.sub,'nearest_interval':[str(H.A0),str(H.A1)],
-             'angular_grid':H.T,'distance_grid':H.DS,'roots':len(roots),
+             'angular_grid':H.T,'distance_grid':H.DS,'fourth_harmonic':a.fourth,'roots':len(roots),
              'complete':len(rows)==len(roots) and all(x['complete'] for x in rows),
              'scope':'previously open leaves only; NOT a global proof','rows':rows},separators=(',',':')))
         if time.time()-start>1200:break

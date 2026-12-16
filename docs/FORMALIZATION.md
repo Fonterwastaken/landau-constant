@@ -78,6 +78,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Adaptive archive witness trees and adjacent half-profile scores | [R130](https://github.com/Fonterwastaken/landau-constant/actions/runs/49924877232) | Kernel and axiom audits PASS for excludes_scores and HalfScores.sound. Actual transcript data and panel/energy premises still required. |
 
+| Mixed low/high Fourier edge accounting | [R133](https://github.com/Fonterwastaken/landau-constant/actions/runs/49925612038) | Kernel and axiom audits PASS for high_edge, row_high_nonpositive and finite_remainder. Every edge with upper index at least seven is included in the reduction to low-degree finite sums, under the stated summability and projection bounds. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

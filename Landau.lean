@@ -88,3 +88,4 @@ import Landau.EnergyIntegration
 import Landau.CoherentCover
 import Landau.ArchiveTree
 import Landau.HalfScores
+import Landau.MixedTail

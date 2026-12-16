@@ -1,0 +1,47 @@
+name: R53 fine radial certificate audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r53-fine.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > SOURCE_REVISION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r53-replay-source
+          path: |
+            research/*.py
+            research/r50-handoff.json.gz.b64
+            research/r51-local-proposals.json
+            SOURCE_REVISION
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          for slab in 1 4 6; do
+            .venv/bin/python -B research/r53_fine.py --slab "$slab" --output "r53-fine-$slab.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r53-fine-certificates
+          path: r53-fine-*.json

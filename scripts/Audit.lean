@@ -149,3 +149,7 @@ import Landau
 #print axioms Landau.PairTerminal103.concrete_exclusion
 #print axioms Landau.PairTerminal103.archived_record_exclusion
 #print axioms Landau.PairTerminal103.analytic_cap_upper
+
+#print axioms Landau.ReflectiveProfile.log_bounds
+#print axioms Landau.ReflectiveProfile.channel_sound
+#print axioms Landau.ReflectiveProfile.cell_sound

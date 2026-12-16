@@ -106,7 +106,8 @@ theorem logRows3 (i : Fin 16) : -Real.log (1-((rows3 i).radiusNum / 1000 : ℝ)^
   · simpa [rows3, b] using MomentLogBounds.neglog_995
 
 /-- Check the actual sixteen weighted rank-one rows by rational kernel reduction. -/
-theorem gap3 : gap 3 rows3 < (2893/1000 : ℚ) := by decide
+theorem gap3 : gap 3 rows3 < (2893/1000 : ℚ) := by
+  norm_num [gap, coeff, e, w, b, s, energy, autocorr, v, Fin.sum_univ_succ, Finset.sum_range_succ, rows3, rows4, rows5]
 
 theorem cap3 (x : Fin 16 → ℝ)
     (hrows : ∀ i : Fin 16, (∑ j : Fin 16, (coeff 3 (rows3 i) j : ℝ)*x j)
@@ -153,7 +154,8 @@ theorem logRows4 (i : Fin 16) : -Real.log (1-((rows4 i).radiusNum / 1000 : ℝ)^
   · simpa [rows4, b] using MomentLogBounds.neglog_990
 
 /-- Check the actual sixteen weighted rank-one rows by rational kernel reduction. -/
-theorem gap4 : gap 4 rows4 < (3966/1000 : ℚ) := by decide
+theorem gap4 : gap 4 rows4 < (3966/1000 : ℚ) := by
+  norm_num [gap, coeff, e, w, b, s, energy, autocorr, v, Fin.sum_univ_succ, Finset.sum_range_succ, rows3, rows4, rows5]
 
 theorem cap4 (x : Fin 16 → ℝ)
     (hrows : ∀ i : Fin 16, (∑ j : Fin 16, (coeff 4 (rows4 i) j : ℝ)*x j)
@@ -200,7 +202,8 @@ theorem logRows5 (i : Fin 16) : -Real.log (1-((rows5 i).radiusNum / 1000 : ℝ)^
   · simpa [rows5, b] using MomentLogBounds.neglog_995
 
 /-- Check the actual sixteen weighted rank-one rows by rational kernel reduction. -/
-theorem gap5 : gap 5 rows5 < (4721/1000 : ℚ) := by decide
+theorem gap5 : gap 5 rows5 < (4721/1000 : ℚ) := by
+  norm_num [gap, coeff, e, w, b, s, energy, autocorr, v, Fin.sum_univ_succ, Finset.sum_range_succ, rows3, rows4, rows5]
 
 theorem cap5 (x : Fin 16 → ℝ)
     (hrows : ∀ i : Fin 16, (∑ j : Fin 16, (coeff 5 (rows5 i) j : ℝ)*x j)

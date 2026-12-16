@@ -27,7 +27,7 @@ theorem logarithm (g : ℂ → ℂ) (a : ℝ) (ha : 0 < a)
     change 2*deriv g 0 = 1
     rw [←coefficient_one,hg1]
     norm_num
-  haveI : ContractibleSpace (ball (0:ℂ) a) := Metric.contractibleSpace_ball ha
+  have : ContractibleSpace (ball (0:ℂ) a) := Metric.contractibleSpace_ball ha
   obtain ⟨L,hL,hE,hD⟩ := HolomorphicLog.exists_log A _ isOpen_ball
     (show IsSimplyConnected (ball (0:ℂ) a) from
       (inferInstance : SimplyConnectedSpace (ball (0:ℂ) a))) hA hnA
@@ -44,8 +44,8 @@ theorem logarithm (g : ℂ → ℂ) (a : ℝ) (ha : 0 < a)
     rw [←coefficient_one,hg1] at h
     norm_num at h
     exact h
-  have hAa := (hA.differentiableAt (isOpen_ball.mem_nhds h0)).analyticAt
-  have hLa := ((hL.deriv isOpen_ball).differentiableAt (isOpen_ball.mem_nhds h0)).analyticAt
+  have hAa := hA.analyticAt (isOpen_ball.mem_nhds h0)
+  have hLa := (hL.deriv isOpen_ball).analyticAt (isOpen_ball.mem_nhds h0)
   have he : deriv A =ᶠ[𝓝 0] (deriv L)*A := by
     filter_upwards [isOpen_ball.mem_nhds h0] with w hw
     have hh := (hD w hw).deriv
@@ -118,14 +118,17 @@ theorem signed_moments (g : ℂ → ℂ) (a r : ℝ) (hr : 0 < r) (hra : r < a)
     exact (hre _ (closedBall_subset_ball hra (circleMap_mem_closedBall 0 hr.le t))).symm
   have hmean := mean L r hr hLc
   rw [hL0,mul_zero] at hmean
-  have hC := Complex.continuous_re.comp (circle_continuous L r hr hLc)
+  have hC : Continuous (fun t => (L (circleMap 0 r t)).re) :=
+    Complex.continuous_re.comp (circle_continuous L r hr hLc)
   have hj (j : ℕ) (hj : 0 < j) :
       (∫ t in (0:ℝ)..2*Real.pi, (L (circleMap 0 r t)).re*W j v t) =
         Real.pi*r^j*(conj v*c L j).re := by
     simp only [W,show j ≠ 0 by omega,ite_false,mul_add,mul_one]
-    rw [intervalIntegral.integral_add (hC.intervalIntegrable _ _)
-      ((hC.mul (Complex.continuous_re.comp (continuous_const.mul
-        (mode_continuous j)))).intervalIntegrable _ _),hmean,zero_add]
+    have hW : Continuous (fun t => (v*mode j t).re) :=
+      Complex.continuous_re.comp (continuous_const.mul (mode_continuous j))
+    have hI : IntervalIntegrable (fun t => (L (circleMap 0 r t)).re*(v*mode j t).re)
+        volume 0 (2*Real.pi) := (hC.mul hW).intervalIntegrable _ _
+    rw [intervalIntegral.integral_add (hC.intervalIntegrable _ _) hI,hmean,zero_add]
     exact real_moment L r hr hLc j hj v
   have h0 : (∫ t in (0:ℝ)..2*Real.pi, (L (circleMap 0 r t)).re*W 0 v t) = 0 := by
     simpa [W] using hmean
@@ -135,7 +138,7 @@ theorem signed_moments (g : ℂ → ℂ) (a r : ℝ) (hr : 0 < r) (hra : r < a)
   rw [l1,mul_zero,Complex.zero_re,mul_zero] at h1
   rw [l2] at h2
   rw [l3] at h3
-  simp only [hR]
+  simp_rw [show ∀ t, Real.log (2*‖deriv g (circleMap 0 r t)‖) = (L (circleMap 0 r t)).re from congrFun hR]
   refine ⟨h0,h1,?_,?_⟩
   · rw [h2,show conj v*(6*c g 3) = (6:ℂ)*(conj v*c g 3) by ring]
     simp [Complex.mul_re]

@@ -250,8 +250,8 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
       have h := mul_le_mul he hw hW (energy_nonneg _ (hrho t).1 (hrho t).2)
       exact h
     have hint := intervalIntegral.integral_mono_on (μ := volume) hcut
-      (continuous_const.intervalIntegrable (cut k) (cut (k+1)))
-      (hF.intervalIntegrable _ _) hpoint
+      (continuous_const.intervalIntegrable (μ := volume) (cut k) (cut (k+1)))
+      (hF.intervalIntegrable (μ := volume) _ _) hpoint
     rw [intervalIntegral.integral_const] at hint
     have hc : cut (k+1)-cut k = 3/128 := by unfold cut; push_cast; ring
     rw [hc] at hint
@@ -267,7 +267,7 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
           (hpanel k (Finset.mem_range.mp hk))
         simpa [mul_comm,mul_left_comm,mul_assoc] using h
       _ = _ := intervalIntegral.sum_integral_adjacent_intervals (μ := volume)
-        (fun k _ => hF.intervalIntegrable (cut k) (cut (k+1)))
+        (fun k _ => hF.intervalIntegrable (μ := volume) (cut k) (cut (k+1)))
   have h0 : cut 0 = -3/2 := by norm_num [cut]
   have h128 : cut 128 = 3/2 := by norm_num [cut]
   rw [h0,h128] at hs
@@ -278,9 +278,9 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
   have hr : 0 ≤ ∫ t in (3/2)..Real.pi, F t :=
     intervalIntegral.integral_nonneg hright (fun t _ => hF0 t)
   have ha := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
-    (hF.intervalIntegrable (-Real.pi) (-3/2)) (hF.intervalIntegrable (-3/2) (3/2))
+    (hF.intervalIntegrable (μ := volume) (-Real.pi) (-3/2)) (hF.intervalIntegrable (μ := volume) (-3/2) (3/2))
   have hb := intervalIntegral.integral_add_adjacent_intervals
-    (hF.intervalIntegrable (-Real.pi) (3/2)) (hF.intervalIntegrable (3/2) Real.pi)
+    (hF.intervalIntegrable (μ := volume) (-Real.pi) (3/2)) (hF.intervalIntegrable (μ := volume) (3/2) Real.pi)
   change (∫ t in -Real.pi..Real.pi, F t) ≤ 7/5 at hcap
   linarith [exact_margin]
 

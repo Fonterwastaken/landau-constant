@@ -1,0 +1,56 @@
+name: R141 exact signed logarithmic energy moments
+on:
+  push:
+    branches: [r141-inverse-log-energy]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lean:
+    name: Lean 4 kernel build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Fetch exact commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - name: Install elan
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib dependencies
+        run: lake update
+      - name: Download Mathlib cache
+        run: lake exe cache get
+      - name: Explicit build (warnings are errors)
+        run: lake build Landau.InverseLogEnergy
+      - name: Report theorem dependencies
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'import Landau.InverseLogEnergy' '#print axioms Landau.InverseLogEnergy.logarithm' '#print axioms Landau.InverseLogEnergy.signed_moments' > AuditR128.lean
+          lake env lean -DwarningAsError=true AuditR128.lean | tee axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('axioms.log').read()
+          for n in ('logarithm','signed_moments'):
+              m=re.search(r"'Landau\.InverseLogEnergy\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None, n
+              assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY
+

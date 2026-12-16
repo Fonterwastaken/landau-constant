@@ -84,14 +84,16 @@ def setup(target,count):
   a=np.array(bt,dtype=np.int64)
   req(T*int(a.max())*max(int(np.abs(w).max()) for row in FOUR for w in row)<2**63,'dot range')
   req(T*int(a.max())*max(int(w.max()) for j,w in WEIGHTS)<2**63,'weight range')
-  req(2*1400000*930000*CS<2**63 and (1400000+930000)**2*DS+RS**2<2**63,'distance range')
+  req(2*2000000*930000*CS<2**63 and (2000000+930000)**2*DS+RS**2<2**63,'distance range')
   CHANNELS.append((r,M,K,lim,a))
   print('ENERGY',str(r),M,[float(x) for x in lim],float(cap),flush=True)
  for a,b,c in BANK:
-  req(a*a*Q(D,RS)**2+(b+c*B['PI_HI']/2)**2<R*R,'probe inside disk')
+  req(a*a*Q(D,RS)**2+(b+c*(B['PI_HI']/2-SEP/2+2*B['PI_HI']/T))**2<R*R,'probe inside disk')
 def prof(ch,rad,lo,hi):
  r,M,K,lim,bt=ch
- req(RS<=rad<=1400000,'radius')
+ req(rad>=RS,'radius')
+ if Q(rad,RS)>=1+r:return np.zeros(T,dtype=np.int64)
+ req(rad<=2000000,'radius range')
  cs=B['angular_min'](IX,CL,lo,hi);rr=int(r*RS)
  d=rad*rad+rr*rr-(2*rad*rr*cs)//CS
  idx=np.clip((d*DS+RS**2-1)//RS**2,0,DS)
@@ -129,7 +131,7 @@ def point(box,side,probe,tl,th):
  h=TAU*hull(Q(hl,T),Q(hh,T));d=hull(Q(dl,RS),Q(dh,RS))
  x=a*d;y=side*b-c*h
  cs=B['cosint'](tl,th);sn=B['cosint'](tl-T//4,th-T//4);p=x*cs+y*sn
- Z=Q((p+(R*R-x**2-y**2+p**2).sqrt()).h,S)
+ Z=min(2*R,Q((p+(R*R-x**2-y**2+p**2).sqrt()).h,S))
  # q is the nearer endpoint at pi+h. A point outside its SEP cone
  # must have radius >=m+d by the choice of the other endpoint.
  eps=ceil(Q((cv(SEP)/TAU*T).h,S));lo=tl-(T//2+hh);hi=th-(T//2+hl)

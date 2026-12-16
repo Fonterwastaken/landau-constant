@@ -48,6 +48,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Actual minimum normalization and cusp comparison boundary transfer | [R112](https://github.com/Fonterwastaken/landau-constant/actions/runs/49898207047), [R113](https://github.com/Fonterwastaken/landau-constant/actions/runs/49898214886) | Kernel and axiom audits PASS; normalization including local lifts conditional on RawMetric existence, and cusp comparison conditional on logarithmic lower bound, boundary escape and curvature identity. |
 
+| Integer block accumulation and actual archived pair score | [R114](https://github.com/Fonterwastaken/landau-constant/actions/runs/49902013042) | Kernel and axiom audits PASS; first generated archived score has exact checked arithmetic. This does not establish its panel semantics or the analytic energy cap. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

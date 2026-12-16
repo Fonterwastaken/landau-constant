@@ -1,0 +1,49 @@
+name: R48 exact constant probe radius audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r48-radius.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r48_radius.py
+          PYTHONPATH=research .venv/bin/python -B - <<'PY'
+          import time
+          from fractions import Fraction as Q
+          import r41_solver as H
+          import r40_tail,r41_probe_catalog as A,r48_radius
+          r40_tail.install(H);A.install(H);H.setup('.526',5,0,400)
+          boxes=[(54,55,34098,38108),(53,56,34098,38108),(52,57,34098,38108)]
+          pair=((Q(3159,125000),Q(193199,1000000)),(Q(36103,1000000),Q(203199,1000000)))
+          old=H.radius_bound
+          for variant in ('old','new','cached'):
+              if variant=='new':cache=r48_radius.install(H)
+              t=time.monotonic();n=0;rows=[]
+              for b in boxes:
+                  cat=A.Catalog(H,b);ok=cat.pair(*pair)
+                  n+=cat.count;rows.append((b,ok,cat.count))
+              print('R48 BENCHMARK',variant,rows,n,round(time.monotonic()-t,4),flush=True)
+              if variant!='old':print('R48 CACHE',cache.cache_info(),flush=True)
+          PY

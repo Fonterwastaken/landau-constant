@@ -161,7 +161,8 @@ theorem log_derivative {U : Set ℂ} {M : MetricData U} (G : GlobalData M) :
     have h := hnorm 0 h0
     rw [norm_deriv_zero G] at h
     norm_num at h
-    exact Real.exp_eq_one_iff.mp h
+    apply Real.exp_injective
+    simpa only [Real.exp_zero] using h
   refine ⟨L,hL,hL0,hE,?_⟩
   intro z hz
   have hz1 : ‖z‖ < 1 := by simpa [mem_ball,dist_zero_right] using hz

@@ -29,5 +29,7 @@ patch('Uniformization/Surface/Green.lean','(fun y hy ↦ hy.1)\n                
 for name in ('ChartDisk.core','ChartDisk.ocore'):
     patch('Uniformization/Surface/Piece/Cover.lean',f'def {name}',f'noncomputable def {name}')
 patch('Uniformization/Surface/Piece/Round.lean','def posCross','noncomputable def posCross')
+patch('Uniformization/Surface/Fill/BoundaryEntry.lean','rw [← Set.InjOn.image_inter hinj (fun u hu => hu.1) (fun u hu => hu.1), hMeq]','rw [← Set.InjOn.image_inter hinj (fun u (hu : u ∈ Mm) => hu.1) (fun u (hu : u ∈ Mp) => hu.1), hMeq]')
+patch('Uniformization/Surface/Fill/PolyRay.lean','⟨l, by omega, rfl⟩) ?_','⟨l, by simp only [List.length_take]; omega, rfl⟩) ?_')
 subprocess.run(['git','-C',str(root),'diff','--check'],check=True)
 subprocess.run(['git','-C',str(root),'diff'],check=True)

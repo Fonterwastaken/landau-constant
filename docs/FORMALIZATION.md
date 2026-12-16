@@ -72,6 +72,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Actual disk covering and metric construction | [R124](https://github.com/Fonterwastaken/landau-constant/actions/runs/49923619696) | PASS on separate Lean 4.35 branch: plane_cover, familyConstruction and metricConstruction with standard axioms only. Main remains 4.34 until compatible integration. |
 
+| Actual weighted inverse energy integral interchange | [R131](https://github.com/Fonterwastaken/landau-constant/actions/runs/49924892022) | Kernel and axiom audits PASS for scalar_integrated and actual_circle: compactness and dominated convergence justify interchange of the scalar power series and weighted integral. Fourier expansion of each integral and sharp caps still required. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

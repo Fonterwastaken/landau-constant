@@ -84,3 +84,4 @@ import Landau.TailSummation
 import Landau.RankOneMoments
 import Landau.ArchivedAnalyticCaps
 import Landau.CoverLogEnvelope
+import Landau.EnergyIntegration

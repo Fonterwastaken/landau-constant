@@ -1,0 +1,43 @@
+name: R98 terminal panel soundness
+on:
+  push:
+    branches: [r98-terminal-panels]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  panels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - run: lake exe cache get
+      - run: lake build Landau.TerminalPanels
+      - name: Audit panel soundness
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'import Landau.TerminalPanels' '#print axioms Landau.TerminalPanels.panel_lower' '#print axioms Landau.TerminalPanels.panel_fourier_cap' > AuditR98.lean
+          lake env lean -DwarningAsError=true AuditR98.lean | tee axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('axioms.log').read()
+          for n in ('panel_lower','panel_fourier_cap'):
+              m=re.search(r"'Landau\.TerminalPanels\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None, n
+              assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY

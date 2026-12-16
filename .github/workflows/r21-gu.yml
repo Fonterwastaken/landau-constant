@@ -1,0 +1,39 @@
+name: R21 Gu angular replay and omitted-value test
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/r21_gu_replay.py'
+      - 'research/r21_omitted.py'
+      - '.github/workflows/r21-gu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch immutable Gu checker
+        run: curl -fL --retry 3 https://raw.githubusercontent.com/FireflySentinel/optimization-constants-llm-experiment/c33f367d893fee0ca3fbead44d3595a2d0b4729c/landau-constant/angular.py -o /tmp/gu-angular.py
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install python-flint==0.9.0
+      - run: .venv/bin/python -I -B research/r21_gu_replay.py /tmp/gu-angular.py --output r21-gu-replay.json
+      - run: python3 -B research/r21_omitted.py --output r21-omitted.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r21-gu
+          path: r21-*.json

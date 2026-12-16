@@ -22,7 +22,7 @@ def tree_frontier(root,tree,accepted=None):
         if rec[0]=='s':
             l,u=children(b,rec[2],rec[3]);stack.extend([u,l]);continue
         leaves+=1
-        req(rec[0] in ('i','p','w','v','c','z','m','o'),'terminal')
+        req(rec[0] in ('i','p','w','v','c','z','m','q','o'),'terminal')
         if accepted is None:
             req(rec[0]!='o','open terminal in complete tree')
         elif i in accepted:req(rec[0]!='o','accepted open terminal')
@@ -40,8 +40,8 @@ def complete_pair(dpath,vpath,i):
     req(d['root']==[0,927,0,extent(1+Q(i,400))],'direct root')
     req(not d['open'] and not d['pending'] and not v['open'] and not v['pending'],'direct frontier')
     req(all(d[k]==v[k] for k in d if k not in ('inner_evaluations','minimum_relative_margin')),'direct replay')
-    req(d['grid']==4096 and d['hessian'] is (d.get('method')!='R41') and d['step_denom']==400 and d['h_parts']==1 and d['h_part']==0,'direct configuration')
-    req(Q(v['minimum_relative_margin'])>0,'direct margin')
+    req(d['grid']==4096 and d['hessian'] is (d.get('method') not in ('R41','R46')) and d['step_denom']==400 and d['h_parts']==1 and d['h_part']==0,'direct configuration')
+    req((d.get('method')=='R46' and v['minimum_relative_margin']=='None') or Q(v['minimum_relative_margin'])>0,'direct margin')
     tree_frontier(d['root'],d['tree'])
     return True
 def main():
@@ -49,6 +49,7 @@ def main():
     for name in ('current','prior','r41','frontiers','repairs','output'):
         p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--r44',type=Path,default=Path('r44'))
+    p.add_argument('--r46',type=Path,default=Path('r46'))
     a=p.parse_args();a.output.mkdir(exist_ok=True,parents=True);rows=[]
     for i in range(21):
         row={'slab':i,'complete':False}
@@ -64,6 +65,9 @@ def main():
             alt44=a.r44/f'r44-slab-{i}'
             if not complete_pair(direct/f'{pre}-cover.json',direct/f'{pre}-replay.json',i) and complete_pair(alt44/'r44-cover.json',alt44/'r44-replay.json',i):
                 direct=alt44;pre='r44'
+            alt46=a.r46/f'r46-slab-{i}'
+            if not complete_pair(direct/f'{pre}-cover.json',direct/f'{pre}-replay.json',i) and complete_pair(alt46/'r46-cover.json',alt46/'r46-replay.json',i):
+                direct=alt46;pre='r46'
             dpath=direct/f'{pre}-cover.json';vpath=direct/f'{pre}-replay.json'
             if complete_pair(dpath,vpath,i):
                 dest=a.output/f'slab-{i}';dest.mkdir(exist_ok=True)

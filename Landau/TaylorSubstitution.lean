@@ -18,7 +18,8 @@ theorem jet_mul (f g : ℂ → ℂ)
     jet (f*g) = jet f*jet g := by
   ext n
   rw [jet_coeff,PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ]
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+      (fun i j => coeff i (jet f)*coeff j (jet g)) n]
   simp only [jet_coeff]
   exact product f g n hf.contDiffAt hg.contDiffAt
 
@@ -100,7 +101,10 @@ theorem jet_comp (f g : ℂ → ℂ)
     rw [high_power_zero g hg hg0 (n+1) i (Finset.mem_range.mp hi),zero_mul]
   rw [heq,coeff_add P Q n hp hq,hqzero,add_zero]
   unfold P
-  rw [coeff_sum _ _ (fun i _ => analyticAt_const.mul (hg.pow i))]
+  have hh (i : ℕ) (_hi : i ∈ Finset.range (n+1)) :
+      AnalyticAt ℂ (fun w => c f i * g w ^ i) 0 :=
+    analyticAt_const.mul (hg.pow i)
+  rw [coeff_sum (Finset.range (n+1)) (fun i w => c f i*g w^i) hh]
   apply Finset.sum_congr rfl
   intro i _
   rw [jet_coeff,coeff_const_mul,← jet_coeff (g^i),jet_pow g hg i]
@@ -113,7 +117,7 @@ theorem inverse_subst (f g : ℂ → ℂ)
   rw [←jet_comp f g hf hg hg0]
   ext n
   rw [jet_coeff,TaylorAlgebra.congr hInv,PowerSeries.coeff_X]
-  change c (fun w : ℂ => w^1) n = _
+  rw [show (id : ℂ → ℂ) = (fun w : ℂ => w^1) by funext w; simp]
   unfold c CauchyCoefficients.coefficient
   rw [iteratedDeriv_fun_pow_zero]
   by_cases hn : n = 1

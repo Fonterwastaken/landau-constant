@@ -110,7 +110,7 @@ theorem metricConstruction (hcovers : FamilyConstruction) :
   have hVb : Bornology.IsBounded V := by
     rw [show V = forward c tau '' U from normalized_image U c tau ht]
     obtain ⟨R,hR,hRb⟩ := hb.subset_ball_lt 0 c
-    apply isBounded_ball.subset (s := ball (0:ℂ) (tau*R))
+    apply (show Bornology.IsBounded (ball (0:ℂ) (tau*R)) from isBounded_ball).subset
     rintro w ⟨v,hv,rfl⟩
     rw [mem_ball,dist_zero_right,forward,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos ht]
     exact mul_lt_mul_of_pos_left (by simpa [mem_ball,dist_eq_norm] using hRb hv) ht

@@ -35,7 +35,12 @@ theorem log_bounds (x : ℝ) (hx : 0 < x) (hx1 : x ≤ 1) :
   rw [he, Real.log_inv] at hl hu
   norm_num only [show 2 * 12 + 1 = (25 : ℕ) by decide] at hu
   unfold logHi logLo
-  constructor <;> linarith
+  constructor
+  · linarith only [hl]
+  · calc
+      _ ≤ 2 * ((∑ i ∈ Finset.range 12, zeta x^(2*i+1)/(2*(i:ℝ)+1)) +
+          zeta x^25/(1-zeta x^2)) := by linarith only [hu]
+      _ = _ := by ring
 
 theorem top_energy : 1 ≤ energy K top := by
   have h := (log_bounds (19/200) (by norm_num) (by norm_num)).1

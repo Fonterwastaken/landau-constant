@@ -29,7 +29,7 @@ def structure(root,tree,accepted=None):
         req(bool(todo),'tree overrun');b=todo.pop();req(rec[1]==b,'tree order')
         if rec[0]=='s':
             req(len(rec)==4,'split arity');l,u=split(b,*rec[2:]);todo.extend([u,l]);continue
-        req(rec[0] in ('i','p','w','v','c','z','o'),'terminal')
+        req(rec[0] in ('i','p','w','v','c','z','m','o'),'terminal')
         if accepted is None:req(rec[0]!='o','open terminal')
         elif i in accepted:req(rec[0]!='o','accepted open');used.add(i)
         else:remaining.append(b)
@@ -74,6 +74,9 @@ def terminal(H,rec):
     if tag=='z':
         import r41_probe_catalog
         return r41_probe_catalog.replay(H,b,rec)[0]
+    if tag=='m':
+        import r45_multi
+        return r45_multi.replay(H,b,rec)[0]
     raise ValueError('nonterminal')
 def coarse_identity(d,i,H,kind):
     req(Q(d['target'])==TARGET and Q(d['R'])==R and d['slab']==i,'coarse target')

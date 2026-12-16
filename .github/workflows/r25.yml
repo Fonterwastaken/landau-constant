@@ -1,10 +1,9 @@
-name: R25 nearest radius stratified cover
+name: R25 nearest radius stratification
 on:
   push:
     branches: [main]
     paths:
       - 'research/r25_nearest.py'
-      - 'research/r25_aggregate.py'
       - '.github/workflows/r25.yml'
   workflow_dispatch:
 permissions:
@@ -14,17 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {al: 1000000, ah: 1006000}
-          - {al: 1006000, ah: 1012000}
-          - {al: 1012000, ah: 1018000}
-          - {al: 1018000, ah: 1024000}
-          - {al: 1024000, ah: 1030000}
-          - {al: 1030000, ah: 1036000}
-          - {al: 1036000, ah: 1042000}
-          - {al: 1042000, ah: 1048000}
+        slab: [0,1,2,3,4,5,6,7,8,9]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     env:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
@@ -44,40 +35,47 @@ jobs:
       - run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install numpy==2.2.6
-      - run: .venv/bin/python -B research/r25_nearest.py --target .524 --al ${{ matrix.al }} --ah ${{ matrix.ah }} --channels 6 --output r25-cover.json
+      - run: .venv/bin/python -B research/r25_nearest.py --slab ${{ matrix.slab }} --target .525 --channels 4 --budget 700000 --output r25-cover.json
       - name: Replay complete saved tree
         run: |
           if python3 -c 'import json,sys;sys.exit(not json.load(open("r25-cover.json"))["complete"])'; then
-            .venv/bin/python -B research/r25_nearest.py --target .524 --al ${{ matrix.al }} --ah ${{ matrix.ah }} --channels 6 --verify r25-cover.json --output r25-replay.json
+            .venv/bin/python -B research/r25_nearest.py --slab ${{ matrix.slab }} --target .525 --channels 4 --budget 700000 --verify r25-cover.json --output r25-replay.json
           else
             echo "Target not closed; preserve unresolved boxes"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r25-${{ matrix.al }}
+          name: r25-slab-${{ matrix.slab }}
           path: r25-*.json
   aggregate:
-    if: always()
     needs: cover
     runs-on: ubuntu-24.04
     steps:
-      - name: Fetch exact commit
-        shell: bash
-        run: |
-          set -euo pipefail
-          format=sha1
-          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
-          git init --object-format="$format" .
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
-          git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/download-artifact@v4
         with:
-          pattern: r25-*
-          path: strata
-      - run: python3 -I -B research/r25_aggregate.py strata r25-global.json
+          pattern: r25-slab-*
+          path: slabs
+      - name: Aggregate complete slabs only
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from fractions import Fraction as Q
+          rows=[]
+          for i in range(10):
+              p=Path('slabs')/f'r25-slab-{i}'
+              d=json.loads((p/'r25-cover.json').read_text())
+              assert d['slab']==i and Q(d['target'])==Q(21,40)
+              assert list(map(Q,d['nearest_interval']))==[1+Q(i,200),1+Q(i+1,200)]
+              if d['complete']:
+                  v=json.loads((p/'r25-replay.json').read_text())
+                  assert v['complete'] and d['tree']==v['tree'] and d['minimum_relative_margin']==v['minimum_relative_margin']
+              rows.append({'slab':i,'interval':d['nearest_interval'],'complete':d['complete'],'outer_nodes':d['outer_nodes'],'inner_evaluations':d['inner_evaluations'],'open':len(d['open']),'pending':len(d['pending'])})
+          out={'target':'21/40','complete':all(d['complete'] for d in rows),'slabs':rows,'scope':'conditional on Gu normalization and cusp comparison and R24 spectral proof'}
+          print('R25 AGGREGATE',out)
+          Path('r25-global.json').write_text(json.dumps(out,indent=2))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: r25-global

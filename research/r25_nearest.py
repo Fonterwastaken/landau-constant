@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""R25: nearest-radius stratified spectral inequalities and joint witnesses.
+"""R24: multi-radius spectral inequalities, two-sector and joint witnesses.
 Exact fixed-point interval geometry. Floating point never accepts a bound.
 Uses Gu's minimum-density normalization and cusp comparison, with
-independently derived j=0..3 energy bounds. Full proof in R24_SPECTRAL.md and R25_NEAREST.md.
+independently derived j=0..3 energy bounds. Full proof in R24_SPECTRAL.md.
 """
 import argparse,json,runpy,time
 from pathlib import Path
@@ -14,13 +14,14 @@ I=B['I'];S=B['S'];cv=B['cv'];hull=B['hull'];log=B['log'];ceil=B['ceil'];req=B['r
 PI=B['PI'];TAU=B['TAU'];T=B['T'];DS=B['DS'];RS=B['RS'];CS=B['CS'];FS=B['FS'];BS=B['BS']
 lower=B['lower'];upper=B['upper']
 SEP=Q(3,10);KAP=Q(231,10000)
-SPECS=[(Q(92,100),26),(Q(925,1000),27),(Q(9,10),22),
-       (Q(93,100),28),(Q(89,100),20),(Q(92,100),24)]
+SPECS=[(Q(92,100),26),(Q(9,10),22),(Q(93,100),28),
+       (Q(925,1000),27),(Q(89,100),20),(Q(92,100),24),
+       (Q(9,10),18),(Q(9,10),26)]
 BANK=[(Q(a,1000),Q(b,1000),Q(c,1000)) for a,b,c in [
- (900,240,500),(900,250,500),(900,260,500),(900,220,500),
+ (900,250,500),(900,260,500),(900,240,500),(900,220,500),
  (600,270,500),(900,280,500),(900,300,500),(600,240,400),
- (900,250,0),(900,270,0),(0,260,500),(900,230,500),(900,200,500),(900,210,500),(600,220,500),(1100,240,500)]]
-R=D=A0=A1=CHANNELS=IX=CL=FOUR=WEIGHTS=None
+ (900,250,0),(900,270,0),(0,260,500),(900,230,500)]]
+R=D=CHANNELS=IX=CL=FOUR=WEIGHTS=A0=A1=None
 def conv(p,q):
  return [sum((p[i]*q[n-i] for i in range(n+1)),Q(0)) for n in range(7)]
 def caps(r,M):
@@ -52,12 +53,12 @@ def caps(r,M):
  Hmin=(A0-r)*(1-log(cv(A0-r)))
  req(cap.l>0 and (2*K/Hmin**2).h<S,'positive monotone clipped cusp')
  return K,bounds,Q(cap.l,S)
-def setup(target,count,al,ah):
- global R,D,A0,A1,CHANNELS,IX,CL,FOUR,WEIGHTS
- R=2*Q(target);A0=Q(al,RS);A1=Q(ah,RS)
- req(1<=A0<A1<=R<=Q(106,100),'target and stratum')
- req(ah<=int(R*RS),'stratum upper endpoint')
+def setup(target,count,slab):
+ global R,D,CHANNELS,IX,CL,FOUR,WEIGHTS,A0,A1
+ R=2*Q(target);req(Q(104,100)<=R<=Q(105,100),'target range')
  c=1-SEP**2/2;req((1-c)/(1+c)<KAP,'cosine pair cap')
+ A0=1+Q(slab,1000)*5;A1=min(R,A0+Q(5,1000))
+ req(1<=A0<A1<=R,'nearest-point slab')
  D=ceil((R-A0)/(1-KAP)*RS)
  IX=np.arange(T,dtype=np.int64)
  co=[B['cosp'](i) for i in range(T)]
@@ -76,8 +77,8 @@ def setup(target,count,al,ah):
   for w in (a,-b,c,-d):
    WEIGHTS.append((j,np.maximum(0,base+w//j)))
  CHANNELS=[]
- for frac,M in SPECS[:count]:
-  r=Q(int(frac*A0*RS),RS);req(0<r<A0,'disk radius')
+ for ratio,M in SPECS[:count]:
+  r=ratio*A0;req(r<A0 and Q(int(r*RS),RS)==r,'exact scaled radius')
   K,lim,cap=caps(r,M);bt=[]
   for i in range(DS+1):
    if i==DS:bt.append(0);continue
@@ -87,16 +88,16 @@ def setup(target,count,al,ah):
   a=np.array(bt,dtype=np.int64)
   req(T*int(a.max())*max(int(np.abs(w).max()) for row in FOUR for w in row)<2**63,'dot range')
   req(T*int(a.max())*max(int(w.max()) for j,w in WEIGHTS)<2**63,'weight range')
-  req(2*2100000*1000000*CS<2**63 and (2100000+1000000)**2*DS+RS**2<2**63,'distance range')
+  req(2*2000000*1000000*CS<2**63 and (2000000+1000000)**2*DS+RS**2<2**63,'distance range')
   CHANNELS.append((r,M,K,lim,a))
   print('ENERGY',str(r),M,[float(x) for x in lim],float(cap),flush=True)
  for a,b,c in BANK:
   req(a*a*Q(D,RS)**2+(b+c*(B['PI_HI']/2-SEP/2+2*B['PI_HI']/T))**2<R*R,'probe inside disk')
 def prof(ch,rad,lo,hi):
  r,M,K,lim,bt=ch
- req(Q(rad,RS)>=A0,'radius')
+ req(rad>=A0*RS,'radius')
  if Q(rad,RS)>=1+r:return np.zeros(T,dtype=np.int64)
- req(rad<=2100000,'radius range')
+ req(rad<=2000000,'radius range')
  cs=B['angular_min'](IX,CL,lo,hi);rr=int(r*RS)
  d=rad*rad+rr*rr-(2*rad*rr*cs)//CS
  idx=np.clip((d*DS+RS**2-1)//RS**2,0,DS)
@@ -110,7 +111,7 @@ def score(ch,v):
   best=max(best,z)
  return best
 def profiles(box,p,q,v=None):
- hl,hh,dl,dh=box[:4]
+ hl,hh,dl,dh=box
  out=[]
  for ch in CHANNELS:
   z=np.maximum(prof(ch,p,-hh,-hl),prof(ch,q,T//2+hl,T//2+hh))
@@ -125,53 +126,47 @@ def maxscore(vs):
   if z>0:return z
  return best
 def infeasible(box):
- hl,hh,dl,dh,al,ah=box
- return Q(al,RS)>R-(1-KAP)*Q(dl,RS)
-def pair_caps(box):
- hl,hh,dl,dh,al,ah=box
- dlo,dhi=Q(dl,RS),Q(dh,RS);ahi=Q(ah,RS)
- return min(R+(1+KAP)*dhi,ahi+2*dhi),min(R-(1-KAP)*dlo,ahi)
+ return A0+Q(box[2],RS)>R+KAP*Q(box[3],RS)
 def pair(box):
- p,q=pair_caps(box)
- req(min(p,q)>=A0,'pair feasible')
- return profiles(box,ceil(p*RS),ceil(q*RS))
+ hl,hh,dl,dh=box;m=min(R+KAP*Q(dh,RS),A1+Q(dh,RS))
+ return profiles(box,ceil((m+Q(dh,RS))*RS),ceil(min(A1,m-Q(dl,RS))*RS))
 def point(box,side,probe,tl,th):
- hl,hh,dl,dh,al,ah=box;a,b,c=BANK[probe]
+ hl,hh,dl,dh=box;a,b,c=BANK[probe]
  h=TAU*hull(Q(hl,T),Q(hh,T));d=hull(Q(dl,RS),Q(dh,RS))
  x=a*d;y=side*b-c*h
- cs=B['cosint'](tl,th);sn=B['cosint'](tl-T//4,th-T//4);pr=x*cs+y*sn
- # The quadratic outer root increases in projection, decreases in |y|².
- # Use the same upper projection in both terms (not max of its square).
- proj=cv(Q(pr.h,S));normlo=Q((x**2+y**2).l,S)
- Z=min(2*R,Q((proj+(R*R-normlo+proj**2).sqrt()).h,S))
+ cs=B['cosint'](tl,th);sn=B['cosint'](tl-T//4,th-T//4);p=x*cs+y*sn
+ Z=min(2*R,Q((p+(R*R-x**2-y**2+p**2).sqrt()).h,S))
+ # q is the nearer endpoint at pi+h. A point outside its SEP cone
+ # must have radius >=m+d by the choice of the other endpoint.
  eps=ceil(Q((cv(SEP)/TAU*T).h,S));lo=tl-(T//2+hh);hi=th-(T//2+hl)
  near=any(lo<=k*T+eps and hi>=k*T-eps for k in range(-2,3))
- p,q=pair_caps(box);amin=Q(al,RS);dlo,dhi=Q(dl,RS),Q(dh,RS)
+ mmin=A0+Q(dl,RS);mmax=min(R+KAP*Q(dh,RS),A1+Q(dh,RS))
+ if Z<A0:return None
  if near:
-  if Z<amin:return None
-  p=min(p,Z+2*dhi);q=min(q,Z)
+  if Z<mmin-Q(dh,RS):return None
+  p=min(mmax+Q(dh,RS),Z+2*Q(dh,RS));q=min(mmax-Q(dl,RS),Z)
  else:
-  if Z<amin+2*dlo:return None
-  p=min(p,Z);q=min(q,Z-2*dlo)
- if p<amin+2*dlo or q<amin or Z<amin:return None
+  if Z<mmin+Q(dl,RS):return None
+  p=min(mmax+Q(dh,RS),Z);q=min(mmax-Q(dl,RS),Z-2*Q(dl,RS))
+ q=min(q,A1)
+ if min(p,q,Z)<A0:return None
  return profiles(box,ceil(p*RS),ceil(q*RS),(ceil(Z*RS),tl,th))
 def half_test(A,C):
+ # A and C are complete possible-angle covers after single-point
+ # screening. Use independently minimized weighted integrals on
+ # disjoint halves; each includes the conditional endpoint bounds.
  scale=BS*FS
- # Matrix evaluation of all nonnegative weights on each half.
- # Test the horizontal cut first; the second harmonic is particularly
- # strong in the nearly antipodal geometry.
- order=sorted(range(len(WEIGHTS)),key=lambda i:(WEIGHTS[i][0]!=2,i))
  for idx,ch in enumerate(CHANNELS):
-  aa=np.stack([v[idx] for _,_,v in A]);bb=np.stack([v[idx] for _,_,v in C])
   for cut in (0,-T//12,T//12,-T//6,T//6):
    sel=((IX-cut)%T)<T//2
-   wa=np.stack([WEIGHTS[i][1][sel] for i in order]);wb=np.stack([WEIGHTS[i][1][~sel] for i in order])
-   av=(aa[:,sel]@wa.T).min(axis=0);bv=(bb[:,~sel]@wb.T).min(axis=0)
-   for k,i in enumerate(order):
-    j=WEIGHTS[i][0];z=Q(int(av[k])+int(bv[k]),scale)/ch[3][j]-1
+   for j,w in WEIGHTS:
+    wa=w[sel];wb=w[~sel]
+    a=min(int(v[idx][sel]@wa) for _,_,v in A)
+    b=min(int(v[idx][~sel]@wb) for _,_,v in C)
+    z=Q(a+b,scale)/ch[3][j]-1
     if z>0:return z
  return None
-def check_probe(box,probe,angle_width=16,joint_budget=5000):
+def check_probe(box,probe,angle_width=8,joint_budget=5000):
  # The angle partitions are reconstructed in replay, not trusted.
  # For each of the two probes all possible witnesses are covered.
  count=0;single=0;inf=0;wmin=None;survivors=[]
@@ -214,22 +209,22 @@ def check_probe(box,probe,angle_width=16,joint_budget=5000):
    stack.append(((x,y,v),b) if side==1 else (a,(x,y,v)))
  return True,'joint',count+n,wmin
 def children(box,j,m):
- req(j in (0,2,4) and box[j]<m<box[j+1],'split')
+ req(j in (0,2) and box[j]<m<box[j+1],'split')
  a=list(box);b=list(box);a[j+1]=m;b[j]=m;return tuple(a),tuple(b)
 def split(box):
- widths=[Q(box[1]-box[0],T)*Q(6284,1000),Q(box[3]-box[2],RS),Q(box[5]-box[4],RS)]
- axes=[i for i in (0,1,2) if box[2*i+1]-box[2*i]>1]
+ widths=[Q(box[1]-box[0],T)*Q(6284,1000),Q(box[3]-box[2],RS)]
+ axes=[i for i in (0,1) if box[2*i+1]-box[2*i]>1]
  if not axes:return None
  j=2*max(axes,key=lambda i:widths[i]);m=(box[j]+box[j+1])//2
  return j,m,*children(box,j,m)
 def main():
- p=argparse.ArgumentParser();p.add_argument('--target',default='.524');p.add_argument('--al',type=int,required=True);p.add_argument('--ah',type=int,required=True);p.add_argument('--channels',type=int,default=6);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--target',default='.524');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');a=p.parse_args()
  req(__debug__ and 1<=a.channels<=len(SPECS),'setup')
- setup(a.target,a.channels,a.al,a.ah);start=time.time()
- hh=ceil(Q(((PI/2-SEP/2)/TAU*T).h,S));root=(0,hh,0,D,a.al,a.ah)
+ setup(a.target,a.channels,a.slab);start=time.time()
+ hh=ceil(Q(((PI/2-SEP/2)/TAU*T).h,S));root=(0,hh,0,D)
  stack=[root];tree=[];n=inner=0;stats={};margin=None;openb=[]
  old=json.loads(Path(a.verify).read_text()) if a.verify else None
- if old:req(old['complete'] and old['root']==list(root) and old['target']==str(Q(a.target)) and old['channels']==a.channels,'prior')
+ if old:req(old['complete'] and old['root']==list(root) and old['target']==str(Q(a.target)) and old['channels']==a.channels and old['slab']==a.slab,'prior')
  while stack and inner+n<a.budget:
   box=stack.pop()
   if old:
@@ -243,10 +238,10 @@ def main():
    if z>0:rec=['p',list(box)]
    else:
     z=None
-    width=max(Q(box[1]-box[0],T)*Q(6284,1000),Q(box[3]-box[2],RS),Q(box[5]-box[4],RS))
+    width=max(Q(box[1]-box[0],T)*Q(6284,1000),Q(box[3]-box[2],RS))
     if old and record[0]=='w':choices=[record[2]]
     elif width<=Q(1,100):choices=list(range(len(BANK)))
-    elif width<=Q(2,100):choices=[0,1]
+    elif width<=Q(3,100):choices=[0,1,2]
     else:choices=[]
     for i in choices:
      ok,kind,c,m=check_probe(box,i);inner+=c
@@ -267,10 +262,10 @@ def main():
  complete=not stack and not openb
  req(not complete or n==2*sum(stats.values())-1,'complete tree count')
  if old:req(len(old['tree'])==n and complete,'replay complete')
- out={'target':str(Q(a.target)),'R':str(R),'channels':a.channels,'energy_bounds':[[str(ch[0]),ch[1],[str(x) for x in ch[3]]] for ch in CHANNELS],'root':list(root),'complete':complete,'outer_nodes':n,'inner_evaluations':inner,'terminal_types':stats,'open':openb,'pending':[list(b) for b in stack],'minimum_relative_margin':str(margin),'scope':'conditional on Gu normalization and cusp lemma; independently derived spectral upper bounds; exact joint geometry','tree':tree}
+ out={'slab':a.slab,'nearest_interval':[str(A0),str(A1)],'target':str(Q(a.target)),'R':str(R),'channels':a.channels,'energy_bounds':[[str(ch[0]),ch[1],[str(x) for x in ch[3]]] for ch in CHANNELS],'root':list(root),'complete':complete,'outer_nodes':n,'inner_evaluations':inner,'terminal_types':stats,'open':openb,'pending':[list(b) for b in stack],'minimum_relative_margin':str(margin),'scope':'conditional on Gu normalization and cusp lemma; independently derived spectral upper bounds; exact joint geometry','tree':tree}
  if old:
-  for key in ('target','R','channels','energy_bounds','root','complete','outer_nodes','terminal_types','open','pending','minimum_relative_margin','tree'):
+  for key in ('slab','nearest_interval','target','R','channels','energy_bounds','root','complete','outer_nodes','terminal_types','open','pending','minimum_relative_margin','tree'):
    req(old[key]==out[key],'replay mismatch '+key)
  Path(a.output).write_text(json.dumps(out,separators=(',',':')))
- print('R25 DIRECT COVER',{k:v for k,v in out.items() if k not in ('tree','open','pending')},'seconds',time.time()-start,flush=True)
+ print('R25 SLAB COVER',{k:v for k,v in out.items() if k not in ('tree','open','pending')},'seconds',time.time()-start,flush=True)
 if __name__=='__main__':main()

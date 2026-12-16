@@ -44,7 +44,7 @@ theorem derivative_bound (g : ℂ → ℂ)
   have hlim : Tendsto (fun r : ℝ => (n.factorial:ℝ)/r^n)
       (𝓝[<] (1:ℝ)) (𝓝 (n.factorial:ℝ)) := by
     simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
-  apply le_of_tendsto hlim
+  apply ge_of_tendsto hlim
   have hpos : ∀ᶠ r : ℝ in 𝓝[<] 1, 0 < r :=
     nhdsWithin_le_nhds (Ioi_mem_nhds (by norm_num : (0:ℝ)<1))
   have hlt : ∀ᶠ r : ℝ in 𝓝[<] 1, r < 1 := self_mem_nhdsWithin

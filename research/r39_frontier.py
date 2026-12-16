@@ -29,6 +29,9 @@ def replay_leaf(H,box,rec):
     if tag=='z':
         import r41_probe_catalog
         return r41_probe_catalog.replay(H,box,rec)
+    if tag=='m':
+        import r45_multi
+        return r45_multi.replay(H,box,rec)
     return False,None
 
 def coarse(a):
@@ -92,7 +95,7 @@ def fine(a):
         and d['slab']==a.slab and 0<=a.sub<4,'frontier identity')
     H.T=H.B['T']=8192;H.DS=H.B['DS']=131072
     H.B['cosp'].cache_clear()
-    import r40_tail,r41_probe_catalog,r42_probe_catalog
+    import r40_tail,r41_probe_catalog,r42_probe_catalog,r45_multi
     r40_tail.install(H)
     r41_probe_catalog.install(H)
     H.setup('.526',5,4*a.slab+a.sub,1600)
@@ -129,6 +132,9 @@ def fine(a):
                             pp,c,m=r42_probe_catalog.search(H,b,budget=2500 if width>Q(5,1000) else 7000,preferred=last_pair);n+=c
                             if pp is not None:
                                 rec=r41_probe_catalog.record(b,pp);z=m;last_pair=pp
+                        if rec is None and last_pair is not None and width<=Q(1,100):
+                            cs,c,m=r45_multi.search(H,b,[last_pair],budget=8000);n+=c
+                            if cs is not None:rec=r45_multi.record(b,cs);z=m
                         if rec is None and width<=Q(5,1000):
                             center,c,m=H.adaptive_center(b);n+=c
                             if center is not None:rec=['c',list(b),str(center[0]),str(center[1])];z=m

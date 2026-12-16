@@ -52,7 +52,7 @@ theorem cosine_bounds (z : ℂ) (hz : 0 < ‖z‖) :
 theorem norm_add_real_sq (z : ℂ) (t : ℝ) :
     ‖z + (t : ℂ)‖^2 = ‖z‖^2+2*t*z.re+t^2 := by
   rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq]
-  simp [Complex.normSq_apply, Complex.add_re, Complex.add_im]
+  simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, add_zero]
   ring
 
 /-- Derive the scalar opposite-probe witness predicate directly from
@@ -97,6 +97,47 @@ theorem exists_outside_nearest (U : Set ℂ) (R a c : ℝ)
     exact le_of_lt ((div_lt_iff₀ hn).mp huc)
   obtain ⟨p,hp,hpmin⟩ := exists_nearest S hS ⟨z,hz,hzcone⟩
   exact ⟨p,hp.1,hp.2,fun z hz hzc => hpmin z ⟨hz,hzc⟩⟩
+
+/-- Actual normalized omitted sets imply both pair caps. The nearest
+outside-cone point p is chosen by compactness, not by an extra premise. -/
+theorem actual_pair_caps (U : Set ℂ) (a c : ℝ)
+    (hU : IsOpen U) (ha : 1 ≤ a) (haR : a ≤ radius)
+    (hc : (191/200 : ℝ) ≤ c) (hc1 : c ≤ 1)
+    (hmin : ∀ z ∈ Uᶜ, a ≤ ‖z‖)
+    (hno : ¬ ∃ y : ℂ, Metric.ball y radius ⊆ U) :
+    ∃ p ∈ Uᶜ, p.re ≤ c*‖p‖ ∧
+      let m := (a+‖p‖)/2
+      let d := (‖p‖-a)/2
+      0 ≤ d ∧ a = m-d ∧ m ≤ radius+kappa*d ∧
+        m ≤ radius+kappa*d*(1-d/radius) := by
+  have ha0 : 0 < a := by linarith
+  have hc0 : 0 < c := by linarith
+  have hR : 0 < radius := by norm_num [radius]
+  obtain ⟨p,hp,hpc,hpm⟩ :=
+    exists_outside_nearest U radius a c hU hR ha0 haR hc0 hc1 hmin hno
+  let m := (a+‖p‖)/2
+  let d := (‖p‖-a)/2
+  have hpa := hmin p hp
+  have hd : 0 ≤ d := by dsimp [d]; linarith
+  have ham : a = m-d := by dsimp [m,d]; ring
+  let P : ℝ → ℝ → Prop := fun b u =>
+    ∃ z ∈ Uᶜ, b = ‖z‖ ∧ u = cosine z
+  have hprobe : ∀ t : ℝ, 0 ≤ t →
+      ∃ b u : ℝ, P b u ∧ Witness radius a t b u := by
+    intro t ht
+    obtain ⟨z,hz,hw⟩ := polar_witness U radius a hR ha0 hmin hno t ht
+    exact ⟨‖z‖,cosine z,⟨z,hz,rfl,rfl⟩,hw⟩
+  have houtside : ∀ t b u : ℝ, P b u →
+      Witness radius a t b u → u < c → m+d ≤ b := by
+    intro t b u hP _hw huc
+    obtain ⟨z,hz,rfl,rfl⟩ := hP
+    have hz0 := lt_of_lt_of_le ha0 (hmin z hz)
+    have hzcone : z.re ≤ c*‖z‖ := le_of_lt ((div_lt_iff₀ hz0).mp huc)
+    have hh := hpm z hz hzcone
+    dsimp [m,d]
+    linarith
+  exact ⟨p,hp,hpc,hd,ham,linear_pair a m d c P ha haR ham hd hc hc1 hprobe houtside,
+    sharp_pair a m d c P ha haR ham hd hc hc1 hprobe houtside⟩
 
 end OmittedGeometry
 end Landau

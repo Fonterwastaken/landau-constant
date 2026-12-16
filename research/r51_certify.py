@@ -8,7 +8,7 @@ import argparse,base64,gzip,heapq,json,time,os
 from r49_consolidate import scan,extent,req
 from r51_union import complement,contains,area
 from r43_verify import load_solver,terminal
-import r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as M,r48_radius,r53_fine,r58_conditional
+import r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as M,r48_radius,r53_fine,r58_conditional,r62_direct,r64_integer
 
 def save(path,data):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data,separators=(',',':')));os.replace(tmp,path)
@@ -40,12 +40,13 @@ def main():
     p.add_argument('--seconds',type=int,default=1800);p.add_argument('--budget',type=int,default=12000000)
     a=p.parse_args();i=a.slab;D=extent(i);root=(0,927,0,D)
     H=load_solver('r46',i);stable=H.radius_bound;r48_radius.install(H);fast=H.radius_bound
+    stable_point,search_point=r64_integer.install(H)
     def check(r):
-        H.radius_bound=stable
+        H.radius_bound=stable;H.point=stable_point
         try:return r53_fine.replay(H,r) if r[0]=='f' else terminal(H,r)
-        finally:H.radius_bound=fast
+        finally:H.radius_bound=fast;H.point=search_point
     if a.verify:
-        d=json.loads(a.verify.read_text());H.radius_bound=stable;n=verify(d,i,H);save(a.output,d);print('R51 FULL REPLAY PASS',i,n,flush=True);return
+        d=json.loads(a.verify.read_text());H.radius_bound=stable;H.point=stable_point;n=verify(d,i,H);save(a.output,d);print('R51 FULL REPLAY PASS',i,n,flush=True);return
     sources=[]
     for f in a.sources.rglob('*-cover.json'):
         try:sources.append(scan(f))
@@ -61,6 +62,14 @@ def main():
                 req(row['source_sha256']==base['sha256'],'proposal source hash')
                 req(all(contains(root,r[1]) for r in row['proposals']),'proposal root')
                 local.extend(row['proposals'])
+    new=json.loads(Path(__file__).with_name('r65-proposals.json').read_text())
+    req(Q(new['target'])==Q(263,500) and new['grid']==4096 and new['channels']==5,'R65 proposal identity')
+    for b in new['direct'].get(str(i),[]):
+        req(contains(root,b),'R65 direct bounds')
+        local.append(r62_direct.terminal_record(b,*r62_direct.centers(H,b)))
+    for b in new['conditional'].get(str(i),[]):
+        req(contains(root,b),'R65 conditional bounds')
+        local.append(r58_conditional.record(b,*r58_conditional.centers(H,b)))
     # Replay same-slab certificates at their original sizes. A successful
     # rectangle may overlap any previously accepted one; no duplicated
     # subrectangle checks or guillotine partition are required.
@@ -118,7 +127,12 @@ def main():
     def push(b):
         nonlocal serial
         serial+=1;heapq.heappush(todo,(-area(b),serial,tuple(b)))
-    for b in gaps:push(b)
+    # Start with demonstrated successful tile sizes. Exact cover is
+    # checked by the complement, so tiling is merely a search policy.
+    for l,u,dl,du in gaps:
+        for h in range(l,u,5):
+            for d in range(dl,du,12000):
+                push((h,min(h+5,u),d,min(d+12000,du)))
     last=None
     while todo and n<a.budget and time.monotonic()-start<a.seconds:
         _,_,b=heapq.heappop(todo)
@@ -129,6 +143,9 @@ def main():
         if rec is not None and accept(rec):continue
         wa=b[1]-b[0];wd=b[3]-b[2]
         if wa<=8:
+            first,seconds=r62_direct.centers(H,b)
+            ok,c=r62_direct.verify(H,b,first,seconds,budget=3500);n+=c
+            if ok and accept(r62_direct.terminal_record(b,first,seconds)):continue
             near=sorted(learned,key=lambda r:distance(r[0],b))[:5]
             for _,r in near:
                 if accept(clip(r,b)):rec=r;break

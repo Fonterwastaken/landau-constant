@@ -117,7 +117,7 @@ def cayley (h : UpperHalfPlane) : disk ≃ₘ⟮mℂ,mℂ⟯ UpperHalfPlane wher
       (hd.contDiffAt.contMDiffAt.comp z ((contMDiff_subtype_val (U := disk) (n := 1)) z))
     simpa [Function.comp_def,UpperHalfPlane.ofComplex_apply_of_im_pos (phi_im h z hz)] using hc
   contMDiff_invFun := by
-    apply (ContMDiff.subtypeVal_comp_iff disk _).mp
+    apply ContMDiff.of_comp_isOpenEmbedding (isOpen_ball.isOpenEmbedding_subtypeVal)
     intro v
     have hd : AnalyticAt ℂ (psi h) (v:ℂ) := by
       apply DifferentiableOn.analyticAt (s := {w : ℂ | 0 < w.im}) _
@@ -140,7 +140,20 @@ theorem plane_cover (U : Opens ℂ) (hc : IsConnected (U:Set ℂ))
   let : ConnectedSpace U := isConnected_iff_connectedSpace.mp hc
   let : LocallyPathConnectedSpace U := U.isOpen.locallyPathConnectedSpace
   let : PathConnectedSpace U := PathConnectedSpace.of_locallyPathConnectedSpace
-  let : SemilocallySimplyConnectedSpace U := mℂ.semilocallySimplyConnectedSpace U
+  let : SemilocallySimplyConnectedSpace U := by
+    apply SemilocallySimplyConnectedSpace.of_forall_exists_mem_nhds_isSimplyConnected
+    intro x
+    obtain ⟨r,hr,hbr⟩ := Metric.isOpen_iff.mp U.isOpen x x.property
+    let V : Set U := (Subtype.val : U → ℂ) ⁻¹' ball (x:ℂ) r
+    have he : V ≃ₜ ball (x:ℂ) r :=
+      { toFun := fun v => ⟨v.val.val,v.property⟩
+        invFun := fun v => ⟨⟨v.val,hbr v.property⟩,v.property⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl
+        continuous_toFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+        continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _ }
+    have : ContractibleSpace (ball (x:ℂ) r) := Metric.contractibleSpace_ball hr
+    exact ⟨V,continuous_subtype_val.continuousAt.preimage_mem_nhds (ball_mem_nhds _ hr),he.simplyConnectedSpace_iff.mpr inferInstance⟩
   have hnc : ¬ CompactSpace U := by
     intro h
     let : CompactSpace U := h

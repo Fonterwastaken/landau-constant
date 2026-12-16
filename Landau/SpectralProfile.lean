@@ -37,7 +37,7 @@ theorem sqDist_upper (r b B c₀ c : ℝ)
 
 /-- This is the proof obligation for the rounded-up squared distance
 index, independent of the integer storage and search strategy. -/
-theorem distance_of_sq_bound (d D : ℝ) (hd : 0 ≤ d)
+theorem distance_of_sq_bound (d D : ℝ) (_hd : 0 ≤ d)
     (hD : 0 ≤ D) (hs : d^2 ≤ D^2) : d ≤ D := by
   by_contra! h
   have hp := mul_pos (sub_pos.mpr h) (show 0 < d+D by linarith)
@@ -72,7 +72,7 @@ theorem profile_sound (K top dmin d D rho : ℝ)
   have h2 := one_le_inv_H dmin hmin
   have hs : ((H D)⁻¹)^2 ≤ ((H dmin)⁻¹)^2 := by
     have hp := mul_nonneg (sub_nonneg.mpr hInv0)
-      (show 0 ≤ (H dmin)⁻¹ + (H D)⁻¹ by linarith)
+      (show 0 ≤ (H dmin)⁻¹ + (H D)⁻¹ by linarith [h1, h2])
     nlinarith
   have htm : 2*K*((H D)⁻¹)^2 ≤ 1 := by
     have hp := mul_nonneg hK (sub_nonneg.mpr hs)
@@ -82,8 +82,9 @@ theorem profile_sound (K top dmin d D rho : ℝ)
 
 theorem profile_zero (K top d : ℝ) (hd : 1 ≤ d)
     (hb : 0 ≤ energy K top) : Q K top d = 0 := by
-  unfold Q H
-  rw [if_neg (not_lt.mpr hd), inv_one]
+  have hH : H d = 1 := by simp [H, not_lt.mpr hd]
+  unfold Q
+  rw [hH, inv_one]
   have h : energy K 1 = 0 := by simp [energy]
   rw [h, min_eq_left hb]
 

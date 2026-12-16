@@ -86,14 +86,14 @@ theorem reflected_polar (p : ℂ) :
 are consequences of the actual pair model and its chosen isometry. -/
 theorem nearest_polar {z : PairData} (M : PairModel z) :
     toArchive M (z.a:ℂ) = polar z.a (Real.pi+z.h) := by
-  unfold toArchive rotation polar
+  unfold toArchive ArchiveProbes.rotation polar
   have he : (if M.p.arg < 0 then star (z.a:ℂ) else (z.a:ℂ)) = (z.a:ℂ) := by
     split_ifs <;> simp
   rw [he,mul_comm]
 
 theorem second_polar {z : PairData} (M : PairModel z) :
     toArchive M M.p = polar ‖M.p‖ (-z.h) := by
-  unfold toArchive rotation
+  unfold toArchive ArchiveProbes.rotation
   rw [reflected_polar,rotate_polar]
   have he : Real.pi+z.h+|M.p.arg| = 2*Real.pi+(-z.h) := by
     linarith [M.angle_eq]

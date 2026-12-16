@@ -28,7 +28,7 @@ theorem cayley_density (A : ℝ) (v v' : ℂ) (hA : 0 < A) (hv : 0 < v.re) :
     ring
   have hlt : ‖v-(A:ℂ)‖ < ‖v+(A:ℂ)‖ := by
     by_contra! h
-    have he := mul_nonneg (sub_nonneg.mpr h) (add_nonneg (norm_nonneg _) (norm_nonneg _))
+    have he := mul_nonneg (sub_nonneg.mpr h) (add_nonneg (norm_nonneg (v-(A:ℂ))) (norm_nonneg (v+(A:ℂ))))
     nlinarith [mul_pos (show 0 < 4*A by positivity) hv]
   constructor
   · rw [cayley,norm_div]
@@ -48,7 +48,10 @@ theorem cayley_derivative (W : ℂ → ℂ) (A : ℝ) (w d : ℂ)
       (2*(A:ℂ)*d/(W w+(A:ℂ))^2) w := by
   have h := (hW.sub_const (A:ℂ)).div (hW.add_const (A:ℂ)) hn
   convert h using 1
-  ring
+  · funext x
+    change (W x-(A:ℂ))/(W x+(A:ℂ)) = _
+    rfl
+  · ring
 
 /-- Local logarithm uses a quotient near 1, so it works at every
 nonzero w-p, including points on the principal branch cut. -/
@@ -75,8 +78,8 @@ theorem rightMap_derivative (p z w : ℂ) (hz : z ≠ p)
     intro he
     exact Complex.slitPlane_ne_zero hw (by simp [he])
   convert hh.const_sub (((1-Real.log ‖z-p‖ : ℝ):ℂ)) using 1
-  simp only [Function.comp_def,one_div,neg_inj]
-  field_simp [hn,sub_ne_zero.mpr hz]
+  · rfl
+  · field_simp [hn,sub_ne_zero.mpr hz]
 
 /-- At every point strictly inside the punctured unit disk, the
 comparison cusp is locally a pullback of the disk metric by a
@@ -130,7 +133,7 @@ theorem local_cusp (p z : ℂ) (hz : z ≠ p) (hz1 : ‖z-p‖ < 1) :
   change (distanceCusp p w)⁻¹ = ‖-(w-p)⁻¹‖/(rightMap p z w).re
   rw [rightMap_re p z w hz hwn,norm_neg,norm_inv]
   unfold distanceCusp cusp
-  ring
+  rw [mul_inv_rev, div_eq_mul_inv, mul_comm]
 
 /-- Cusp comparison without any curvature or Laplacian premise. -/
 theorem compare_cusp_local (U : Set ℂ) (rho : ℂ → ℝ) (p : ℂ)

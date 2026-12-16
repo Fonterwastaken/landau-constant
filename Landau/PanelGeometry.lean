@@ -10,7 +10,7 @@ noncomputable section
 
 def pCap (d : ℝ) : ℝ := radius+kappa*d*(1-d/radius)+d
 
-theorem pCap_mono (d u : ℝ) (hd : 0 ≤ d) (hdu : d ≤ u) (hu : u ≤ radius/2) :
+theorem pCap_mono (d u : ℝ) (_hd : 0 ≤ d) (hdu : d ≤ u) (hu : u ≤ radius/2) :
     pCap d ≤ pCap u := by
   have hR : 0 < radius := by norm_num [radius]
   have hk : 0 ≤ kappa := by norm_num [kappa]

@@ -48,6 +48,7 @@ def main():
     p=argparse.ArgumentParser()
     for name in ('current','prior','r41','frontiers','repairs','output'):
         p.add_argument('--'+name,type=Path,required=True)
+    p.add_argument('--r44',type=Path,default=Path('r44'))
     a=p.parse_args();a.output.mkdir(exist_ok=True,parents=True);rows=[]
     for i in range(21):
         row={'slab':i,'complete':False}
@@ -60,11 +61,14 @@ def main():
             alt41=a.r41/f'r41-slab-{i}'
             if not complete_pair(direct/f'{pre}-cover.json',direct/f'{pre}-replay.json',i) and complete_pair(alt41/'r41-cover.json',alt41/'r41-replay.json',i):
                 direct=alt41;pre='r41'
+            alt44=a.r44/f'r44-slab-{i}'
+            if not complete_pair(direct/f'{pre}-cover.json',direct/f'{pre}-replay.json',i) and complete_pair(alt44/'r44-cover.json',alt44/'r44-replay.json',i):
+                direct=alt44;pre='r44'
             dpath=direct/f'{pre}-cover.json';vpath=direct/f'{pre}-replay.json'
             if complete_pair(dpath,vpath,i):
                 dest=a.output/f'slab-{i}';dest.mkdir(exist_ok=True)
                 shutil.copy2(dpath,dest/'cover.json');shutil.copy2(vpath,dest/'replay.json')
-                row.update(complete=True,method=pre,cover_sha256=sha(dpath),replay_sha256=sha(vpath))
+                row.update(complete=True,method='r41' if pre=='r44' else pre,source_workflow=pre,cover_sha256=sha(dpath),replay_sha256=sha(vpath))
             else:
                 front=a.frontiers/f'frontier-{i}';fpath=front/'frontier.json';spath=front/'source.json'
                 req(fpath.exists() and spath.exists(),'missing coarse frontier')

@@ -34,8 +34,8 @@ theorem compact_sublevel (U : Set ℂ) (F : ℂ → ℝ)
     · have he := hz.eventually (hboundary z hzcl hzU)
       obtain ⟨n,hn⟩ := he.exists
       exact False.elim ((not_lt_of_ge (hx n).2) (hn (hxU n)))
-  exact (hb.subset (fun _ hz => hz.1)).isCompact_closure.of_isClosed_subset
-    hclosed subset_closure
+  have hsub : sublevel U F C ⊆ U := fun _ hz => hz.1
+  exact (hb.subset hsub).isCompact_closure.of_isClosed_subset hclosed subset_closure
 
 /-- A continuous density on a bounded open set has a minimum if its
 sublevel sets escape the boundary. -/

@@ -36,6 +36,8 @@ not the older attained-radius Target in Statement.lean. See
 | Disk Schwarz--Pick and inverse density bound | [R96](https://github.com/Fonterwastaken/landau-constant/actions/runs/49887865289) | Actual complex disk maps, explicit automorphisms, derivative inequality and rescaled upper density |
 | Actual upstream uniformization and Liouville dichotomy | [R99](https://github.com/Fonterwastaken/landau-constant/actions/runs/49887235026) | Verified pinned import on separate Lean 4.35 branch; simply connected surface with a bounded nonconstant holomorphic map is hyperbolic, no construction of universal cover yet |
 
+| Weighted Young edges and directional Hessian transfer; cover stationarity | [R101/R102 build and axiom output](https://github.com/Fonterwastaken/landau-constant/actions/runs/49889397949) | Both Lean modules built and printed only the three allowed axioms; job failed after Lean on incorrect Python regex namespace, corrected on R101 branch. Majorant and global density premises still require proof. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using
@@ -43,7 +45,7 @@ not the older attained-radius Target in Statement.lean. See
   normalization. Prove density blow-up and curvature limits for the concrete densities. R100 proves minimum attainment and comparison conditional on boundary escape and curvature limits. The
   R84 independent build does not prove these transfers. R97 proves the exact image-domain and scaling steps; R99 proves the actual upstream import and exclusion of the plane by Liouville on a separate 4.35 branch. R96 proves the required Schwarz--Pick derivative bound and disk upper density. The universal cover construction and descent remain.
 - B. Derive the inverse Taylor and Fourier coefficient identities from actual analytic hypotheses. R93 proves the pointwise energy series; the interchange with integration and coefficient expansion remain. R90 proves the actual rational moment certificates and conditional transfer; derive their analytic row constraints and coarse cap from holomorphic data. Integrate
-  tail absorption, and directional Hessian inequalities. The scalar supporting
+  tail absorption and directional Hessian inequalities. R101 proves the weighted edge and scalar directional inequality; R102 proves the stationary covering derivative conditional on the global density inequality. The scalar supporting
   lemmas do not yet provide the analytic origin of the bounds.
 - C. Certify the rounding operations and trigonometric/log/cusp tables, then
   verify the numerical terminal records and the full conditional witness

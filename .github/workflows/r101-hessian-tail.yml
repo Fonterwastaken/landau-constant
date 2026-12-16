@@ -27,11 +27,11 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: lake update
       - run: lake exe cache get
-      - run: lake build Landau.HessianTail
+      - run: lake build Landau.HessianTail Landau.CoverStationarity
       - name: Audit weighted tail and Hessian
         run: |
           set -euo pipefail
-          printf '%s\n' 'import Landau.HessianTail' '#print axioms Landau.HessianTail.tail_edge' '#print axioms Landau.HessianTail.directional_bound' > AuditR101.lean
+          printf '%s\n' 'import Landau.HessianTail' 'import Landau.CoverStationarity' '#print axioms Landau.HessianTail.tail_edge' '#print axioms Landau.HessianTail.directional_bound' '#print axioms Landau.CoverStationarity.derivative_zero' > AuditR101.lean
           lake env lean -DwarningAsError=true AuditR101.lean | tee axioms.log
           python3 - <<'PY'
           import re

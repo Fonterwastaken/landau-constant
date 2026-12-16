@@ -16,7 +16,7 @@ theorem quadratic_cap (L : ℂ → ℂ) (h : ArchivedAnalyticCaps.Envelope L)
     ‖c L 2‖ ≤ 1 := by
   have hz0 : (0:ℂ) ∈ ball 0 1 := mem_ball_self (by norm_num)
   have ha : AnalyticAt ℂ L 0 :=
-    (h.1.differentiableAt (isOpen_ball.mem_nhds hz0)).analyticAt
+    h.1.analyticAt (isOpen_ball.mem_nhds hz0)
   obtain ⟨R,hR,he⟩ := ha.exists_eq_sum_add_pow_mul 3
   have hpoly (z : ℂ) : L z = c L 2*z^2+z^3*R z := by
     rw [he z]

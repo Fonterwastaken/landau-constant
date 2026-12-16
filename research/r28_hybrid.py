@@ -139,19 +139,22 @@ def score(ch,v):
  return Q(0)
 def profiles(box,p,q,v=None):
  hl,hh,dl,dh=box
- out=[]
  for idx in range(len(CHANNELS)):
   z=np.maximum(cached_prof(idx,p,-hh,-hl),cached_prof(idx,q,T//2+hl,T//2+hh))
   if v is not None:z=np.maximum(z,cached_prof(idx,*v))
-  out.append(z)
- return out
-def maxscore(vs):
- # Early exit on success; report the tested positive margin.
- best=None
+  yield z
+def test_profiles(vs):
+ # Only construct the later channels if all earlier ones fail.
+ # Joint survivors retain all channels; excluded witnesses need none.
+ out=[]
  for ch,v in zip(CHANNELS,vs):
-  z=score(ch,v);best=z if best is None else max(best,z)
-  if z>0:return z
- return best
+  z=score(ch,v)
+  if z>0:return z,None
+  out.append(v)
+ req(len(out)==len(CHANNELS),'complete profile vector')
+ return Q(0),out
+def maxscore(vs):
+ return test_profiles(vs)[0]
 def infeasible(box):
  return A0+Q(box[2],RS)>R+KAP*Q(box[3],RS)
 def pair(box):
@@ -255,7 +258,7 @@ def check_probe(box,probe,angle_width=8,joint_budget=5000):
   while stack:
    l,u=stack.pop();count+=1;v=point(box,side,probe,l,u)
    if v is None:inf+=1;continue
-   z=maxscore(v)
+   z,v=test_profiles(v)
    if z>0:
     single+=1;wmin=z if wmin is None else min(wmin,z);continue
    if u-l<=angle_width:A.append((l,u,v))
@@ -264,8 +267,12 @@ def check_probe(box,probe,angle_width=8,joint_budget=5000):
   if not A:return True,'single',count,wmin
   survivors.append(A)
  A,C=survivors
- z=half_test(A,C)
- if z is not None:return True,'halves',count,z if wmin is None else min(z,wmin)
+ # The expensive disjoint-half calculation is a fallback, not the
+ # default: the hierarchical maximum is usually much cheaper.
+ def half_fallback(kind,n):
+  z=half_test(A,C)
+  if z is not None:return True,'halves',count+n,z if wmin is None else min(z,wmin)
+  return False,kind,count+n,None
  # Hierarchical Cartesian cover: every member of a family dominates its
  # componentwise minimum. An entire rectangle can therefore close at once.
  class Family:
@@ -290,7 +297,7 @@ def check_probe(box,probe,angle_width=8,joint_budget=5000):
     for x,y in ((l,m),(m,u)):
      count+=1;v=point(box,side,probe,x,y)
      if v is None:continue
-     z=maxscore(v)
+     z,v=test_profiles(v)
      if z>0:
       wmin=z if wmin is None else min(wmin,z);continue
      self.parts.append(Family([(x,y,v)]))
@@ -298,11 +305,11 @@ def check_probe(box,probe,angle_width=8,joint_budget=5000):
  stack=[(Family(A),Family(C))];n=0
  while stack:
   a,b=stack.pop();n+=1
-  if n>joint_budget:return False,'budget',count+n,None
-  z=maxscore([np.maximum(x,y) for x,y in zip(a.v,b.v)])
+  if n>joint_budget:return half_fallback('budget',n)
+  z=maxscore(np.maximum(x,y) for x,y in zip(a.v,b.v))
   if z>0:
    wmin=z if wmin is None else min(wmin,z);continue
-  if max(a.rank(),b.rank())<=(1,1):return False,'angle',count+n,None
+  if max(a.rank(),b.rank())<=(1,1):return half_fallback('angle',n)
   if a.rank()>=b.rank():
    stack.extend((x,b) for x in a.split(1))
   else:

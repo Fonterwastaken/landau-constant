@@ -156,3 +156,9 @@ import Landau
 
 #print axioms Landau.CauchyCoefficients.coefficient_bound
 #print axioms Landau.CauchyCoefficients.pair_inverse_tail
+
+#print axioms Landau.RawMetricNormalization.minimum_upper
+#print axioms Landau.RawMetricNormalization.attained_minimum
+#print axioms Landau.RawMetricNormalization.normalizeMetric
+#print axioms Landau.CuspComparison.puncture_boundary
+#print axioms Landau.CuspComparison.compare_cusp

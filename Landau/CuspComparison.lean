@@ -17,7 +17,7 @@ theorem distanceCusp_continuousAt (p z : ℂ) (hz : z ≠ p) :
     (continuous_id.sub continuous_const).norm.continuousAt
   have hn : ‖z-p‖ ≠ 0 := (norm_pos_iff.mpr (sub_ne_zero.mpr hz)).ne'
   unfold distanceCusp cusp
-  exact hd.mul (continuousAt_const.sub ((Real.continuousAt_log hn).comp hd))
+  exact hd.mul (continuousAt_const.sub ((Real.continuousAt_log hn).comp_of_eq hd rfl))
 
 /-- The nontrivial puncture boundary condition: the unscaled
 logarithmic lower bound has limiting ratio at least one against
@@ -102,7 +102,7 @@ theorem compare_cusp (U : Set ℂ) (rho : ℂ → ℝ) (p : ℂ)
         have h := hs z hz
         exact fun he => by simp [sigma,he] at h)
     have hpos : 0 < rho z / sigma p z := div_pos (hr z hz) (hs z hz)
-    exact ((Real.continuousAt_log hpos.ne').comp (hc.div hsig (hs z hz).ne')).continuousWithinAt
+    exact ((Real.continuousAt_log hpos.ne').comp_of_eq (hc.div hsig (hs z hz).ne') rfl).continuousWithinAt
   have hbd : ∀ C : ℝ, C < 0 → ∀ z ∈ closure V, z ∉ V →
       ∀ᶠ w in 𝓝 z, w ∈ V → C < Real.log (rho w / sigma p w) := by
     intro C hC z hz hzV
@@ -126,8 +126,8 @@ theorem compare_cusp (U : Set ℂ) (rho : ℂ → ℝ) (p : ℂ)
         simp [distanceCusp,cusp,hh]
       have hR : 0 < rho z*distanceCusp p z := by rw [he,mul_one]; linarith [hmin z hzU']
       have hfc : ContinuousAt (fun w => Real.log (rho w*distanceCusp p w)) z :=
-        (Real.continuousAt_log hR.ne').comp
-          (((hcont z hzU').continuousAt (hU.mem_nhds hzU')).mul hcd)
+        (Real.continuousAt_log hR.ne').comp_of_eq
+          (((hcont z hzU').continuousAt (hU.mem_nhds hzU')).mul hcd) rfl
       have hC' : C < Real.log (rho z*distanceCusp p z) := by
         rw [he,mul_one]
         exact hC.trans_le (Real.log_nonneg (hmin z hzU'))

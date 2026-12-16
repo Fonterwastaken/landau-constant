@@ -50,6 +50,10 @@ not the older attained-radius Target in Statement.lean. See
 
 | Integer block accumulation and actual archived pair score | [R114](https://github.com/Fonterwastaken/landau-constant/actions/runs/49902013042) | Kernel and axiom audits PASS; first generated archived score has exact checked arithmetic. This does not establish its panel semantics or the analytic energy cap. |
 
+| Formal inverse jets through degree six | [R115](https://github.com/Fonterwastaken/landau-constant/actions/runs/49903323543) | Kernel and axiom audit PASS; formal power series inversion given the covering series coefficients and substitution identity. Taylor-series identification still needed. |
+| Local cusp lift and metric comparison without curvature | [R117](https://github.com/Fonterwastaken/landau-constant/actions/runs/49903330023) | Kernel PASS and local lemma axiom audit PASS. Comparison now needs actual normalized disk lifts, boundary escape and logarithmic lower bound, but no curvature equation. |
+| Slab 20 arithmetic | [R118](https://github.com/Fonterwastaken/landau-constant/actions/runs/49902885035) | All four batches (20 actual pair scores) kernel PASS. Panel and energy semantics not implied; remaining 59 probe records still open. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

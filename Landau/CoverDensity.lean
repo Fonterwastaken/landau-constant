@@ -146,8 +146,6 @@ theorem lifts {U : Set ℂ} (C : Family U) (c : ℂ) (a : ℝ)
   rw [he'] at h
   have hh := congrArg norm (hD w hw)
   rw [norm_mul,norm_one] at hh
-  have hp : 0 < 1-‖g w‖^2 := sub_pos.mpr (DiskSchwarzPick.norm_sq_lt_one _ (by
-    simpa [mem_ball,dist_zero_right] using hm hw))
   calc
     rho C w = (rho C w*‖deriv P.F (g w)‖)*‖deriv g w‖ := by rw [mul_assoc,hh,mul_one]
     _ = _ := by rw [h]; ring
@@ -164,6 +162,86 @@ theorem log_lower {U : Set ℂ} (C : Family U) (p w : ℂ) (D : ℝ)
     (fun z hz h => hp (h ▸ P.maps hz)) (fun z hz => hb _ (P.maps hz))
     h0 (positive C _ (P.maps h0)) (representation C P 0 h0)
   simpa only [P.zero] using h
+
+theorem continuous {U : Set ℂ} (C : Family U) (hU : IsOpen U) :
+    ContinuousOn (rho C) U := by
+  intro w hw
+  obtain ⟨a,ha,hball⟩ := Metric.isOpen_iff.mp hU w hw
+  obtain ⟨g,hg,hm,_,_,hr⟩ := lifts C w a ha hball
+  have hc : ContinuousOn (fun v => 2*‖deriv g v‖/(1-‖g v‖^2)) (ball w a) := by
+    apply (continuousOn_const.mul (hg.deriv isOpen_ball).continuousOn.norm).div
+      (continuousOn_const.sub (hg.continuousOn.norm.pow 2))
+    intro v hv
+    exact (sub_pos.mpr (DiskSchwarzPick.norm_sq_lt_one _ (by
+      simpa [mem_ball,dist_zero_right] using hm hv))).ne'
+  have he : rho C =ᶠ[𝓝 w] (fun v => 2*‖deriv g v‖/(1-‖g v‖^2)) := by
+    filter_upwards [ball_mem_nhds w ha] with v hv
+    exact hr v hv
+  exact (((hc w (mem_ball_self ha)).continuousAt (ball_mem_nhds w ha)).congr_of_eventuallyEq
+    he.symm).continuousWithinAt
+
+/-- Boundary divergence follows from the actual logarithmic lower
+bound, since d log(D/d) tends to zero from above. -/
+theorem boundary {U : Set ℂ} (C : Family U) (hb : Bornology.IsBounded U)
+    (p : ℂ) (_hpcl : p ∈ closure U) (hp : p ∉ U) (B : ℝ) :
+    ∀ᶠ w in 𝓝 p, w ∈ U → B < rho C w := by
+  obtain ⟨D,hD,hDb⟩ := hb.subset_ball_lt 1 p
+  let L : ℝ → ℝ := fun d => d*Real.log D-d*Real.log d
+  have hL : Continuous L := (continuous_id.mul continuous_const).sub Real.continuous_mul_log
+  have hL0 : L 0 = 0 := by simp [L]
+  let e := (max B 0 + 1)⁻¹
+  have he : 0 < e := by dsimp [e]; positivity
+  have hc : ContinuousAt (fun w : ℂ => L ‖w-p‖) p := by fun_prop
+  have h0 : L ‖p-p‖ = 0 := by simp [hL0]
+  have hev := hc.eventually (Iio_mem_nhds (show L ‖p-p‖ < e by rw [h0]; exact he))
+  filter_upwards [hev] with w hw hwU
+  have hd : 0 < ‖w-p‖ := norm_pos_iff.mpr (sub_ne_zero.mpr (fun h => hp (h ▸ hwU)))
+  have hdD : ‖w-p‖ < D := by simpa [mem_ball,dist_eq_norm] using hDb hwU
+  have hlog : 0 < Real.log (D/‖w-p‖) :=
+    Real.log_pos ((lt_div_iff₀ hd).2 (by simpa using hdD))
+  have hl : L ‖w-p‖ = ‖w-p‖*Real.log (D/‖w-p‖) := by
+    unfold L
+    rw [Real.log_div (by linarith) hd.ne']
+    ring
+  rw [hl] at hw
+  have h := log_lower C p w D hp hwU (by linarith)
+    (fun v hv => by simpa [mem_ball,dist_eq_norm] using hDb hv)
+  have heq : e⁻¹ = max B 0+1 := by simp [e]
+  have hinv := (inv_lt_inv₀ he (mul_pos hd hlog)).2 hw
+  rw [heq] at hinv
+  exact (show B < max B 0+1 by linarith [le_max_left B 0]).trans (hinv.trans_le h)
+
+def rawMetric {U : Set ℂ} (C : Family U) (hU : IsOpen U)
+    (hb : Bornology.IsBounded U) : RawMetricNormalization.RawMetric U where
+  rho := rho C
+  positive := positive C
+  continuous := continuous C hU
+  boundary := boundary C hb
+  contract := contract C
+  lifts := lifts C
+
+theorem chart {U : Set ℂ} (C : Family U) (hU : IsOpen U) (w : ℂ) (hw : w ∈ U) :
+    LocalMetricComparison.ChartAt (rho C) w := by
+  obtain ⟨a,ha,hball⟩ := Metric.isOpen_iff.mp hU w hw
+  obtain ⟨g,hg,hm,hg0,hn,hr⟩ := lifts C w a ha hball
+  refine ⟨g,hg0,?_⟩
+  filter_upwards [ball_mem_nhds w ha] with v hv
+  exact ⟨hg.differentiableAt (isOpen_ball.mem_nhds hv),
+    by simpa [mem_ball,dist_zero_right] using hm hv,hn v hv,hr v hv⟩
+
+/-- In a normalized domain, comparison now uses only the actual
+covering lifts and boundedness. -/
+theorem cusp {U : Set ℂ} (C : Family U) (hU : IsOpen U)
+    (hb : Bornology.IsBounded U) (hm : ∀ w ∈ U, 1 ≤ rho C w)
+    (p : ℂ) (hp : p ∉ U) :
+    ∀ w ∈ U, (SpectralTerminal.H ‖w-p‖)⁻¹ ≤ rho C w := by
+  obtain ⟨D,hD,hDb⟩ := hb.subset_ball_lt 1 p
+  apply LocalCuspLift.compare_cusp_local U (rho C) p hU hp hm
+    (continuous C hU) (boundary C hb) D hD
+  · intro w hw _
+    exact log_lower C p w D hp hw (by linarith)
+      (fun v hv => by simpa [mem_ball,dist_eq_norm] using hDb hv)
+  · exact chart C hU
 
 end
 end CoverDensity

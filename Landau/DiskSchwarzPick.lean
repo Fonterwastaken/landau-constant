@@ -48,8 +48,7 @@ theorem conj_mul_self_norm (a : ℂ) : conj a*a = (‖a‖^2 : ℝ) := by
   · rw [← Complex.normSq_eq_norm_sq]
     simp [Complex.normSq_apply,Complex.mul_re]
     <;> ring
-  · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
-    ring
+  · simp [Complex.mul_im, Complex.conj_re, Complex.conj_im]
 
 theorem mobius_deriv (a z : ℂ) (hden : 1+conj a*z ≠ 0) :
     HasDerivAt (mobius a) ((1-conj a*a)/(1+conj a*z)^2) z := by
@@ -57,15 +56,17 @@ theorem mobius_deriv (a z : ℂ) (hden : 1+conj a*z ≠ 0) :
   have hd : HasDerivAt (fun t : ℂ => 1+conj a*t) (conj a) z := by
     simpa using ((hasDerivAt_id z).const_mul (conj a)).const_add 1
   have hh := hn.div hd hden
-  convert hh using 1
-  · ring
+  have he : 1*(1+conj a*z)-(z+a)*conj a = 1-conj a*a := by ring
+  rw [he] at hh
+  exact hh
 
 theorem mobius_zero (a : ℂ) : mobius a 0 = a := by simp [mobius]
 
 theorem mobius_deriv_zero (a : ℂ) :
     HasDerivAt (mobius a) ((1-‖a‖^2 : ℝ) : ℂ) 0 := by
   have h := mobius_deriv a 0 (by simp)
-  simpa [conj_mul_self_norm, ← Complex.ofReal_sub] using h
+  push_cast
+  simpa [conj_mul_self_norm] using h
 
 theorem mobius_deriv_cancel (b : ℂ) (hb : ‖b‖ < 1) :
     HasDerivAt (mobius (-b)) (((1-‖b‖^2 : ℝ)⁻¹ : ℝ) : ℂ) b := by
@@ -74,8 +75,10 @@ theorem mobius_deriv_cancel (b : ℂ) (hb : ‖b‖ < 1) :
   have hp : (1-‖b‖^2 : ℝ) ≠ 0 := ne_of_gt (sub_pos.mpr (norm_sq_lt_one b hb))
   convert h using 1
   push_cast
-  simp only [map_neg, neg_mul, mul_neg, neg_neg, add_neg_eq_sub, conj_mul_self_norm]
-  have hc : (1-(‖b‖^2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hp
+  simp only [map_neg, neg_mul, mul_neg, neg_neg, conj_mul_self_norm]
+  have hc : (1-(‖b‖ : ℂ)^2 : ℂ) ≠ 0 := by exact_mod_cast hp
+  push_cast
+  rw [← sub_eq_add_neg]
   field_simp [hc]
 
 /-- Schwarz--Pick derivative inequality, proved by conjugating a
@@ -168,21 +171,23 @@ theorem inverse_density_upper (g : ℂ → ℂ) (a : ℝ) (w : ℂ)
     (show w ∈ ball (0 : ℂ) a by simpa [mem_ball,dist_zero_right] using hw))).hasDerivAt
   have hgAt' : HasDerivAt g (deriv g w) ((a : ℂ)*z) := by rwa [haz]
   have hdG : deriv G z = deriv g w*(a : ℂ) := by
-    simpa using (hgAt'.comp z ((hasDerivAt_id z).const_mul (a : ℂ))).deriv
+    simpa [G,Function.comp_def] using (hgAt'.comp z ((hasDerivAt_id z).const_mul (a : ℂ))).deriv
   have hGz : G z = g w := by simp [G,haz]
   rw [hdG,hGz,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg ha.le] at h
   have hnz : ‖z‖ = ‖w‖/a := by
     dsimp [z]
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ha.le]
   rw [hnz] at h
-  have hb : ‖g w‖ < 1 := by simpa [mem_ball,dist_zero_right] using
-    hmap (show w ∈ ball (0 : ℂ) a by simpa [mem_ball,dist_zero_right] using hw)
+  have hb : ‖g w‖ < 1 := by
+    have hh := hmap (show w ∈ ball (0 : ℂ) a by simpa [mem_ball,dist_zero_right] using hw)
+    simpa [mem_ball,dist_zero_right] using hh
   have hp : 0 < 1-‖g w‖^2 := sub_pos.mpr (norm_sq_lt_one _ hb)
   have ha2 : 0 < a^2-‖w‖^2 := by
     nlinarith [mul_pos (sub_pos.mpr hw) (show 0 < a+‖w‖ by positivity)]
   have he : ‖deriv g w‖*a*(1-(‖w‖/a)^2) =
       ‖deriv g w‖*(a^2-‖w‖^2)/a := by
-    field_simp [ha.ne'] <;> ring
+    field_simp [ha.ne']
+    ring
   rw [he] at h
   have h' := (div_le_iff₀ ha).mp h
   apply (div_le_div_iff₀ hp ha2).2

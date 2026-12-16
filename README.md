@@ -2,7 +2,9 @@
 
 Computational and formal research on the Landau constant (C57b) using Lean 4.
 
-**Open research.** R10's archived exact replay gives the conditional global lower bound 0.5153002923853874, dependent on the analytic proof of Ali Uyar. No end-to-end Lean theorem, exact solution or peer-reviewed novelty is claimed. The target LowerBound (13 / 25) remains open.
+**Current author-side result: L ≥ 261/500 = 0.522.** R28 completed all nine nearest-radius strata, 3,249 outer nodes, with no open or pending boxes; the exact replay and global gate passed in [run 49690661987](https://github.com/Fonterwastaken/landau-constant/actions/runs/49690661987). See the [mathematical proof and reproduction instructions](research/PROOF_0522.md). This is a computer-assisted lower bound, based on the analytic metric reduction credited to Alex Gu, not an end-to-end Lean theorem, independent peer review or a solution for the exact constant.
+
+**Next target 0.525 remains open.** R27 completed five of twenty strata; R30 resumes the other fifteen and independently attempts 0.524. See [R30 cover](https://github.com/Fonterwastaken/landau-constant/actions/runs/49730567547) and [alternate scalar audit and archival](https://github.com/Fonterwastaken/landau-constant/actions/runs/49730749639). An incomplete run is not a proof.
 
 ## Research checkpoint R5
 

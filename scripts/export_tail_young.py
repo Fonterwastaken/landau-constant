@@ -75,13 +75,21 @@ def matrices(r,M):
             yield k,j,C,b
 
 def configs():
-    m=json.loads((Path(__file__).resolve().parents[1]/'certificates/r47_0526/GLOBAL.json').read_text())
+    root=Path(__file__).resolve().parents[1]/'certificates/r47_0526'
+    m=json.loads((root/'GLOBAL.json').read_text())
     for row in m['slabs']:
         i=row['slab']
         yield f'c{i}',1+Q(i,400)
     for row in m['slabs']:
-        if row['method']=='composite':
-            i=row['slab']
+        i=row['slab']
+        method=row['method']
+        # The final R51 union stores fine refinements as actual 'f'
+        # records, rather than advertising a composite slab method.
+        fine=method=='composite'
+        if method=='r51':
+            d=json.loads((root/f'slab-{i}'/'cover.json').read_text())
+            fine=any(rec[0]=='f' for rec in d['records'])
+        if fine:
             for sub in range(4):yield f'f{i}_{sub}',1+Q(4*i+sub,1600)
 
 SPECS=[(Q(90,100),18),(Q(92,100),24),(Q(92,100),26),(Q(90,100),22),(Q(93,100),28)]

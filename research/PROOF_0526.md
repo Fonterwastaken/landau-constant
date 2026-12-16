@@ -4,8 +4,12 @@
 
 The complete certificate for the proposed bound L >= 263/500 has 21 of 21
 radial strata closed, with no pending or open rectangles. Every stratum
-has undergone exact author-side replay; the final fresh global replay and
-archive are tracked in R47 run 49780405982. This is a computer-assisted
+has undergone exact author-side replay, and all 21 fresh numerical jobs
+of the final global replay passed in R47 run 49780405982. The initial
+archive push was rejected because main advanced concurrently; the
+archive-only recovery run 49782797019 checked all 21 successful jobs and
+the manifest hashes and permanently committed certificates/r47_0526.
+This is a computer-assisted
 argument, not an end-to-end Lean proof or a determination of the exact
 constant. Independent mathematical review is invited. No priority claim
 is made here.
@@ -337,15 +341,21 @@ table audit r81_table_audit.py used scale 10^12, log range [1,2],
 41 coarse/fine configurations and 205 channels, all 19,988,685
 primary table entries were no larger than independently
 certified lower entries. The maximum gap was 8 units at
-scale 10^-8. These checks complement, rather than replace,
-the numerical terminal replay.
+scale 10^-8. A separate exact rational Machin/Taylor audit enclosed
+all 2,049 unique first-quadrant cosine endpoints, covering the full
+4,096- and 8,192-angle grids (12,288 entries), and independently
+verified the original pi enclosure. These checks complement, rather
+than replace, the numerical terminal replay.
 
 Pinned source revision for the final global replay:
 d35dc2feae717c6c98ad6a9b46d80eee7efc6e86c7c90a77c920393379fbb0c0
 
 Global run:
 https://github.com/Fonterwastaken/landau-constant/actions/runs/49780405982
-Artifact r47-package, ID 16990121152.
+Artifact r47-package, ID 16990121152. Permanent archive:
+certificates/r47_0526, with REPLAY.json recording the 21 successful
+jobs. Recovery archive run:
+https://github.com/Fonterwastaken/landau-constant/actions/runs/49782797019
 
 GLOBAL.json SHA-256:
 23694a46a7bb5c46f2c8e518392b9c38738a55d5f54ce0de0e4ec81331887eee

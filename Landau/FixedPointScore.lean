@@ -82,6 +82,7 @@ theorem evalZ_sound (l : List Row) (s : Scale) :
   | nil => simp [totals,zero,evalZ]
   | cons a l ih =>
     simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalZ,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
 theorem evalCL_sound (l : List Row) (s : Scale) :
@@ -95,6 +96,7 @@ theorem evalCL_sound (l : List Row) (s : Scale) :
   | nil => simp [totals,zero,evalCL]
   | cons a l ih =>
     simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalCL,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
 theorem evalCU_sound (l : List Row) (s : Scale) :
@@ -108,6 +110,7 @@ theorem evalCU_sound (l : List Row) (s : Scale) :
   | nil => simp [totals,zero,evalCU]
   | cons a l ih =>
     simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalCU,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
 theorem evalSL_sound (l : List Row) (s : Scale) :
@@ -121,6 +124,7 @@ theorem evalSL_sound (l : List Row) (s : Scale) :
   | nil => simp [totals,zero,evalSL]
   | cons a l ih =>
     simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalSL,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
 theorem evalSU_sound (l : List Row) (s : Scale) :
@@ -134,6 +138,7 @@ theorem evalSU_sound (l : List Row) (s : Scale) :
   | nil => simp [totals,zero,evalSU]
   | cons a l ih =>
     simp only [List.map_cons,List.sum_cons,ih,totals,add,term,evalSU,Row.panel,Int.cast_add,Int.cast_mul,Int.cast_natCast]
+    simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
 /-- Kernel proof of the original rational check using integer block

@@ -46,3 +46,6 @@ import Landau.TerminalPanels
 import Landau.MetricComparison
 
 import Landau.DiskSchwarzPick
+
+import Landau.HessianTail
+import Landau.CoverStationarity

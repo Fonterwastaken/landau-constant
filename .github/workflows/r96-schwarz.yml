@@ -1,0 +1,43 @@
+name: R96 disk Schwarz Pick
+on:
+  push:
+    branches: [r96-schwarz-pick]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schwarz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - run: lake exe cache get
+      - run: lake build Landau.DiskSchwarzPick
+      - name: Audit Schwarz Pick
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'import Landau.DiskSchwarzPick' '#print axioms Landau.DiskSchwarzPick.derivative_bound' '#print axioms Landau.DiskSchwarzPick.inverse_density_upper' > AuditR96.lean
+          lake env lean -DwarningAsError=true AuditR96.lean | tee axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('axioms.log').read()
+          for n in ('derivative_bound','inverse_density_upper'):
+              m=re.search(r"'Landau\.DiskSchwarzPick\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None, n
+              assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY

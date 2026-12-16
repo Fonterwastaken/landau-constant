@@ -110,3 +110,9 @@ Release condition: `bash scripts/check_final_0526.sh` must succeed at the
 actual final commit. The final theorem must be unconditional and have the
 exact type, with only standard permitted axioms. A green ordinary build
 does not satisfy this condition. No new external submission until then.
+
+## Release acceptance (explicit gate)
+
+The manual `Final 0526 release gate` workflow and the `release-0526` branch trigger `scripts/check_final_0526.sh`. A normal successful module or main build is not sufficient. The gate checks the exact unconditional statement `Landau.landau_ge_0526 : Landau.SupLowerBound (263 / 500 : ℝ)` and the standard axiom allowlist. It does not publish or create a release. Until this gate passes on the exact candidate commit, the status is NO-GO.
+
+R144 and R145 remain experimental branches: actual polar panel and witness semantics and explicit slab-20 witness transcripts, respectively. Their builds/exports have not yet been verified. In particular no new unconditional terminal exclusion is asserted. The remaining analytic cap and transcript semantics are mandatory.

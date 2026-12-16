@@ -1,0 +1,50 @@
+name: R108 actual archived pair score export
+on:
+  push:
+    branches: [r104-reflective-checker]
+    paths:
+      - research/export_pair_scores.py
+      - scripts/generate_reflective_pairs.py
+      - .github/workflows/r108-export.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,20]
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install exact numeric dependency
+        run: python3 -m pip install numpy==2.2.6
+      - name: Export actual archived pair scores
+        run: python3 research/export_pair_scores.py --slab ${{ matrix.slab }} --output pair_scores.json
+      - name: Generate first arithmetic certificate
+        run: python3 scripts/generate_reflective_pairs.py --input pair_scores.json --output GeneratedPairScores.lean --limit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r108-slab-${{ matrix.slab }}
+          path: |
+            pair_scores.json
+            GeneratedPairScores.lean
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - run: lake exe cache get
+      - run: lake build Landau.ReflectiveScore
+      - run: lake env lean -DwarningAsError=true GeneratedPairScores.lean

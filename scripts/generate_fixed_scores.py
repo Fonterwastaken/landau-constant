@@ -60,11 +60,14 @@ def main():
     p.add_argument('--input',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--limit',type=int,default=1)
+    p.add_argument('--start',type=int,default=0)
     p.add_argument('--block-size',type=int,default=32)
     a=p.parse_args()
     d=json.loads(a.input.read_text())
     assert d['records'] and a.block_size>0
     a.output.parent.mkdir(parents=True,exist_ok=True)
+    assert 0<=a.start<len(d['records'])
+    d['records']=d['records'][a.start:a.start+a.limit]
     a.output.write_text(generate(d,a.limit,a.block_size))
 
 if __name__=='__main__':main()

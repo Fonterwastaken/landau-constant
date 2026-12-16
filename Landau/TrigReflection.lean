@@ -52,6 +52,7 @@ theorem partial_re (q : ℚ) : (expPoly q).re = (cosQ q:ℝ) := by
   simp only [Complex.add_re,Complex.ofReal_re,Complex.mul_re,Complex.ofReal_im,
     Complex.I_re,Complex.I_im,mul_zero,zero_mul,sub_zero,add_zero]
   push_cast
+  rfl
 
 theorem partial_im (q : ℚ) : (expPoly q).im = (sinQ q:ℝ) := by
   unfold expPoly sinQ
@@ -61,6 +62,7 @@ theorem partial_im (q : ℚ) : (expPoly q).im = (sinQ q:ℝ) := by
   simp only [Complex.add_im,Complex.ofReal_im,Complex.mul_im,Complex.ofReal_re,
     Complex.I_re,Complex.I_im,mul_one,zero_mul,add_zero,zero_add]
   push_cast
+  rfl
 
 /-- A common exact error bound on both trigonometric polynomials over
 [-2,2]. It follows from exp_bound', not a floating-point approximation. -/

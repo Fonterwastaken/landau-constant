@@ -74,6 +74,10 @@ not the older attained-radius Target in Statement.lean. See
 
 | Actual weighted inverse energy integral interchange | [R131](https://github.com/Fonterwastaken/landau-constant/actions/runs/49924892022) | Kernel and axiom audits PASS for scalar_integrated and actual_circle: compactness and dominated convergence justify interchange of the scalar power series and weighted integral. Fourier expansion of each integral and sharp caps still required. |
 
+| Coherent covering reduction | [R127](https://github.com/Fonterwastaken/landau-constant/actions/runs/49924871056) | Kernel and axiom audits PASS: normalized global cover, same-cover inverse, derivative envelope, reduction and conditional lower bound. FamilyConstruction and TerminalObligation are the remaining premises of CoherentCover.lower_bound. |
+
+| Adaptive archive witness trees and adjacent half-profile scores | [R130](https://github.com/Fonterwastaken/landau-constant/actions/runs/49924877232) | Kernel and axiom audits PASS for excludes_scores and HalfScores.sound. Actual transcript data and panel/energy premises still required. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

@@ -85,3 +85,6 @@ import Landau.RankOneMoments
 import Landau.ArchivedAnalyticCaps
 import Landau.CoverLogEnvelope
 import Landau.EnergyIntegration
+import Landau.CoherentCover
+import Landau.ArchiveTree
+import Landau.HalfScores

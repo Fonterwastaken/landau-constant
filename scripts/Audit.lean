@@ -162,3 +162,6 @@ import Landau
 #print axioms Landau.RawMetricNormalization.normalizeMetric
 #print axioms Landau.CuspComparison.puncture_boundary
 #print axioms Landau.CuspComparison.compare_cusp
+
+#print axioms Landau.FixedPointScore.totals_append
+#print axioms Landau.FixedPointScore.checked

@@ -87,19 +87,19 @@ theorem sharp_clear (R a c : ℝ) (hR : 0 < R) (ha : 0 ≤ a)
 omitted-witness property for all opposite probes and the minimum
 outside-cone radius. Both inputs are geometric properties of an
 omitted set, not an asserted numerical bound on the pair. -/
-theorem linear_pair (a m d c : ℝ)
+theorem linear_pair (a m d c : ℝ) (P : ℝ → ℝ → Prop)
     (ha : 1 ≤ a) (haR : a ≤ radius) (ham : a = m-d)
     (hd : 0 ≤ d) (hc : (191/200 : ℝ) ≤ c) (hc1 : c ≤ 1)
-    (hprobe : ∀ t : ℝ, 0 ≤ t → ∃ b u : ℝ, Witness radius a t b u)
-    (hmin : ∀ t b u : ℝ, Witness radius a t b u → u < c → m+d ≤ b) :
+    (hprobe : ∀ t : ℝ, 0 ≤ t → ∃ b u : ℝ, P b u ∧ Witness radius a t b u)
+    (hmin : ∀ t b u : ℝ, P b u → Witness radius a t b u → u < c → m+d ≤ b) :
     m ≤ radius+kappa*d := by
   have hc0 : 0 < c := by linarith
   let t := (radius-a)/c
   obtain ⟨ht,hclear⟩ := linear_clear radius a c (by linarith) haR hc0 hc1
-  obtain ⟨b,u,hw⟩ := hprobe t ht
+  obtain ⟨b,u,hP,hw⟩ := hprobe t ht
   have huc := witness_outside radius a t b u c (by linarith) ht hc0.le hw hclear
   have hbr := witness_radius radius a t b u (by norm_num [radius]) (by linarith) ht hw
-  have hmb := hmin t b u hw huc
+  have hmb := hmin t b u hP hw huc
   have hm : m+d-radius ≤ t := by linarith
   have hp := mul_le_mul_of_nonneg_right hm hc0.le
   have htc : t*c = radius-a := by
@@ -113,15 +113,15 @@ theorem linear_pair (a m d c : ℝ)
 /-- Sharp pair cap derived from a second probe and the first (linear)
 cap. This is the inequality used by the six archived i-records and
 the endpoint bounds of all other terminals. -/
-theorem sharp_pair (a m d c : ℝ)
+theorem sharp_pair (a m d c : ℝ) (P : ℝ → ℝ → Prop)
     (ha : 1 ≤ a) (haR : a ≤ radius) (ham : a = m-d)
     (hd : 0 ≤ d) (hc : (191/200 : ℝ) ≤ c) (hc1 : c ≤ 1)
-    (hprobe : ∀ t : ℝ, 0 ≤ t → ∃ b u : ℝ, Witness radius a t b u)
-    (hmin : ∀ t b u : ℝ, Witness radius a t b u → u < c → m+d ≤ b) :
+    (hprobe : ∀ t : ℝ, 0 ≤ t → ∃ b u : ℝ, P b u ∧ Witness radius a t b u)
+    (hmin : ∀ t b u : ℝ, P b u → Witness radius a t b u → u < c → m+d ≤ b) :
     m ≤ radius+kappa*d*(1-d/radius) := by
   have hR : 0 < radius := by norm_num [radius]
   have hc0 : 0 ≤ c := by linarith
-  have hlin := linear_pair a m d c ha haR ham hd hc hc1 hprobe hmin
+  have hlin := linear_pair a m d c P ha haR ham hd hc hc1 hprobe hmin
   have hdR : d ≤ radius := by
     unfold radius kappa at hlin
     unfold radius
@@ -137,10 +137,10 @@ theorem sharp_pair (a m d c : ℝ)
   · have hmR' : radius < m := lt_of_not_ge hmR
     let t := -a*c+Real.sqrt (radius^2-a^2*(1-c^2))
     obtain ⟨ht,hclear⟩ := sharp_clear radius a c hR (by linarith) haR hc0
-    obtain ⟨b,u,hw⟩ := hprobe t ht
+    obtain ⟨b,u,hP,hw⟩ := hprobe t ht
     have huc := witness_outside radius a t b u c (by linarith) ht hc0 hw hclear.ge
     have hbr := witness_radius radius a t b u hR (by linarith) ht hw
-    have hmb := hmin t b u hw huc
+    have hmb := hmin t b u hP hw huc
     let w := m+d-radius
     have hw0 : 0 ≤ w := by dsimp [w]; linarith
     have hwt : w ≤ t := by dsimp [w]; linarith

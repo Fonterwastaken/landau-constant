@@ -43,17 +43,17 @@ def install(H):
         items=[(bound(pmax),(-hh,-hl)),(bound(qmax),(H.T//2+hl,H.T//2+hh))]
         if w is not None:
             Z,l,u=w;items.append((bound(Z),(l,u)))
-        pairs=[]
+        pairs=[];L=sum(x[0] for x in items)
+        triple=len(items)==3 and L>0
         for i,(a,x) in enumerate(items):
             for b,y in items[i+1:]:
                 v=threshold(a,b)
+                if v is None and not triple:continue
                 c=cosdiff(x,y)
                 if v is not None and c<v:return True
                 pairs.append(c)
         # Sum of three directional constraints, squared only if positive.
-        if len(items)==3:
-            L=sum(x[0] for x in items)
-            if L>0 and L*L>3+2*sum(pairs):return True
+        if triple and L*L>3+2*sum(pairs):return True
         return False
     @lru_cache(maxsize=4096)
     def phase_cuts(box,r,M,cap):

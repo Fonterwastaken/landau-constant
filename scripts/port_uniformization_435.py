@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Minimal source-compatibility patch for the pinned upstream proof.
+No theorem statements or proof obligations are weakened. The workflow
+checks the exact upstream git revision before applying this patch.
+"""
+from pathlib import Path
+import subprocess
+root=Path('.lake/packages/jordan_pick')
+assert subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()=='7905cd4c75038b823a8204e5474996905dd50800'
+def patch(path,old,new):
+    p=root/path
+    s=p.read_text()
+    assert s.count(old)==1,(path,old)
+    p.write_text(s.replace(old,new,1))
+patch('Rado/Surface/Charts.lean','abbrev riemannAtlas','noncomputable abbrev riemannAtlas')
+patch('Uniformization/RMT/RiemannMapping.lean',
+      '(eventually_mem_nhdsWithin.mono fun g hg ↦ hg.2.1)',
+      '(eventually_mem_nhdsWithin.mono fun g (hg : g ∈ s) ↦ hg.2.1)')
+subprocess.run(['git','-C',str(root),'diff','--check'],check=True)
+subprocess.run(['git','-C',str(root),'diff'],check=True)

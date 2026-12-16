@@ -171,3 +171,9 @@ import Landau
 #print axioms Landau.LocalMetricComparison.compare
 #print axioms Landau.LocalCuspLift.local_cusp
 #print axioms Landau.LocalCuspLift.compare_cusp_local
+
+#print axioms Landau.ArchiveProbes.distance
+#print axioms Landau.ArchiveProbes.witness_exists
+#print axioms Landau.HolomorphicLog.exists_log
+#print axioms Landau.HolomorphicLog.positive_log
+#print axioms Landau.PunctureEstimate.density_lower

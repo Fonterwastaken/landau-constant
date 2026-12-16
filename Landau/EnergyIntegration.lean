@@ -13,7 +13,7 @@ def term (K x y : ℝ) (n : ℕ) : ℝ :=
   x^(n+1)/((n:ℝ)+1)-4*K*y^2*((n:ℝ)+1)*x^n
 
 def majorant (K q Y B : ℝ) (n : ℕ) : ℝ :=
-  B*(q^n+4*|K|*Y^2*((n:ℝ)+1)*q^n)
+  B*(q^n+4*|K| *Y^2*((n:ℝ)+1)*q^n)
 
 theorem majorant_summable (K q Y B : ℝ) (hq : 0 ≤ q) (hq1 : q < 1) :
     Summable (majorant K q Y B) := by
@@ -22,7 +22,7 @@ theorem majorant_summable (K q Y B : ℝ) (hq : 0 ≤ q) (hq1 : q < 1) :
   have hlin : Summable (fun n : ℕ => ((n:ℝ)+1)*q^n) := by
     simpa [Nat.choose_one_right,Nat.cast_add] using
       (hasSum_choose_mul_geometric_of_norm_lt_one (𝕜 := ℝ) 1 hn).summable
-  have h := (hgeo.add (hlin.mul_left (4*|K|*Y^2))).mul_left B
+  have h := (hgeo.add (hlin.mul_left (4*|K| *Y^2))).mul_left B
   convert h using 1
   funext n
   unfold majorant
@@ -36,7 +36,9 @@ theorem term_bound (K x y w q Y B : ℝ) (n : ℕ)
     ‖term K x y n*w‖ ≤ majorant K q Y B n := by
   have hq0 : 0 ≤ q := hx.trans hxq
   have hY : 0 ≤ Y := hy.trans hyY
-  have hN : 1 ≤ (n:ℝ)+1 := by positivity
+  have hN : 1 ≤ (n:ℝ)+1 := by
+    have hn : 0 ≤ (n:ℝ) := by positivity
+    linarith
   have hN0 : 0 < (n:ℝ)+1 := by positivity
   have hpow : x^n ≤ q^n := pow_le_pow_left₀ hx hxq n
   have hxp : x^(n+1) ≤ x^n := by
@@ -50,11 +52,11 @@ theorem term_bound (K x y w q Y B : ℝ) (n : ℕ)
         _ ≤ q^n*((n:ℝ)+1) := mul_le_mul_of_nonneg_left hN (pow_nonneg hq0 _)))
   have hy2 : y^2 ≤ Y^2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hyY) (add_nonneg hy hY)]
-  have h2 : |4*K*y^2*((n:ℝ)+1)*x^n| ≤ 4*|K|*Y^2*((n:ℝ)+1)*q^n := by
+  have h2 : |4*K*y^2*((n:ℝ)+1)*x^n| ≤ 4*|K| *Y^2*((n:ℝ)+1)*q^n := by
     rw [abs_mul,abs_mul,abs_mul,abs_mul,abs_of_nonneg (by norm_num : (0:ℝ)≤4),
       abs_of_nonneg (sq_nonneg y),abs_of_nonneg hN0.le,abs_of_nonneg (pow_nonneg hx _)]
     gcongr
-  have ht : |term K x y n| ≤ q^n+4*|K|*Y^2*((n:ℝ)+1)*q^n := by
+  have ht : |term K x y n| ≤ q^n+4*|K| *Y^2*((n:ℝ)+1)*q^n := by
     unfold term
     have hh := abs_sub_le (x^(n+1)/((n:ℝ)+1)) 0 (4*K*y^2*((n:ℝ)+1)*x^n)
     rw [sub_zero,zero_sub,abs_neg,abs_of_nonneg (div_nonneg (pow_nonneg hx _) hN0.le)] at hh
@@ -62,7 +64,7 @@ theorem term_bound (K x y w q Y B : ℝ) (n : ℕ)
   rw [Real.norm_eq_abs,abs_mul]
   unfold majorant
   calc
-    _ ≤ (q^n+4*|K|*Y^2*((n:ℝ)+1)*q^n)*B :=
+    _ ≤ (q^n+4*|K| *Y^2*((n:ℝ)+1)*q^n)*B :=
       mul_le_mul ht hw (abs_nonneg _) (by positivity)
     _ = _ := mul_comm _ _
 

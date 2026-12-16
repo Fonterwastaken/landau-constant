@@ -86,9 +86,10 @@ def search(H,box,pairs,budget=8000):
     count=0
     for a,b in pairs:
         mid=((a[0]+b[0])/2,(a[1]+b[1])/2)
-        candidates=[(a,b,mid),
-                    (a,b,(mid[0],mid[1]+Q(1,50))),
-                    (a,b,(mid[0],mid[1]-Q(1,50))),
+        dy=Q(1,50) if mid[1]>=0 else -Q(1,50)
+        candidates=[(a,b,(mid[0],mid[1]-dy)),
+                    (a,b,mid),
+                    (a,b,(mid[0],mid[1]+dy)),
                     (a,b,(mid[0],-mid[1])),
                     (a,b,(mid[0],mid[1]+Q(1,50)),(mid[0],mid[1]-Q(1,50)))]
         for cs in candidates:
@@ -97,3 +98,13 @@ def search(H,box,pairs,budget=8000):
             if ok:return cs,count,m
             if count>=budget:return None,count,None
     return None,count,None
+
+def record(box,centers):
+    return ['m',list(box),[[str(x),str(y)] for x,y in centers]]
+
+def replay(H,box,rec):
+    H.req(len(rec)==3 and rec[0]=='m' and rec[1]==list(box),'multi record')
+    centers=tuple(tuple(map(Q,c)) for c in rec[2])
+    H.req(all(len(c)==2 for c in centers),'center dimension')
+    ok,n,m=verify(H,box,centers,budget=15000)
+    return ok,m

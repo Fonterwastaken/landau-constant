@@ -1,7 +1,7 @@
 name: R126 actual rank-one analytic moments
 on:
   push:
-    branches: [r126-rank-one-moments]
+    branches: [r126-rank-one-phase]
   workflow_dispatch:
 permissions:
   contents: read

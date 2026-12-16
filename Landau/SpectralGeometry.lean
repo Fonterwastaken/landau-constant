@@ -1,5 +1,7 @@
 import Landau.Statement
 
+open scoped BigOperators
+
 namespace Landau
 
 /-- The supremal-radius interpretation used in C57b. Unlike LowerBound,

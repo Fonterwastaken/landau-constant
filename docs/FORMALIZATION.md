@@ -42,6 +42,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Concrete actual archived pair record and 128 exact panel bounds | [R103](https://github.com/Fonterwastaken/landau-constant/actions/runs/49895036881) | Kernel and axiom audit PASS for rows and concrete exclusion, conditional on actual density, cusp and energy cap. Does not certify remaining archive entries. |
 
+| Generic rational cusp profile checker | [R110](https://github.com/Fonterwastaken/landau-constant/actions/runs/49895027714) | Kernel and axiom audit PASS; arbitrary rational log enclosures and cell values imply an actual energy lower bound given checked channel conditions, distance upper bound and actual density bounds. Actual archive-wide data instantiation remains open. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

@@ -67,8 +67,12 @@ theorem mode_moments (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
         rw [h,norm_zero] at h'
         norm_num at h'
       have he : conj (mode n t) = (mode n t)⁻¹ := by
-        apply (eq_inv_iff_mul_eq_one₀ hmode).2
-        rw [mul_comm,mode_mul_conj]
+        calc
+          conj (mode n t) =
+              (mode n t * (mode n t)⁻¹) * conj (mode n t) := by
+            rw [mul_inv_cancel₀ hmode,one_mul]
+          _ = (mode n t * conj (mode n t)) * (mode n t)⁻¹ := by ring
+          _ = _ := by rw [mode_mul_conj,one_mul]
       rw [he,div_eq_mul_inv,mul_inv_rev]
       field_simp [hn']
       <;> ring

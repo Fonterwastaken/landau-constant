@@ -20,7 +20,9 @@ theorem proj_surjective (x₀ : X) :
     Function.Surjective (UniversalCover.proj : UniversalCover x₀ → X) := by
   apply Set.range_eq_univ.mp
   rw [UniversalCover.range_proj]
-  exact pathComponent_eq_univ x₀
+  ext y
+  simp only [mem_pathComponent_iff, mem_univ, iff_true]
+  exact PathConnectedSpace.joined x₀ y
 
 /-- Compose two actual external Lean developments: the universal
 cover with its pulled-back manifold structure and uniformization.
@@ -35,11 +37,11 @@ theorem hyperbolic_cover (x₀ : X)
   let P : UniversalCover x₀ → X := UniversalCover.proj
   have hp : Function.Surjective P := proj_surjective x₀
   have hcov : IsCoveringMap P := UniversalCover.isCoveringMap x₀
-  letI : T2Space (UniversalCover x₀) := hcov.t2Space
-  letI : LocallyCompactSpace (UniversalCover x₀) := Rado.locallyCompactSpace
-  letI : LocallyConnectedSpace (UniversalCover x₀) := Rado.locallyConnectedSpace
+  let : T2Space (UniversalCover x₀) := hcov.t2Space
+  let : LocallyCompactSpace (UniversalCover x₀) := Rado.locallyCompactSpace
+  let : LocallyConnectedSpace (UniversalCover x₀) := Rado.locallyConnectedSpace
   have hloc := hcov.isLocalHomeomorph
-  letI : SecondCountableTopology (UniversalCover x₀) := by
+  let : SecondCountableTopology (UniversalCover x₀) := by
     apply Rado.poincare_volterra (fun z => Rado.locally_secondCountable z) hcov.continuous
     intro z
     let L := hloc.localInverseAt z
@@ -51,7 +53,7 @@ theorem hyperbolic_cover (x₀ : X)
   have hP : ContMDiff mℂ mℂ 1 P := UniversalCover.contMDiff_proj x₀
   have hnc : ¬ CompactSpace (UniversalCover x₀) := by
     intro hc
-    letI : CompactSpace (UniversalCover x₀) := hc
+    let : CompactSpace (UniversalCover x₀) := hc
     exact hX (Function.Surjective.compactSpace hP.continuous hp)
   let G : UniversalCover x₀ → ℂ := F ∘ P
   have hG : MDifferentiable mℂ mℂ G := hF.comp (hP.mdifferentiable (by norm_num))

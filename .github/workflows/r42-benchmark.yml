@@ -1,0 +1,48 @@
+name: R42 bounded probe search benchmark
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r42-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.525-${{ matrix.slab }}
+          path: frontier
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r42_benchmark.py --cover frontier/r28-cover.json --output r42.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r42-${{ matrix.slab }}
+          path: r42.json

@@ -132,3 +132,6 @@ import Landau
 #print axioms Landau.MetricComparison.minimum_attained
 #print axioms Landau.MetricComparison.laplace_nonneg_at_min
 #print axioms Landau.MetricComparison.compare
+
+#print axioms Landau.DiskSchwarzPick.derivative_bound
+#print axioms Landau.DiskSchwarzPick.inverse_density_upper

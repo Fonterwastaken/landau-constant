@@ -132,6 +132,91 @@ theorem local_cusp (p z : ℂ) (hz : z ≠ p) (hz1 : ‖z-p‖ < 1) :
   unfold distanceCusp cusp
   ring
 
+/-- Cusp comparison without any curvature or Laplacian premise. -/
+theorem compare_cusp_local (U : Set ℂ) (rho : ℂ → ℝ) (p : ℂ)
+    (hU : IsOpen U) (hp : p ∉ U)
+    (hmin : ∀ w ∈ U, 1 ≤ rho w) (hcont : ContinuousOn rho U)
+    (hboundary : ∀ z ∈ closure U, z ∉ U → ∀ C : ℝ,
+      ∀ᶠ w in 𝓝 z, w ∈ U → C < rho w)
+    (D : ℝ) (hD : 1 < D)
+    (hlog : ∀ w ∈ U, ‖w-p‖ < 1 →
+      (‖w-p‖*Real.log (D/‖w-p‖))⁻¹ ≤ rho w)
+    (hlifts : ∀ z ∈ U, LocalMetricComparison.ChartAt rho z) :
+    ∀ w ∈ U, (H ‖w-p‖)⁻¹ ≤ rho w := by
+  let V := U ∩ ball p 1
+  have hV : IsOpen V := hU.inter isOpen_ball
+  have hB : Bornology.IsBounded V := isBounded_ball.subset inter_subset_right
+  have hr : ∀ z ∈ V, 0 < rho z := fun z hz => by linarith [hmin z hz.1]
+  have hs : ∀ z ∈ V, 0 < sigma p z := by
+    intro z hz
+    have hn : z ≠ p := fun he => hp (he ▸ hz.1)
+    exact inv_pos.mpr (cusp_pos _ (norm_pos_iff.mpr (sub_ne_zero.mpr hn))
+      (by have hh := mem_ball.mp hz.2; rw [dist_eq_norm] at hh; exact hh.le))
+  have hf : ContinuousOn (fun z => Real.log (rho z / sigma p z)) V := by
+    intro z hz
+    have hn : z ≠ p := fun he => hp (he ▸ hz.1)
+    have hc := (hcont z hz.1).continuousAt (hU.mem_nhds hz.1)
+    have hsig : ContinuousAt (sigma p) z :=
+      (distanceCusp_continuousAt p z hn).inv₀ (by
+        have h := hs z hz
+        exact fun he => by simp [sigma,he] at h)
+    have hpos : 0 < rho z / sigma p z := div_pos (hr z hz) (hs z hz)
+    exact ((Real.continuousAt_log hpos.ne').comp_of_eq (hc.div hsig (hs z hz).ne') rfl).continuousWithinAt
+  have hbd : ∀ C : ℝ, C < 0 → ∀ z ∈ closure V, z ∉ V →
+      ∀ᶠ w in 𝓝 z, w ∈ V → C < Real.log (rho w / sigma p w) := by
+    intro C hC z hz hzV
+    by_cases hzp : z = p
+    · subst z
+      exact puncture_boundary U rho p hp D hD hlog C hC
+    have hzU : z ∈ closure U := closure_mono inter_subset_left hz
+    have hzball : z ∈ closedBall p 1 :=
+      closure_minimal (inter_subset_right.trans ball_subset_closedBall) isClosed_closedBall hz
+    have hzd : 0 < ‖z-p‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hzp)
+    have hzd1 : ‖z-p‖ ≤ 1 := by simpa [mem_closedBall,dist_eq_norm] using hzball
+    have hcz : 0 < distanceCusp p z := cusp_pos _ hzd hzd1
+    have hcd := distanceCusp_continuousAt p z hzp
+    by_cases hzU' : z ∈ U
+    · have hnot : z ∉ ball p 1 := fun hh => hzV ⟨hzU',hh⟩
+      have hge : 1 ≤ ‖z-p‖ := by
+        by_contra! h
+        exact hnot (by simpa [mem_ball,dist_eq_norm] using h)
+      have he : distanceCusp p z = 1 := by
+        have hh : ‖z-p‖ = 1 := le_antisymm hzd1 hge
+        simp [distanceCusp,cusp,hh]
+      have hR : 0 < rho z*distanceCusp p z := by rw [he,mul_one]; linarith [hmin z hzU']
+      have hfc : ContinuousAt (fun w => Real.log (rho w*distanceCusp p w)) z :=
+        (Real.continuousAt_log hR.ne').comp_of_eq
+          (((hcont z hzU').continuousAt (hU.mem_nhds hzU')).mul hcd) rfl
+      have hC' : C < Real.log (rho z*distanceCusp p z) := by
+        rw [he,mul_one]
+        exact hC.trans_le (Real.log_nonneg (hmin z hzU'))
+      filter_upwards [hfc.eventually (Ioi_mem_nhds hC')] with w hw _
+      simpa only [sigma,div_inv_eq_mul] using hw
+    · let A := distanceCusp p z/2
+      have hA : 0 < A := by dsimp [A]; linarith
+      have hAc : A < distanceCusp p z := by dsimp [A]; linarith
+      filter_upwards [hcd.eventually (Ioi_mem_nhds hAc),
+        hboundary z hzU hzU' A⁻¹] with w hw hwr hwV
+      have h1 := mul_lt_mul_of_pos_right (hwr hwV.1) hA
+      rw [inv_mul_cancel₀ hA.ne'] at h1
+      have h2 := mul_le_mul_of_nonneg_left (show A ≤ distanceCusp p w from hw.le)
+        (show 0 ≤ rho w by linarith [hmin w hwV.1])
+      have h3 : 1 ≤ rho w / sigma p w := by
+        simp only [sigma,div_inv_eq_mul]
+        exact h1.le.trans h2
+      exact hC.trans_le (Real.log_nonneg h3)
+  have hcharts : ∀ z ∈ V, LocalMetricComparison.ChartAt rho z ∧
+      LocalMetricComparison.ChartAt (sigma p) z := by
+    intro z hz
+    refine ⟨hlifts z hz.1,?_⟩
+    exact local_cusp p z (fun he => hp (he ▸ hz.1)) (by simpa [mem_ball,dist_eq_norm] using hz.2)
+  have h := LocalMetricComparison.compare V rho (sigma p) hV hB hr hs hf hbd hcharts
+  intro w hw
+  by_cases hd : ‖w-p‖ < 1
+  · have hh : w ∈ V := ⟨hw,by simpa [mem_ball,dist_eq_norm] using hd⟩
+    simpa [H,hd,sigma,distanceCusp] using h w hh
+  · simpa [H,hd] using hmin w hw
+
 end
 end LocalCuspLift
 end Landau

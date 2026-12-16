@@ -4,11 +4,11 @@ The final certificate is an overlapping closed cover, not a binary tree.
 """
 from pathlib import Path
 from fractions import Fraction as Q
-import argparse,base64,gzip,heapq,json,time,os
+import argparse,base64,gzip,heapq,json,time,os,hashlib
 from r49_consolidate import scan,extent,req
 from r51_union import complement,contains,area
 from r43_verify import load_solver,terminal
-import r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as M,r48_radius,r53_fine,r58_conditional,r62_direct,r64_integer
+import r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as M,r48_radius,r53_fine,r58_conditional,r62_direct,r64_integer,r73_packed
 
 def save(path,data):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data,separators=(',',':')));os.replace(tmp,path)
@@ -70,6 +70,26 @@ def main():
     for b in new['conditional'].get(str(i),[]):
         req(contains(root,b),'R65 conditional bounds')
         local.append(r58_conditional.record(b,*r58_conditional.centers(H,b)))
+    # R75 compact record encoding is only a storage format. Every
+    # reconstructed candidate is checked with the stable exact verifier.
+    raw=gzip.decompress(base64.b64decode(Path(__file__).with_name('r75-proposals.json.gz.b64').read_text()))
+    req(hashlib.sha256(raw).hexdigest()=='3da076e8a59ed70d9c5f9ef75c6baa9073ba64ebd87b4f8fccc29ee8189c8966','R75 content hash')
+    new75=json.loads(raw)
+    req(Q(new75['target'])==Q(263,500) and new75['grid']==4096 and new75['channels']==5,'R75 proposal identity')
+    for t,*x in new75['slabs'].get(str(i),[]):
+        b=x[:4];args=x[4:];req(contains(root,b),'R75 bounds')
+        if t=='D':
+            req(len(args)==1,'center code')
+            k=args[0]
+            if k in (16,18,20,22):f,ss=r73_packed.centers(H,b,Q(k,100))
+            else:
+                f,ss=r62_direct.centers(H,b)
+                req(type(k) is int and 0<=k<=len(ss),'center code')
+                if k:f,ss=ss[k-1],[f]+[x for j,x in enumerate(ss) if j!=k-1]
+            local.append(r62_direct.terminal_record(b,f,ss))
+        else:
+            req(t in ('p','i','w','v','c','z','m','a','d'),'proposal terminal')
+            local.append([t,b,*args])
     # Replay same-slab certificates at their original sizes. A successful
     # rectangle may overlap any previously accepted one; no duplicated
     # subrectangle checks or guillotine partition are required.
@@ -156,6 +176,13 @@ def main():
         if rec is not None and accept(rec):continue
         wa=b[1]-b[0];wd=b[3]-b[2]
         if wa<=8:
+            # R72 closed the entire remaining high-radial frontier of
+            # slab 6 by lowering the first probe and expanding its
+            # conditional second-center bank. Replay remains unchanged.
+            if wd<=12000:
+                first,seconds=r73_packed.centers(H,b,Q(1,5))
+                ok,c=r62_direct.verify(H,b,first,seconds,budget=2500);n+=c
+                if ok and accept(r62_direct.terminal_record(b,first,seconds)):continue
             first,seconds=r62_direct.centers(H,b)
             ok,c=r62_direct.verify(H,b,first,seconds,budget=3500);n+=c
             if ok and accept(r62_direct.terminal_record(b,first,seconds)):continue

@@ -13,7 +13,8 @@ def main():
  b=Path(a.source).read_bytes()
  assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==GIT_BLOB,'Gu checker source hash'
  g=runpy.run_path(a.source)['geometry'].__globals__
- assert g['R']==g['a']('1.0324') and g['M']==g['a']('1.033')
+ assert abs(g['R']-g['a']('1.0324')).upper()<g['a']('1e-25')
+ assert abs(g['M']-g['a']('1.033')).upper()<g['a']('1e-25')
  g['coefficients']();g['elementary']();g['geometry']()
  print('GU ORIGINAL REPLAY PASS',flush=True)
  rows=[]

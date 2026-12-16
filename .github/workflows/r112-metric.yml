@@ -1,0 +1,43 @@
+name: R112 raw metric normalization
+on:
+  push:
+    branches: [r112-metric-normalization]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - run: lake exe cache get
+      - run: lake build Landau.RawMetricNormalization
+      - name: Audit checker and analytic reduction
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'import Landau.RawMetricNormalization' '#print axioms Landau.RawMetricNormalization.minimum_upper' '#print axioms Landau.RawMetricNormalization.attained_minimum' '#print axioms Landau.RawMetricNormalization.normalizeMetric' > AuditR98.lean
+          lake env lean -DwarningAsError=true AuditR98.lean | tee axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('axioms.log').read()
+          for n in ('RawMetricNormalization.minimum_upper','RawMetricNormalization.attained_minimum','RawMetricNormalization.normalizeMetric'):
+              m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None, n
+              assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY

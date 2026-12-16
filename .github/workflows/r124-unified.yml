@@ -1,0 +1,49 @@
+name: R124 unified analytic dependencies and metric on Lean 4.35
+on:
+  push:
+    branches: [r124-unified-435]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  uniformization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - name: Verify actual dependency revisions
+        run: |
+          test "$(git -C .lake/packages/jordan_pick rev-parse HEAD)" = 7905cd4c75038b823a8204e5474996905dd50800
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 074063781836922cb02701cd12943c9f51731afa
+          test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
+      - run: lake exe cache get
+      - run: python3 scripts/port_uniformization_435.py
+      - run: lake build Landau.UniversalCoverBridge Landau.CoverNormalization Landau.CoverLifting Landau.FourierCauchy
+      - name: Audit imported proof
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'import Landau.UniversalCoverBridge' 'import Landau.CoverNormalization' 'import Landau.CoverLifting' 'import Landau.FourierCauchy' '#print axioms Landau.UniversalCoverBridge.proj_surjective' '#print axioms Landau.UniversalCoverBridge.hyperbolic_cover' '#print axioms Landau.CoverNormalization.metricConstruction' '#print axioms Landau.CoverLifting.pointedCover' '#print axioms Landau.FourierCauchy.inverse_moment' > AuditR99.lean
+          lake env lean -DwarningAsError=true AuditR99.lean | tee axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('axioms.log').read()
+          for n in ('proj_surjective','hyperbolic_cover'):
+              m=re.search(r"'Landau\.UniversalCoverBridge\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None, n
+              assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY

@@ -62,6 +62,8 @@ not the older attained-radius Target in Statement.lean. See
 | Universal-cover uniformization integration | [R109](https://github.com/Fonterwastaken/landau-constant/actions/runs/49909102297) | Kernel and axiom audits PASS on separate Lean 4.35 branch with pinned upstream dependencies. Actual plane-domain disk covering construction and migration to main remain open. |
 | Covering density and complete affine normalization | [R121](https://github.com/Fonterwastaken/landau-constant/actions/runs/49909709326) | Kernel and axiom audits PASS; `metricConstruction` derives the analytic bridge from `FamilyConstruction`, and `pointedCover` derives holomorphic lifting from actual topological disk coverings with nonzero derivative. Existence of those coverings for the bounded plane domains is the remaining hypothesis. |
 
+| Actual model panel bounds | [R123](https://github.com/Fonterwastaken/landau-constant/actions/runs/49911805515) | Kernel and axiom audits PASS; endpoint caps, actual stratum density upper bound, clearance and generic cusp-cell soundness, plus scalar projection-root bound. Actual angle/distance intervals, energy caps and full witness-tree export still required. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

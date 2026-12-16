@@ -17,9 +17,10 @@ def precompose {U : Set ℂ} {M : MetricData U} (G : GlobalData M)
   have hm (z : ℂ) (hz : z ∈ ball (0:ℂ) 1) : v*z ∈ ball (0:ℂ) 1 := by
     simpa [mem_ball,dist_zero_right,norm_mul,hv] using hz
   have hd (z : ℂ) (hz : z ∈ ball (0:ℂ) 1) :
-      HasDerivAt F (deriv G.F (v*z)*v) z :=
-    (G.diff.differentiableAt (isOpen_ball.mem_nhds (hm z hz))).hasDerivAt.comp z
-      ((hasDerivAt_id z).const_mul v)
+      HasDerivAt F (deriv G.F (v*z)*v) z := by
+    have hvd : HasDerivAt (fun w : ℂ => v*w) v z := by
+      simpa only [id_eq,mul_one] using (hasDerivAt_id z).const_mul v
+    exact (G.diff.differentiableAt (isOpen_ball.mem_nhds (hm z hz))).hasDerivAt.comp z hvd
   refine ⟨F,fun z hz => (hd z hz).differentiableAt.differentiableWithinAt,
     fun z hz => G.maps (hm z hz),by simp [F,G.zero],?_,?_,?_⟩
   · intro z hz
@@ -48,7 +49,8 @@ theorem precompose_deriv {U : Set ℂ} {M : MetricData U} (G : GlobalData M)
   have h0 : (0:ℂ) ∈ ball 0 1 := mem_ball_self (by norm_num)
   have h := (G.diff.differentiableAt (isOpen_ball.mem_nhds h0)).hasDerivAt
   have h' : HasDerivAt G.F (deriv G.F 0) (v*0) := by simpa using h
-  exact (h'.comp 0 ((hasDerivAt_id (0:ℂ)).const_mul v)).deriv
+  simpa only [mul_one,Function.comp_def,id_eq] using
+    (h'.comp 0 ((hasDerivAt_id (0:ℂ)).const_mul v)).deriv
 
 theorem normalize {U : Set ℂ} {M : MetricData U} (G : GlobalData M) :
     ∃ H : GlobalData M, deriv H.F 0 = 2 := by

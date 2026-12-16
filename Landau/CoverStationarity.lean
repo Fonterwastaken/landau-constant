@@ -44,7 +44,8 @@ theorem derivative_zero (A : ℂ → ℂ) (A' : ℂ)
     have hpoly : HasDerivAt (fun t : ℝ => 1-t^2) 0 0 := by
       simpa using ((hasDerivAt_id (0:ℝ)).pow 2).const_sub 1
     have hC : HasDerivAt C (A'*v).re 0 := by
-      simpa [C] using hpoly.mul hBr
+      change HasDerivAt ((fun t : ℝ => 1-t^2) * fun t : ℝ => (B (t:ℂ)).re) (A'*v).re 0
+      simpa using hpoly.mul hBr
     exact hmax.hasDerivAt_eq_zero hC
   have hre : A'.re = 0 := by simpa using axis 1 (by simp)
   have him : A'.im = 0 := by

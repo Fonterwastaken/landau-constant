@@ -37,7 +37,7 @@ jobs:
           import re
           s=open('axioms.log').read()
           for n in ('rows_good','concrete_exclusion'):
-              m=re.search(r"'Landau\.TerminalPanels\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
+              m=re.search(r"'Landau\.PairTerminal103\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m is not None, n
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
           PY

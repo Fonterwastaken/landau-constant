@@ -22,7 +22,7 @@ def tree_frontier(root,tree,accepted=None):
         if rec[0]=='s':
             l,u=children(b,rec[2],rec[3]);stack.extend([u,l]);continue
         leaves+=1
-        req(rec[0] in ('i','p','w','v','c','o'),'terminal')
+        req(rec[0] in ('i','p','w','v','c','z','o'),'terminal')
         if accepted is None:
             req(rec[0]!='o','open terminal in complete tree')
         elif i in accepted:req(rec[0]!='o','accepted open terminal')
@@ -81,7 +81,7 @@ def main():
                     g=read(fp);lo=1+Q(4*i+j,1600);hi=min(Q(263,250),lo+Q(1,1600));D=extent(lo)
                     req(g['complete'] is True and g['slab']==i and g['sub']==j and Q(g['target'])==Q(263,500),'fine status')
                     req(list(map(Q,g['nearest_interval']))==[lo,hi],'fine radial interval')
-                    req(g['method']=='R38' and g['angular_grid']==8192 and g['distance_grid']==131072 and g['radial_extent']==D,'fine grid')
+                    req(g['method'] in ('R38','R41') and g['angular_grid']==8192 and g['distance_grid']==131072 and g['radial_extent']==D,'fine grid')
                     req(g['source_sha256']==sha(spath) and g['frontier_sha256']==sha(fpath),'fine source hash')
                     expected=[]
                     for k,(l,u,dl,du) in enumerate(f['unresolved']):
@@ -102,7 +102,7 @@ def main():
             row['error']=str(e)
         rows.append(row)
     out={'target':'263/500','complete':all(x['complete'] for x in rows),
-         'scope':'author-side computational certificate; R36 directional and R38 common-disk lemmas, no full Lean transfer','slabs':rows}
+         'scope':'author-side computational certificate; R36 directional, R38 common-disk, R40 tail and R41 asymmetric-probe lemmas, no full Lean transfer','slabs':rows}
     (a.output/'GLOBAL.json').write_text(json.dumps(out,indent=2))
     print('R39 GLOBAL',out,flush=True)
 if __name__=='__main__':main()

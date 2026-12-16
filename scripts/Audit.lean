@@ -62,3 +62,10 @@ import Landau
 #print axioms Landau.SpectralMoment.log_lower_step
 #print axioms Landau.SpectralMoment.log_lower_tangent
 #print axioms Landau.SpectralMoment.linear_certificate
+
+#print axioms Landau.SpectralEnergy.log_square_bounds
+#print axioms Landau.SpectralEnergy.energy_increasing
+#print axioms Landau.SpectralEnergy.energy_decreasing
+#print axioms Landau.SpectralEnergy.energy_endpoint_min
+#print axioms Landau.SpectralEnergy.clipped_cusp_sound
+#print axioms Landau.SpectralEnergy.clipped_cusp_mono

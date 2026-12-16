@@ -51,7 +51,7 @@ def generate(data,limit,block_size):
         key,sums=nodes[0]
         out.append(f'def {name}_scale : Scale := ⟨{BS},{T*FS},{max(1,j)*FS},{rat(s["root"])},{rat(s["cap"])}⟩')
         out.append(f'theorem {name}_checked : ReflectiveScore.check (score {key} {name}_scale) = true :=\n'
-                   f'  checked {key} {name}_scale {fmt_total(sums)} {key}_total (by unfold checkTotals arithmetic; norm_num [{name}_scale, evalZ, evalCL, evalCU, evalSL, evalSU, ReflectiveScore.amin]; decide)')
+                   f'  checked {key} {name}_scale {fmt_total(sums)} {key}_total (by unfold checkTotals arithmetic; norm_num [{name}_scale, evalZ, evalCL, evalCU, evalSL, evalSU, ReflectiveScore.amin])')
     out.append('end Landau.ExportedFixedScores')
     return '\n'.join(out)+'\n'
 

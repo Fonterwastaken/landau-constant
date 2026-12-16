@@ -23,3 +23,5 @@ import Landau.SpectralMoment
 import Landau.SpectralEnergy
 
 import Landau.SpectralTerminal
+
+import Landau.SpectralProfile

@@ -41,8 +41,8 @@ theorem exists_disk_log (F : ℂ → ℂ)
     ∃ L : ℂ → ℂ, DifferentiableOn ℂ L (ball 0 1) ∧
       (∀ w ∈ ball (0:ℂ) 1, Complex.exp (L w) = F w) ∧
       ∀ w ∈ ball (0:ℂ) 1, HasDerivAt L (deriv F w / F w) w := by
-  haveI : ContractibleSpace (ball (0:ℂ) 1) := Metric.contractibleSpace_ball (by norm_num)
-  exact exists_log F _ isOpen_ball (show IsSimplyConnected (ball (0:ℂ) 1) from inferInstance) hF hn
+  have : ContractibleSpace (ball (0:ℂ) 1) := Metric.contractibleSpace_ball (by norm_num)
+  exact exists_log F _ isOpen_ball (show IsSimplyConnected (ball (0:ℂ) 1) from (inferInstance : SimplyConnectedSpace (ball (0:ℂ) 1))) hF hn
 
 /-- A global branch with positive real part for a nonvanishing
 bounded holomorphic map. In particular there is no principal-log
@@ -68,7 +68,6 @@ theorem positive_log (F : ℂ → ℂ) (p : ℂ) (D : ℝ)
     have hnorm : ‖F w-p‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr (hn w hw))
     change Real.log D-(L w).re = Real.log (D/‖F w-p‖)
     rw [Real.log_div hD.ne' hnorm,hl]
-    rfl
   have hDer : ∀ w ∈ ball (0:ℂ) 1, HasDerivAt W (-(deriv F w/(F w-p))) w := by
     intro w hw
     have h := ((hF.differentiableAt (isOpen_ball.mem_nhds hw)).hasDerivAt.sub_const p).deriv

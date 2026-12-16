@@ -58,7 +58,7 @@ def main():
     for f in a.sources.rglob('*-cover.json'):
         try:ss.append(scan(f))
         except (ValueError,KeyError,IndexError,TypeError):continue
-    base=next(s for s in ss if s['slab']==i and s['method']=='R36' and s['root']==list(root))
+    base=next(s for s in ss if s['slab']==i and s['method']=='R36' and Path(s['path']).name=='r36-cover.json' and s['root']==list(root))
     # Reuse the original tree shape and stored old leaves. Their fresh
     # replay is mandatory before the resulting full tree can be used.
     records={tuple(r[1]):r for r in base['splits']+base['leaves']}

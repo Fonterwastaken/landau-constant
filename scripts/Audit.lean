@@ -153,3 +153,6 @@ import Landau
 #print axioms Landau.ReflectiveProfile.log_bounds
 #print axioms Landau.ReflectiveProfile.channel_sound
 #print axioms Landau.ReflectiveProfile.cell_sound
+
+#print axioms Landau.CauchyCoefficients.coefficient_bound
+#print axioms Landau.CauchyCoefficients.pair_inverse_tail

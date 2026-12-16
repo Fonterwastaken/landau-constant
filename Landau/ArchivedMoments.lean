@@ -67,6 +67,19 @@ theorem certificate_bound
   push_cast at hg
   exact lt_of_le_of_lt hc hg
 
+/-- Split the computation into sixteen residual columns, keeping the
+exact original certificate and avoiding a giant simplifier term. -/
+theorem gap_of_columns (n : Nat) (rows : Fin 16 → Row) (T U : ℚ)
+    (hbase : (∑ i : Fin 16, w (rows i) * b (rows i)) ≤ U)
+    (hcol : ∀ j : Fin 16, |e j - ∑ i : Fin 16, w (rows i) * coeff n (rows i) j| ≤ 1/100000000)
+    (hT : U + 22*(16/100000000) < T) : gap n rows < T := by
+  have hs : (∑ j : Fin 16, |e j - ∑ i : Fin 16, w (rows i) * coeff n (rows i) j|) ≤ 16/100000000 := by
+    calc
+      _ ≤ ∑ _j : Fin 16, (1/100000000 : ℚ) := Finset.sum_le_sum (fun j _ => hcol j)
+      _ = _ := by norm_num
+  unfold gap
+  linarith
+
 def rows3 : Fin 16 → Row := ![
   ⟨500, 75644443118, [-1273, -2918, -4569, -6100, -7437, -8529, -9337, -9833, -10000, -9833, -9337, -8529, -7437, -6100, -4569, -2918, -1273], 287683⟩,
   ⟨775, 4666689715, [-1378, -3628, -2025, 4472, 8158, 2095, -8241, -10000, 0, 10000, 8241, -2095, -8158, -4472, 2025, 3628, 1378], 917855⟩,
@@ -107,7 +120,13 @@ theorem logRows3 (i : Fin 16) : -Real.log (1-((rows3 i).radiusNum / 1000 : ℝ)^
 
 /-- Check the actual sixteen weighted rank-one rows by rational kernel reduction. -/
 theorem gap3 : gap 3 rows3 < (2893/1000 : ℚ) := by
-  norm_num [gap, coeff, e, w, b, s, energy, autocorr, v, Fin.sum_univ_succ, Finset.sum_range_succ, rows3, rows4, rows5]
+  apply gap_of_columns 3 rows3 _ (28924/10000)
+  · norm_num [w, b, Fin.sum_univ_succ, rows3]
+  · intro j
+    fin_cases j <;>
+      simp (config := { maxSteps := 4000000 }) only [coeff, e, w, s, energy, autocorr, v,
+        Fin.sum_univ_succ, Finset.sum_range_succ, rows3] <;> norm_num
+  · norm_num
 
 theorem cap3 (x : Fin 16 → ℝ)
     (hrows : ∀ i : Fin 16, (∑ j : Fin 16, (coeff 3 (rows3 i) j : ℝ)*x j)
@@ -155,7 +174,13 @@ theorem logRows4 (i : Fin 16) : -Real.log (1-((rows4 i).radiusNum / 1000 : ℝ)^
 
 /-- Check the actual sixteen weighted rank-one rows by rational kernel reduction. -/
 theorem gap4 : gap 4 rows4 < (3966/1000 : ℚ) := by
-  norm_num [gap, coeff, e, w, b, s, energy, autocorr, v, Fin.sum_univ_succ, Finset.sum_range_succ, rows3, rows4, rows5]
+  apply gap_of_columns 4 rows4 _ (39653/10000)
+  · norm_num [w, b, Fin.sum_univ_succ, rows4]
+  · intro j
+    fin_cases j <;>
+      simp (config := { maxSteps := 4000000 }) only [coeff, e, w, s, energy, autocorr, v,
+        Fin.sum_univ_succ, Finset.sum_range_succ, rows4] <;> norm_num
+  · norm_num
 
 theorem cap4 (x : Fin 16 → ℝ)
     (hrows : ∀ i : Fin 16, (∑ j : Fin 16, (coeff 4 (rows4 i) j : ℝ)*x j)
@@ -203,7 +228,13 @@ theorem logRows5 (i : Fin 16) : -Real.log (1-((rows5 i).radiusNum / 1000 : ℝ)^
 
 /-- Check the actual sixteen weighted rank-one rows by rational kernel reduction. -/
 theorem gap5 : gap 5 rows5 < (4721/1000 : ℚ) := by
-  norm_num [gap, coeff, e, w, b, s, energy, autocorr, v, Fin.sum_univ_succ, Finset.sum_range_succ, rows3, rows4, rows5]
+  apply gap_of_columns 5 rows5 _ (47202/10000)
+  · norm_num [w, b, Fin.sum_univ_succ, rows5]
+  · intro j
+    fin_cases j <;>
+      simp (config := { maxSteps := 4000000 }) only [coeff, e, w, s, energy, autocorr, v,
+        Fin.sum_univ_succ, Finset.sum_range_succ, rows5] <;> norm_num
+  · norm_num
 
 theorem cap5 (x : Fin 16 → ℝ)
     (hrows : ∀ i : Fin 16, (∑ j : Fin 16, (coeff 5 (rows5 i) j : ℝ)*x j)

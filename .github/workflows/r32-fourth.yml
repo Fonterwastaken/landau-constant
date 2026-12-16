@@ -1,0 +1,50 @@
+name: R32 fourth-harmonic exact local benchmark
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r32-fourth.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.525-${{ matrix.slab }}
+          path: frontier
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -m py_compile research/r32_fourth.py research/r31_repair.py
+          .venv/bin/python -B research/r31_repair.py --cover frontier/r28-cover.json --sub 0 --coarse --fourth --output r32-fourth.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r32-fourth-${{ matrix.slab }}
+          path: r32-fourth.json
+      - run: python3 -c 'import json,sys;sys.exit(not json.load(open("r32-fourth.json"))["complete"])'

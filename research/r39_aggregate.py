@@ -22,7 +22,7 @@ def tree_frontier(root,tree,accepted=None):
         if rec[0]=='s':
             l,u=children(b,rec[2],rec[3]);stack.extend([u,l]);continue
         leaves+=1
-        req(rec[0] in ('i','p','w','v','c','z','o'),'terminal')
+        req(rec[0] in ('i','p','w','v','c','z','m','o'),'terminal')
         if accepted is None:
             req(rec[0]!='o','open terminal in complete tree')
         elif i in accepted:req(rec[0]!='o','accepted open terminal')

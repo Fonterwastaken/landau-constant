@@ -39,7 +39,7 @@ jobs:
       - name: Download Mathlib cache
         run: lake exe cache get
       - name: Explicit build (warnings are errors)
-        run: lake build Landau.GridPanels
+        run: lake build Landau.GridPanels Landau.ArchiveGrid
       - name: Report theorem dependencies
         run: |
           set -euo pipefail
@@ -54,3 +54,24 @@ jobs:
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
           PY
 
+      - name: Check all actual archive endpoints (both scales)
+        run: |
+          set -euo pipefail
+          for start in $(seq 0 128 2048); do
+            end=$((start+128))
+            if (( end > 2049 )); then end=2049; fi
+            python3 research/export_lean_grid.py --start "$start" --end "$end" --output GeneratedArchiveGrid.lean
+            lake env lean -DwarningAsError=true GeneratedArchiveGrid.lean | tee "grid-$start.log"
+          done
+          python3 - <<'PY'
+          import re,glob
+          text=''.join(open(f).read() for f in glob.glob('grid-*.log'))
+          found={}
+          for name,axs in re.findall(r"'Landau\.GeneratedArchiveGrid\.(cos_\d+|geom_\d+)' depends on axioms: \[([^\]]*)\]",text):
+              assert set(x.strip() for x in axs.split(',')) <= {'propext','Classical.choice','Quot.sound'}, (name,axs)
+              found[name]=True
+          for name in re.findall(r"'Landau\.GeneratedArchiveGrid\.(cos_\d+|geom_\d+)' does not depend on any axioms",text):
+              found[name]=True
+          assert set(found)=={f'{p}_{i}' for p in ('cos','geom') for i in range(2049)}
+          print('R143 KERNEL CHECKED 4098 ARCHIVE COSINE ENCLOSURES')
+          PY

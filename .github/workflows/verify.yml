@@ -38,6 +38,7 @@ jobs:
             python3 scripts/generate_spectral_cover.py --package certificates/r47_0526 --slab "$i" --integrated --output "$tmp/Slab$i.lean"
             diff -u "Landau/Archive0526/Slab$i.lean" "$tmp/Slab$i.lean"
           done
+      - run: python3 scripts/check_moment_archive.py
       - name: Install elan
         shell: bash
         run: |

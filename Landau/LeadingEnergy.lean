@@ -34,7 +34,9 @@ theorem moments (x : ℝ) (hx : 0 ≤ x) (hx1 : x < 1) :
     have hnat := Nat.choose_mul_factorial_mul_factorial (n := n+2) (k := 2) (by omega)
     rw [show n+2-2=n by omega,Nat.factorial_succ (n+1),Nat.factorial_succ n] at hnat
     have hnat' : (n+2).choose 2 * 2 * n.factorial = (n+2)*(n+1)*n.factorial := by
-      simpa using hnat
+      calc
+        _ = (n+1+1)*((n+1)*n.factorial) := by simpa only [Nat.factorial_succ,Nat.factorial_zero,Nat.mul_one] using hnat
+        _ = _ := by ring
     have hc : (n+2).choose 2 * 2 = (n+2)*(n+1) :=
       Nat.eq_of_mul_eq_mul_right (Nat.factorial_pos n) hnat'
     have hc' : ((n+2).choose 2:ℝ)*2 = ((n:ℝ)+2)*((n:ℝ)+1) := by
@@ -57,7 +59,7 @@ theorem diagonal (x M : ℝ) (hx : 0 ≤ x) (hx1 : x < 1) (hM : 0 < M) :
   · funext n
     have hn : (n:ℝ)+1 ≠ 0 := by positivity
     field_simp [hn,hM.ne']
-  · ring
+  · field_simp [hM.ne',show 1-x ≠ 0 by linarith]
 
 def S (x M : ℝ) (j : ℕ) : ℝ :=
   x/(1-x)-(x*(1+x)/(1-x)^3+(j:ℝ)*x/(1-x)^2)/M
@@ -73,7 +75,6 @@ theorem cross (x M : ℝ) (j : ℕ) (hx : 0 ≤ x) (hx1 : x < 1) (hM : 0 < M) :
   convert h using 1
   · funext n
     field_simp [hM.ne']
-    ring
   · unfold S
     ring
 

@@ -11,7 +11,7 @@ from fractions import Fraction as Q
 from math import isqrt
 from collections import Counter
 import argparse, hashlib, json
-from r43_verify import load_solver, terminal
+from r43_verify import load_solver
 
 ROOT=Path(__file__).resolve().parents[1]
 PACKAGE=ROOT/'certificates'/'r47_0526'
@@ -82,12 +82,13 @@ def export(i):
     data=p.read_bytes()
     if hashlib.sha256(data).hexdigest()!=row['cover_sha256']:raise ValueError('cover hash')
     d=json.loads(data)
-    if row['method']!='r51':raise ValueError('unexpected archive method')
-    H=load_solver('r46',i)
+    method=row['method']
+    H=load_solver('r46' if method=='r51' else method,i)
+    archive=d['records'] if method=='r51' else [r for r in d['tree'] if r[0]!='s']
     records=[]
     unsupported=[]
     counts=Counter()
-    for k,r in enumerate(d['records']):
+    for k,r in enumerate(archive):
         t=r[0];counts[t]+=1
         if t=='p':
             solver=H;kind='current'
@@ -103,7 +104,7 @@ def export(i):
         else:
             records.append(dict(index=k,rect=r[1],solver=kind,score=s))
     return dict(slab=i,manifest_sha256=PIN,cover_sha256=row['cover_sha256'],
-                tag_counts=dict(counts),current=common(H),old=common(H._old),
+                tag_counts=dict(counts),current=common(H),old=common(H._old) if hasattr(H,'_old') else None,
                 records=records,unsupported=unsupported)
 
 def main():

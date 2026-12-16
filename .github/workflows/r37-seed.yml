@@ -1,0 +1,102 @@
+name: R37 continuation from .525 certificates to .526
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r37-seed.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  continuation:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2,15,19]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        if: matrix.slab == 0 || matrix.slab == 2
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.525-${{ matrix.slab }}
+          path: seed28
+      - uses: actions/download-artifact@v4
+        if: matrix.slab >= 15
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49688778406
+          name: r27-slab-${{ matrix.slab }}
+          path: seed27
+      - name: Independent arithmetic audit and exact continuation
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r36_hessian_audit.py
+          seed=seed27/r27-cover.json
+          if [[ -f seed28/r28-cover.json ]]; then seed=seed28/r28-cover.json; fi
+          .venv/bin/python -B research/r36_geometry.py --target .526 --step-denom 400 --slab ${{ matrix.slab }} --channels 5 --hessian --fast-search --seed "$seed" --budget 7000000 --seconds 1200 --output r37-cover.json
+      - name: Replay without seed and search shortcuts
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r37-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r36_geometry.py --target .526 --step-denom 400 --slab ${{ matrix.slab }} --channels 5 --hessian --budget 12000000 --seconds 1200 --verify r37-cover.json --output r37-replay.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r37-slab-${{ matrix.slab }}
+          path: r37-*.json
+  report:
+    needs: continuation
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r37-slab-*
+          path: results
+      - run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from fractions import Fraction as Q
+          rows=[]
+          for i in [0,2,15,19]:
+              p=Path('results')/f'r37-slab-{i}';d=p/'r37-cover.json';v=p/'r37-replay.json'
+              row={'slab':i,'complete':False}
+              if d.exists():
+                  a=json.loads(d.read_text())
+                  assert Q(a['target'])==Q(263,500) and a['slab']==i
+                  row.update(nodes=a['outer_nodes'],evaluations=a['inner_evaluations'],open=len(a['open']),pending=len(a['pending']))
+                  if a['complete'] and v.exists():
+                      b=json.loads(v.read_text())
+                      assert all(a[k]==b[k] for k in a if k not in ('inner_evaluations','minimum_relative_margin'))
+                      assert b['complete'] is True and not b['open'] and not b['pending']
+                      assert Q(b['minimum_relative_margin'])>0
+                      row.update(complete=True,cover_sha256=hashlib.sha256(d.read_bytes()).hexdigest(),replay_sha256=hashlib.sha256(v.read_bytes()).hexdigest())
+              rows.append(row)
+          print('R37 CONTINUATION',rows)
+          Path('r37-summary.json').write_text(json.dumps({'target':'263/500','scope':'four selected radial strata only','slabs':rows},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r37-summary
+          path: r37-summary.json

@@ -135,3 +135,7 @@ import Landau
 
 #print axioms Landau.DiskSchwarzPick.derivative_bound
 #print axioms Landau.DiskSchwarzPick.inverse_density_upper
+
+#print axioms Landau.HessianTail.tail_edge
+#print axioms Landau.HessianTail.directional_bound
+#print axioms Landau.CoverStationarity.derivative_zero

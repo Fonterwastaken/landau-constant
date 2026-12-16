@@ -1,0 +1,78 @@
+name: R46 mixed-method angular shard completion
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r46-mixed.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        slab: [3,5,6,7,8,10,11,12]
+        part: [0,1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49736685558
+          name: r36-slab-${{ matrix.slab }}
+          path: source
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r46_mixed.py --slab ${{ matrix.slab }} --h-parts 2 --h-part ${{ matrix.part }} --source source/r36-cover.json --output r46-cover.json --seconds 2400
+      - name: Exact mixed replay
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r46-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r46_mixed.py --slab ${{ matrix.slab }} --h-parts 2 --h-part ${{ matrix.part }} --verify r46-cover.json --output r46-replay.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r46-${{ matrix.slab }}-${{ matrix.part }}
+          path: r46-*.json
+  merge:
+    needs: cover
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r46-*
+          path: parts
+      - run: python3 research/r46_merge.py --parts parts --output merged
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r46-merged
+          path: merged

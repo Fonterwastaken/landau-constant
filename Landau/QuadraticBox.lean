@@ -182,5 +182,30 @@ def actualBlock (r : ℚ) (M k j : ℕ)
     (w : Fin (5-k) → ℚ) (cap : ℚ) : Block (5-k) :=
   ⟨actualMatrix k j M,actualBox r k,w,cap⟩
 
+/-- Structural checks proved once, independently of any proposed
+weights or cap. Only the small rational numerical inequalities
+remain per certificate. -/
+theorem actual_symm (k j M : ℕ) (i l : Fin (5-k)) :
+    actualMatrix k j M i l = actualMatrix k j M l i := by
+  by_cases h : i = l
+  · subst l
+    rfl
+  · have h' : l ≠ i := Ne.symm h
+    simp [actualMatrix,h,h',max_comm,min_comm,edge,mul_comm,mul_left_comm,mul_assoc]
+
+theorem actual_offdiag (k j M : ℕ) (i l : Fin (5-k)) (h : i ≠ l) :
+    0 ≤ actualMatrix k j M i l := by
+  simp only [actualMatrix,h,ite_false]
+  split_ifs
+  · unfold edge
+    positivity
+  · norm_num
+
+theorem check_actualBlock (r : ℚ) (M k j : ℕ)
+    (w : Fin (5-k) → ℚ) (cap : ℚ)
+    (hw : ∀ i, 0 < w i) (hc : qbound (actualBlock r M k j w cap) ≤ cap) :
+    Check (actualBlock r M k j w cap) :=
+  ⟨actual_symm k j M,actual_offdiag k j M,hw,hc⟩
+
 end QuadraticBox
 end Landau

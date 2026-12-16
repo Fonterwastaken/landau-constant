@@ -114,7 +114,10 @@ def main():
             name=f'{tag}_k{k}_j{j}'
             vec='!['+','.join(map(rat,w))+']'
             lines.append(f'def {name} : Block {5-k} := actualBlock {rat(r)} {M} {k} {j} {vec} {rat(f)}')
-            lines.append(f'theorem {name}_checked : Check {name} := by decide')
+            lines.append(f'theorem {name}_checked : Check {name} := by')
+            lines.append(f'  apply check_actualBlock')
+            lines.append(f'  · intro i; fin_cases i <;> norm_num [{name}]')
+            lines.append(f'  · norm_num [{name}, actualBlock, qbound, qrow, active, actualMatrix, actualBox, edge, powCoeff, majorant, Fin.sum_univ_succ, Finset.sum_range_succ]')
             count+=1
         assert total==list(R40.remainder(r,M)[1]), (tag,total)
     lines.append('end Landau.R128Archive')

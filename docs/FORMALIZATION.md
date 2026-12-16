@@ -64,6 +64,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Actual model panel bounds | [R123](https://github.com/Fonterwastaken/landau-constant/actions/runs/49911805515) | Kernel and axiom audits PASS; endpoint caps, actual stratum density upper bound, clearance and generic cusp-cell soundness, plus scalar projection-root bound. Actual angle/distance intervals, energy caps and full witness-tree export still required. |
 
+| Real-part Fourier moments and coefficient magnitude bound | [R125](https://github.com/Fonterwastaken/landau-constant/actions/runs/49921053835) | Kernel and axiom audits PASS for mode_moments, real_moment and coefficient_cap. The rank-one archived row inequalities and energy cap remain separate. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

@@ -60,7 +60,7 @@ theorem sound {N P : ℕ} (a : Score N) (b : Score P) (cap : ℚ)
   have h2 := lower_score b hnb v E W hE hW hv hb hpos hpb
   rw [←hjoin] at h2
   have hEW : Continuous (fun t => E t*W t) := hE.mul hW
-  have hj := intervalIntegral.integral_add_adjacent_intervals
+  have hj := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     (hEW.intervalIntegrable (u 0) (u N)) (hEW.intervalIntegrable (u N) (v P))
   linarith
 

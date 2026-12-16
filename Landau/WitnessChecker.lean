@@ -33,9 +33,19 @@ theorem realizes_cons (angle : Center → ℝ) (p : Path) (c : Constraint)
 /-- Leaf data are the exact rational Fourier score arrays. The tree
 can choose a different second (or third) probe in every first-angle
 branch. Choosing the center is part of the untrusted certificate. -/
+inductive Mode where
+  | fourier
+  | weighted
+
 structure Leaf where
   n : ℕ
   score : Score n
+  mode : Mode := .fourier
+
+def checkLeaf (a : Leaf) : Bool :=
+  match a.mode with
+  | .fourier => ReflectiveScore.check a.score
+  | .weighted => ReflectiveScore.checkWeighted a.score
 
 inductive Tree where
   | terminal (a : Leaf)
@@ -45,7 +55,7 @@ inductive Tree where
 score test. Splits are covering by order totality, including equality.
 There is no search-budget or Python success flag in this datatype. -/
 def check : Tree → Bool
-  | .terminal a => ReflectiveScore.check a.score
+  | .terminal a => checkLeaf a
   | .split _ _ l r => check l && check r
 
 def leaves (p : Path) : Tree → List (Path × Leaf)
@@ -55,7 +65,7 @@ def leaves (p : Path) : Tree → List (Path × Leaf)
 
 /-- Nonempty semantics for each visited leaf, stated in terms of actual
 analytic integrals and lower profiles, not an asserted exclusion. -/
-def LeafPremises (a : Leaf) : Prop :=
+def FourierPremises (a : Leaf) : Prop :=
   ∃ (u : ℕ → ℝ) (E C S : ℝ → ℝ),
     Continuous E ∧ Continuous C ∧ Continuous S ∧
     (∀ t, (C t)^2+(S t)^2=1) ∧
@@ -65,10 +75,34 @@ def LeafPremises (a : Leaf) : Prop :=
     (∀ c s : ℝ, c^2+s^2=1 →
       (∫ t in u 0..u a.n, E t*phaseWeight C S c s t) ≤ (a.score.cap : ℝ))
 
-theorem leaf_sound (a : Leaf) (ha : ReflectiveScore.check a.score = true)
+def WeightedPremises (a : Leaf) : Prop :=
+  ∃ (u : ℕ → ℝ) (E W : ℝ → ℝ),
+    Continuous E ∧ Continuous W ∧
+    (∀ k < a.n, u k ≤ u (k+1)) ∧
+    (∀ k < a.n, ∀ t ∈ Icc (u k) (u (k+1)), vals a.score k ≤ E t) ∧
+    (∀ t, 0 ≤ W t) ∧
+    (∀ i : Fin a.n, ((a.score.panels i).w : ℝ) ≤
+      (∫ t in u i.val..u (i.val+1), W t)) ∧
+    (∫ t in u 0..u a.n, E t*W t) ≤ (a.score.cap : ℝ)
+
+def LeafPremises (a : Leaf) : Prop :=
+  match a.mode with
+  | .fourier => FourierPremises a
+  | .weighted => WeightedPremises a
+
+theorem leaf_sound (a : Leaf) (ha : checkLeaf a = true)
     (h : LeafPremises a) : False := by
-  obtain ⟨u,E,C,S,hE,hC,hS,htrig,hu,hminor,hb,hcap⟩ := h
-  exact panel_score_sound a.score ha u E C S hE hC hS htrig hu hminor hb hcap
+  cases hm : a.mode with
+  | fourier =>
+    have hc : ReflectiveScore.check a.score = true := by simpa [checkLeaf,hm] using ha
+    have hp : FourierPremises a := by simpa [LeafPremises,hm] using h
+    obtain ⟨u,E,C,S,hE,hC,hS,htrig,hu,hminor,hb,hcap⟩ := hp
+    exact panel_score_sound a.score hc u E C S hE hC hS htrig hu hminor hb hcap
+  | weighted =>
+    have hc : ReflectiveScore.checkWeighted a.score = true := by simpa [checkLeaf,hm] using ha
+    have hp : WeightedPremises a := by simpa [LeafPremises,hm] using h
+    obtain ⟨u,E,W,hE,hW,hu,hminor,hpos,hb,hcap⟩ := hp
+    exact weighted_sound a.score hc u E W hE hW hu hminor hpos hb hcap
 
 /-- Soundness of the entire adaptive quantifier tree. A genuine witness
 assignment must follow some checked path to a leaf. The leaf theorem

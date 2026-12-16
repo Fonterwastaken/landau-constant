@@ -188,3 +188,7 @@ import Landau
 #print axioms Landau.CoverDensity.cusp
 #print axioms Landau.CoverNormalization.metricConstruction
 #print axioms Landau.CoverLifting.pointedCover
+
+#print axioms Landau.PanelGeometry.endpoint_caps
+#print axioms Landau.PanelGeometry.cell_from_model
+#print axioms Landau.PanelGeometry.projection_root

@@ -29,7 +29,7 @@ def structure(root,tree,accepted=None):
         req(bool(todo),'tree overrun');b=todo.pop();req(rec[1]==b,'tree order')
         if rec[0]=='s':
             req(len(rec)==4,'split arity');l,u=split(b,*rec[2:]);todo.extend([u,l]);continue
-        req(rec[0] in ('i','p','w','v','c','z','m','o'),'terminal')
+        req(rec[0] in ('i','p','w','v','c','z','m','q','o'),'terminal')
         if accepted is None:req(rec[0]!='o','open terminal')
         elif i in accepted:req(rec[0]!='o','accepted open');used.add(i)
         else:remaining.append(b)
@@ -40,10 +40,13 @@ def load_solver(kind,slab,sub=None):
     if kind in ('r36','r37'):
         H=importlib.import_module('r36_geometry')
         import r36_hessian;r36_hessian.install(H)
-    elif kind=='r41':
+    elif kind in ('r41','r46'):
         H=importlib.import_module('r41_solver')
         import r40_tail,r41_probe_catalog
         r40_tail.install(H);r41_probe_catalog.install(H)
+        if kind=='r46':
+            req(sub is None,'mixed coarse only')
+            H._old=load_solver('r36',slab)
     elif kind in ('R38','R41','R42'):
         H=importlib.import_module('r38_solver')
         if kind in ('R41','R42'):
@@ -77,13 +80,16 @@ def terminal(H,rec):
     if tag=='m':
         import r45_multi
         return r45_multi.replay(H,b,rec)[0]
+    if tag=='q':
+        req(len(args)==1 and args[0][1]==list(b) and args[0][0] in ('i','p','w','v','c'),'mixed terminal')
+        return terminal(H._old,args[0])
     raise ValueError('nonterminal')
 def coarse_identity(d,i,H,kind):
     req(Q(d['target'])==TARGET and Q(d['R'])==R and d['slab']==i,'coarse target')
     req(d['root']==[0,927,0,extent(interval(i)[0])],'coarse root')
     req(tuple(map(Q,d['nearest_interval']))==interval(i),'coarse interval')
     req(d['channels']==5 and d['grid']==4096 and d['step_denom']==400 and d['h_parts']==1 and d['h_part']==0,'coarse configuration')
-    req(d['hessian'] is (kind!='r41'),'coarse hessian mode')
+    req(d['hessian'] is (kind not in ('r41','r46')),'coarse hessian mode')
     req(d['energy_bounds']==[[str(c[0]),c[1],[str(z) for z in c[3]]] for c in H.CHANNELS],'energy identity')
 def unit(package,i,sub=None):
     m=read(package/'GLOBAL.json');row=m['slabs'][i];p=package/f'slab-{i}'

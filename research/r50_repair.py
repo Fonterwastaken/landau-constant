@@ -7,7 +7,7 @@ the stable R41/R45 verifier. R48 is used only for candidate search.
 """
 from pathlib import Path
 from fractions import Fraction as Q
-import argparse,heapq,json,time,os
+import argparse,heapq,json,time,os,base64,gzip
 import r41_solver as H
 import r36_geometry as O
 import r36_hessian,r40_tail,r41_probe_catalog as A,r42_probe_catalog as B
@@ -63,6 +63,16 @@ def main():
     # replay is mandatory before the resulting full tree can be used.
     records={tuple(r[1]):r for r in base['splits']+base['leaves']}
     other=[r for s in ss if s['slab']==i and s is not base for r in s['leaves']]
+    handoff=json.loads(gzip.decompress(base64.b64decode(Path(__file__).with_name('r50-handoff.json.gz.b64').read_text())))
+    req(Q(handoff['target'])==Q(263,500),'handoff target')
+    local=[]
+    for row in handoff['slabs']:
+        if row['slab']==i:
+            req(row['source_sha256']==base['sha256'],'handoff source hash')
+            local=row['proposals']
+    req(all(r[0] in ('p','w','z') and any(contains(b,r[1]) for b in base['remaining']) for r in local),'handoff bounds')
+    other=local+other
+    print('R50 HANDOFF',i,len(local),'local proposals; stable revalidation required',flush=True)
     solved=[s for s in ss if s['full_pair'] and s['slab']!=i]
     neighbor=min(solved,key=lambda s:abs(s['slab']-i)) if solved else None
     transfer=[]
@@ -107,6 +117,15 @@ def main():
             for r in opts[:3]:
                 rr=cliprec(r,b)
                 if check(rr):rec=rr;break
+        if rec is None:
+            # Align search splits to existing local certificates before
+            # inventing a new partition. No candidate can accept by shape.
+            overlaps=[r for r in local if intersect(r[1],b) and not contains(r[1],b)]
+            if overlaps:
+                r=max(overlaps,key=lambda r:area(intersect(r[1],b)))
+                cuts=[(j,k) for j in (0,2) for k in r[1][j:j+2] if b[j]<k<b[j+1]]
+                if cuts:
+                    j,m=min(cuts,key=lambda q:abs(2*q[1]-b[q[0]]-b[q[0]+1]));split(b,j,m);continue
         if rec is None and b[1]-b[0]>8:
             split(b,0,(b[0]+b[1])//2);continue
         if rec is None:

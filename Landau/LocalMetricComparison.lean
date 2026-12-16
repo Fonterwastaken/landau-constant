@@ -87,5 +87,87 @@ theorem impossible_min (g h : ℂ → ℂ) (z : ℂ) (a : ℝ)
     exact (lt_irrefl _) hw
   exact he.false
 
+/-- Local normalized disk pullback, using actual holomorphic functions. -/
+def ChartAt (rho : ℂ → ℝ) (z : ℂ) : Prop :=
+  ∃ g : ℂ → ℂ, g z = 0 ∧
+    ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ g w ∧ ‖g w‖ < 1 ∧
+      deriv g w ≠ 0 ∧ rho w = 2*‖deriv g w‖/(1-‖g w‖^2)
+
+theorem eventually_deriv_differentiable (g : ℂ → ℂ) (z : ℂ)
+    (hg : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ g w) :
+    ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ (deriv g) w := by
+  obtain ⟨r,hr,hrg⟩ := Metric.eventually_nhds_iff_ball.mp hg
+  have hd : DifferentiableOn ℂ g (Metric.ball z r) :=
+    fun w hw => (hrg w hw).differentiableWithinAt
+  have hD := hd.deriv Metric.isOpen_ball
+  filter_upwards [Metric.ball_mem_nhds z hr] with w hw
+  exact hD.differentiableAt (Metric.isOpen_ball.mem_nhds hw)
+
+/-- A global comparison from local lifts and boundary escape.
+The curvature equation is not a premise. -/
+theorem compare (U : Set ℂ) (rho sigma : ℂ → ℝ)
+    (hU : IsOpen U) (hb : Bornology.IsBounded U)
+    (hrho : ∀ z ∈ U, 0 < rho z) (hsigma : ∀ z ∈ U, 0 < sigma z)
+    (hF : ContinuousOn (fun z => Real.log (rho z / sigma z)) U)
+    (hboundary : ∀ C : ℝ, C < 0 → ∀ z ∈ closure U, z ∉ U →
+      ∀ᶠ w in 𝓝 z, w ∈ U → C < Real.log (rho w / sigma w))
+    (hcharts : ∀ z ∈ U, ChartAt rho z ∧ ChartAt sigma z) :
+    ∀ z ∈ U, sigma z ≤ rho z := by
+  intro p hp
+  by_contra! hbad
+  let F : ℂ → ℝ := fun z => Real.log (rho z / sigma z)
+  have hneg : F p < 0 := by
+    unfold F
+    exact Real.log_neg (div_pos (hrho p hp) (hsigma p hp))
+      ((div_lt_iff₀ (hsigma p hp)).2 (by simpa using hbad))
+  let C := F p
+  let K := MetricComparison.sublevel U F C
+  have hc : IsCompact K := MetricComparison.compact_sublevel U F hU hb hF C
+    (hboundary C hneg)
+  obtain ⟨z,hz,hmin⟩ := hc.exists_isMinOn ⟨p,hp,le_rfl⟩
+    (hF.mono (fun _ hw => hw.1))
+  have hzmin : IsLocalMin F z := by
+    change ∀ᶠ w in 𝓝 z, F z ≤ F w
+    filter_upwards [hU.mem_nhds hz.1] with w hw
+    by_cases h : F w ≤ C
+    · exact hmin ⟨hw,h⟩
+    · exact le_trans hz.2 (le_of_lt (lt_of_not_ge h))
+  have hzn : F z < 0 := lt_of_le_of_lt hz.2 hneg
+  let a := rho z / sigma z
+  have ha1 : a < 1 := by
+    by_contra! hh
+    exact (not_lt_of_ge (Real.log_nonneg hh)) hzn
+  obtain ⟨⟨g,hg0,hg⟩,⟨h,hh0,hh⟩⟩ := hcharts z hz.1
+  obtain ⟨hgd,hgn,hgdz,hgr⟩ := hg.self_of_nhds
+  obtain ⟨hhd,hhn,hhdz,hhr⟩ := hh.self_of_nhds
+  have ha : a = ‖deriv g z‖/‖deriv h z‖ := by
+    dsimp [a]
+    rw [hgr,hhr,hg0,hh0,norm_zero]
+    norm_num
+    field_simp [norm_ne_zero_iff.mpr hhdz]
+  have hhol : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ (fun w => deriv g w / deriv h w) w := by
+    filter_upwards [eventually_deriv_differentiable g z (hg.mono fun _ hw => hw.1),
+      eventually_deriv_differentiable h z (hh.mono fun _ hw => hw.1),hh] with w hwg hwh hhw
+    exact hwg.div hwh hhw.2.2.1
+  have hdata : ∀ᶠ w in 𝓝 z,
+      ‖g w‖ < 1 ∧ ‖h w‖ < 1 ∧ deriv h w ≠ 0 ∧
+      a ≤ (‖deriv g w‖/‖deriv h w‖)*((1-‖h w‖^2)/(1-‖g w‖^2)) := by
+    change ∀ᶠ w in 𝓝 z, F z ≤ F w at hzmin
+    filter_upwards [hzmin,hg,hh,hU.mem_nhds hz.1] with w hw hwg hwh hwU
+    obtain ⟨_,hg1,hgdw,hgrw⟩ := hwg
+    obtain ⟨_,hh1,hhdw,hhrw⟩ := hwh
+    refine ⟨hg1,hh1,hhdw,?_⟩
+    have hm : a ≤ rho w / sigma w := by
+      exact (Real.log_le_log_iff (div_pos (hrho z hz.1) (hsigma z hz.1))
+        (div_pos (hrho w hwU) (hsigma w hwU))).mp hw
+    have hgden : 0 < 1-‖g w‖^2 := by nlinarith [norm_nonneg (g w)]
+    have hhden : 0 < 1-‖h w‖^2 := by nlinarith [norm_nonneg (h w)]
+    rw [hgrw,hhrw] at hm
+    have he : (2*‖deriv g w‖/(1-‖g w‖^2))/(2*‖deriv h w‖/(1-‖h w‖^2)) =
+        (‖deriv g w‖/‖deriv h w‖)*((1-‖h w‖^2)/(1-‖g w‖^2)) := by
+      field_simp [hgden.ne',hhden.ne',norm_ne_zero_iff.mpr hhdw]
+    rwa [he] at hm
+  exact impossible_min g h z a hgd.hasDerivAt hhd.hasDerivAt hg0 hh0 hgdz hhdz ha ha1 hhol hdata
+
 end LocalMetricComparison
 end Landau

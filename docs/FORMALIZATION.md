@@ -38,6 +38,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Weighted Young edges and directional Hessian transfer; cover stationarity | [R101/R102 build and axiom output](https://github.com/Fonterwastaken/landau-constant/actions/runs/49889397949) | Both Lean modules built and printed only the three allowed axioms; job failed after Lean on incorrect Python regex namespace, corrected on R101 branch. Majorant and global density premises still require proof. |
 
+| Generic rational score and adaptive witness tree; actual pair metric transport and conditional composition | [R104–R107](https://github.com/Fonterwastaken/landau-constant/actions/runs/49893715638) | Lean build and four axiom audits PASS; remaining metric construction, all actual leaf inputs and complete transcript still unproved. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

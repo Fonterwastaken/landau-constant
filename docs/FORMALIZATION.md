@@ -21,6 +21,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Opposite-probe geometry and nearest outside-cone point | [R92](https://github.com/Fonterwastaken/landau-constant/actions/runs/49882528092) | Actual omitted-set geometry; linear and sharp radial caps; standard axioms |
 
+| Archived rank-one moment certificates and log caps | [R90](https://github.com/Fonterwastaken/landau-constant/actions/runs/49882276583) | All 48 original rows and 12 real log bounds; three exact rational margins and real transfer, conditional on analytic moment premises |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using
@@ -28,7 +30,7 @@ not the older attained-radius Target in Statement.lean. See
   normalization. Prove density blow-up, minimum and cusp comparison. The
   R84 independent build does not prove these transfers.
 - B. Derive the inverse Taylor and Fourier moment bounds and weighted energy
-  identity from the actual analytic hypotheses. Integrate exact moment caps,
+  identity from the actual analytic hypotheses. R90 proves the actual rational moment certificates and conditional transfer; derive their analytic row constraints and coarse cap from holomorphic data. Integrate
   tail absorption, and directional Hessian inequalities. The scalar supporting
   lemmas do not yet provide the analytic origin of the bounds.
 - C. Certify the rounding operations and trigonometric/log/cusp tables, then

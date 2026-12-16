@@ -52,7 +52,7 @@ def main():
         except (ValueError,KeyError,IndexError,TypeError) as e:print('R51 rejected source',str(f),str(e),flush=True)
     base=next(s for s in sources if s['slab']==i and s['method']=='R36' and Path(s['path']).name=='r36-cover.json')
     local=[]
-    for fname in ('r50-handoff.json.gz.b64','r51-local-proposals.json','r54-pair-proposals.json.gz.b64'):
+    for fname in ('r50-handoff.json.gz.b64','r51-local-proposals.json','r54-pair-proposals.json.gz.b64','r56-proposals.json.gz.b64'):
         raw=Path(__file__).with_name(fname).read_text()
         d=json.loads(gzip.decompress(base64.b64decode(raw)) if fname.endswith('.b64') else raw)
         req(Q(d['target'])==Q(263,500),'proposal target')

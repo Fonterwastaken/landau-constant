@@ -38,7 +38,7 @@ def pointedCover (U : Set ℂ) (F : ℂ → ℂ) (c : ℂ)
     let g : ℂ → ℂ := fun z => if hz : z ∈ ball b r then (L ⟨z,hz⟩ : ℂ) else 0
     have hgval : ∀ z : ball b r, g z = (L z : ℂ) := by
       intro z
-      exact dif_pos z.property
+      exact dite_eq_left z.property
     have hgc : ContinuousOn g (ball b r) := by
       rw [continuousOn_iff_continuous_domRestrict]
       convert continuous_subtype_val.comp (map_continuous L) using 1

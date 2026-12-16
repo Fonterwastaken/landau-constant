@@ -29,7 +29,8 @@ theorem log_bounds (x : ℝ) (hx : 0 < x) (hx1 : x ≤ 1) :
   have hz1 : zeta x < 1 := (div_lt_iff₀ hp).2 (by linarith)
   have he : (1+zeta x)/(1-zeta x) = x⁻¹ := by
     unfold zeta
-    field_simp [hx.ne',hp.ne'] <;> ring
+    field_simp [hx.ne',hp.ne']
+    ring
   have hl := Real.sum_range_le_log_div hz hz1 12
   have hu := Real.log_div_le_sum_range_add hz hz1 12
   rw [he, Real.log_inv] at hl hu

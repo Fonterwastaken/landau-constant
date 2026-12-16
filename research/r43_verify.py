@@ -83,6 +83,9 @@ def terminal(H,rec):
     if tag=='q':
         req(len(args)==1 and args[0][1]==list(b) and args[0][0] in ('i','p','w','v','c'),'mixed terminal')
         return terminal(H._old,args[0])
+    if tag=='a':
+        import r58_conditional
+        return r58_conditional.replay(H,b,rec)
     raise ValueError('nonterminal')
 def coarse_identity(d,i,H,kind):
     req(Q(d['target'])==TARGET and Q(d['R'])==R and d['slab']==i,'coarse target')

@@ -112,7 +112,7 @@ theorem actual_circle (g : ℂ → ℂ) (a r K : ℝ) (W : ℝ → ℝ)
     (hn : ∀ w ∈ ball (0:ℂ) a, deriv g w ≠ 0)
     (hW : Continuous W) :
     HasSum (fun n : ℕ => ∫ t in (0:ℝ)..2*Real.pi,
-      term K ‖g (circleMap 0 r t)‖^2 ‖deriv g (circleMap 0 r t)‖ n*W t)
+      term K (‖g (circleMap 0 r t)‖^2) ‖deriv g (circleMap 0 r t)‖ n*W t)
       (∫ t in (0:ℝ)..2*Real.pi,
         (SpectralEnergy.energy K
           (2*‖deriv g (circleMap 0 r t)‖/(1-‖g (circleMap 0 r t)‖^2))-
@@ -132,9 +132,9 @@ theorem actual_circle (g : ℂ → ℂ) (a r K : ℝ) (W : ℝ → ℝ)
   have hyp (t : ℝ) : 0 < y t := norm_pos_iff.mpr (hn _ (hmem t))
   have hAB : (0:ℝ) ≤ 2*Real.pi := by positivity
   have hne : (Icc (0:ℝ) (2*Real.pi)).Nonempty := ⟨0,le_refl _,hAB⟩
-  obtain ⟨tq,htq,hq⟩ := isCompact_Icc.exists_isMaxOn hne hx.continuousOn
-  obtain ⟨ty,hty,hY⟩ := isCompact_Icc.exists_isMaxOn hne hy.continuousOn
-  obtain ⟨tw,htw,hB⟩ := isCompact_Icc.exists_isMaxOn hne hW.abs.continuousOn
+  obtain ⟨tq,_htq,hq⟩ := isCompact_Icc.exists_isMaxOn hne hx.continuousOn
+  obtain ⟨ty,_hty,hY⟩ := isCompact_Icc.exists_isMaxOn hne hy.continuousOn
+  obtain ⟨tw,_htw,hB⟩ := isCompact_Icc.exists_isMaxOn hne hW.abs.continuousOn
   exact scalar_integrated K 0 (2*Real.pi) (x tq) (y ty) |W tw| x y W hAB
     (sq_nonneg _) (hxp tq) hx hy hW
     (fun t ht => ⟨sq_nonneg _,hq ht⟩) (fun t ht => ⟨hyp t,hY ht⟩)

@@ -1,0 +1,76 @@
+name: R73 exact full replay of slab 6
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r73-slab6.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r73_packed.py --part ${{ matrix.part }} --output part.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r73-part-${{ matrix.part }}
+          path: part.json
+  merge:
+    needs: replay
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r73-part-*
+          path: parts
+      - run: |
+          python3 research/r73_packed.py --output r51-cover.json
+          python3 - <<'PY'
+          import json,shutil
+          from pathlib import Path
+          d=json.load(open('r51-cover.json'));seen=set()
+          for i in range(4):
+              p=json.load(open(f'parts/r73-part-{i}/part.json'))
+              assert p['sha256']=='69c2951c54b40b88d843e843158890f07b415d1e7a55f77e83bf5545434446c8'
+              assert p['part']==i and p['indices']==list(range(i,len(d['records']),4))
+              assert not (seen & set(p['indices']))
+              seen.update(p['indices'])
+          assert seen==set(range(len(d['records']))) and len(seen)==786
+          shutil.copyfile('r51-cover.json','r51-replay.json')
+          print('R73 FULL PRODUCTION REPLAY PASS',len(seen),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r73-slab-6
+          path: r51-*.json

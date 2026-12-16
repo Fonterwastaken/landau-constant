@@ -48,8 +48,8 @@ theorem conj_mul_self_norm (a : ℂ) : conj a*a = (‖a‖^2 : ℝ) := by
   · rw [← Complex.normSq_eq_norm_sq]
     simp [Complex.normSq_apply,Complex.mul_re]
     <;> ring
-  · simp [Complex.mul_im]
-    <;> ring
+  · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
+    ring
 
 theorem mobius_deriv (a z : ℂ) (hden : 1+conj a*z ≠ 0) :
     HasDerivAt (mobius a) ((1-conj a*a)/(1+conj a*z)^2) z := by
@@ -112,7 +112,7 @@ theorem derivative_bound (g : ℂ → ℂ) (w : ℂ)
     have h := mobius_mem (-g w) (g (mobius w t)) (by simpa using hb) hgm
     rw [hF0]
     exact mem_closedBall.mpr (by simpa [dist_zero_right,F] using h.le)
-  have hSch := Complex.norm_deriv_le_one_of_mapsTo_ball hFd hFm (by norm_num)
+  have hSch := Complex.norm_deriv_le_one_of_mapsTo_ball hFd hFm (by norm_num : (0 : ℝ) < 1)
   have hgd := (hg.differentiableAt (isOpen_ball.mem_nhds hwmem)).hasDerivAt
   have hgd' : HasDerivAt g (deriv g w) (mobius w 0) := by simpa [mobius_zero] using hgd
   have houter : HasDerivAt (mobius (-g w))
@@ -129,7 +129,8 @@ theorem derivative_bound (g : ℂ → ℂ) (w : ℂ)
   have hpos : 0 < 1-‖g w‖^2 := sub_pos.mpr (norm_sq_lt_one _ hb)
   have hdiv : ‖deriv g w‖*(1-‖w‖^2)/(1-‖g w‖^2) ≤ 1 := by
     simpa [div_eq_mul_inv,mul_comm,mul_left_comm,mul_assoc] using hSch
-  exact (div_le_iff₀ hpos).mp hdiv |>.trans_eq (one_mul _)
+  have hfinal := (div_le_iff₀ hpos).mp hdiv
+  linarith
 
 /-- Rescale the Schwarz--Pick inequality to a disk of radius a,
 giving the exact curvature-minus-one density upper bound. -/

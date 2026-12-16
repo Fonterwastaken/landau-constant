@@ -1,0 +1,44 @@
+name: R20 final exact merge
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/r20_merge.py'
+      - '.github/workflows/r20-merge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  merge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r20-global
+          run-id: 49678015034
+          github-token: ${{ github.token }}
+          path: global
+      - uses: actions/download-artifact@v4
+        with:
+          name: r20-focus
+          run-id: 49678620900
+          github-token: ${{ github.token }}
+          path: focus
+      - run: python3 -I -B scripts/r20_merge.py global/r20-global.json focus/r20-focus.json r20-merged.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r20-merged
+          path: r20-merged.json

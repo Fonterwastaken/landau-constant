@@ -61,3 +61,7 @@ R14's full composite scalar replay reached 0.5153202118750371 (run 49661391001, 
 ### R18 numerical checkpoint
 
 The targeted global search and exact scalar replay (Actions [49675290511](https://github.com/Fonterwastaken/landau-constant/actions/runs/49675290511)) passed: conditional minimum **67554514615522158441699 / 131072000000000000000000 ≈ 0.515400044368913** over all 444 original roots. All 12 previously weak roots closed; 173 remain below 0.5155. This is not an end-to-end Lean theorem. See [final research roadmap](research/FINAL_ROADMAP.md).
+
+### R19–R20 checkpoint
+
+R19 full scalar-replayed cover reached 0.5155113250563542. R20 exact composite of completed global and focused replays reached **67582489376021233801421 / 131072000000000000000000 ≈ 0.5156134748536776**; all 444 roots, 51 below .516. Conditional on the original analytic proof; not an end-to-end Lean theorem. See [R20 status](research/R20_STATUS.md) and [analytical audit](research/R20_ANALYTIC_AUDIT.md). The nonlinear PDE experiment improves two fixed configurations but is not a universal bound.

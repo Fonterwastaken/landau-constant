@@ -23,7 +23,7 @@ theorem cusp_le_one (t : ℝ) (ht : 0 < t) :
   have hi : t * t⁻¹ = 1 := mul_inv_cancel₀ (ne_of_gt ht)
   unfold cusp
   rw [mul_sub, hi] at h'
-  linarith
+  nlinarith
 
 /-- Monotonicity of the cusp on (0,1], proved without a differentiation
 library or any floating-point estimate. -/
@@ -35,7 +35,7 @@ theorem cusp_mono (x y : ℝ) (hx : 0 < x)
   rw [Real.log_div (ne_of_gt hy0) (ne_of_gt hx)] at hlog
   have hmul := mul_le_mul_of_nonneg_left hlog hx.le
   have hdiv : x * (y / x - 1) = y - x := by
-    field_simp [ne_of_gt hx]
+    field_simp [ne_of_gt hx] <;> ring
   rw [hdiv] at hmul
   have hly : Real.log y ≤ 0 := by
     simpa using Real.log_le_log hy0 hy

@@ -30,7 +30,6 @@ theorem inverse_moment (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
       linarith
     rw [pow_succ]
     field_simp [hn]
-    ring
   rw [he,intervalIntegral.integral_const_mul] at hc
   have hn : (n.factorial:ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
   unfold CauchyCoefficients.coefficient

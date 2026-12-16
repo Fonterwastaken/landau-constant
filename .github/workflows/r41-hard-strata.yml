@@ -1,0 +1,84 @@
+name: R41 exact asymmetric full hard strata
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r41-hard-strata.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Exact search using asymmetric pairs
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r38_geometry_audit.py
+          .venv/bin/python -B research/r41_solver.py --target .526 --slab ${{ matrix.slab }} --step-denom 400 --channels 5 --fast-search --budget 12000000 --seconds 2400 --output r41-cover.json
+      - name: Replay without search shortcuts
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r41-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r41_solver.py --target .526 --slab ${{ matrix.slab }} --step-denom 400 --channels 5 --verify r41-cover.json --budget 12000000 --seconds 1600 --output r41-replay.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r41-slab-${{ matrix.slab }}
+          path: r41-*.json
+  report:
+    needs: cover
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r41-slab-*
+          path: current
+      - run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from fractions import Fraction as Q
+          rows=[]
+          for i in (0,2):
+              p=Path('current')/f'r41-slab-{i}';d=p/'r41-cover.json';v=p/'r41-replay.json'
+              row={'slab':i,'complete':False}
+              if d.exists():
+                  a=json.loads(d.read_text())
+                  assert Q(a['target'])==Q(263,500) and a['slab']==i and a['method']=='R41'
+                  row.update(nodes=a['outer_nodes'],evaluations=a['inner_evaluations'],open=len(a['open']),pending=len(a['pending']))
+                  if a['complete'] and v.exists():
+                      b=json.loads(v.read_text())
+                      assert all(a[k]==b[k] for k in a if k not in ('inner_evaluations','minimum_relative_margin'))
+                      assert b['complete'] is True and not b['open'] and not b['pending']
+                      row.update(complete=True,cover_sha256=hashlib.sha256(d.read_bytes()).hexdigest(),replay_sha256=hashlib.sha256(v.read_bytes()).hexdigest())
+              rows.append(row)
+          print('R41 HARD STRATA',rows)
+          Path('r41-summary.json').write_text(json.dumps({'target':'263/500','scope':'two selected radial strata only','slabs':rows},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r41-summary
+          path: r41-summary.json

@@ -27,16 +27,16 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: lake update
       - run: lake exe cache get
-      - run: lake build Landau.RankOneMoments
+      - run: lake build Landau.ArchivedAnalyticCaps
       - name: Audit rank-one moments
         run: |
           set -euo pipefail
-          printf '%s\n' 'import Landau.RankOneMoments' '#print axioms Landau.RankOneMoments.rank_one_nonneg' '#print axioms Landau.RankOneMoments.rank_one_row' '#print axioms Landau.RankOneMoments.coarse22' > AuditR98.lean
+          printf '%s\n' 'import Landau.ArchivedAnalyticCaps' '#print axioms Landau.RankOneMoments.rank_one_nonneg' '#print axioms Landau.RankOneMoments.rank_one_row' '#print axioms Landau.RankOneMoments.coarse22' '#print axioms Landau.ArchivedAnalyticCaps.cap3' '#print axioms Landau.ArchivedAnalyticCaps.cap4' '#print axioms Landau.ArchivedAnalyticCaps.cap5' > AuditR98.lean
           lake env lean -DwarningAsError=true AuditR98.lean | tee axioms.log
           python3 - <<'PY'
           import re
           s=open('axioms.log').read()
-          for n in ('RankOneMoments.rank_one_nonneg','RankOneMoments.rank_one_row','RankOneMoments.coarse22'):
+          for n in ('RankOneMoments.rank_one_nonneg','RankOneMoments.rank_one_row','RankOneMoments.coarse22','ArchivedAnalyticCaps.cap3','ArchivedAnalyticCaps.cap4','ArchivedAnalyticCaps.cap5'):
               m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m is not None, n
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]

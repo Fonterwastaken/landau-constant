@@ -33,17 +33,17 @@ jobs:
           test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
       - run: lake exe cache get
       - run: python3 scripts/port_uniformization_435.py
-      - run: lake build Landau.PlaneDiskCover Landau.CoverNormalization Landau.CoverLifting Landau.FourierCauchy
+      - run: lake build Landau.PlaneMetric Landau.CoverNormalization Landau.CoverLifting Landau.FourierCauchy
       - name: Audit imported proof
         run: |
           set -euo pipefail
-          printf '%s\n' 'import Landau.PlaneDiskCover' 'import Landau.CoverNormalization' 'import Landau.CoverLifting' 'import Landau.FourierCauchy' '#print axioms Landau.UniversalCoverBridge.proj_surjective' '#print axioms Landau.UniversalCoverBridge.hyperbolic_cover' '#print axioms Landau.CoverNormalization.metricConstruction' '#print axioms Landau.CoverLifting.pointedCover' '#print axioms Landau.FourierCauchy.inverse_moment' '#print axioms Landau.PlaneDiskCover.plane_cover' > AuditR99.lean
+          printf '%s\n' 'import Landau.PlaneMetric' 'import Landau.CoverNormalization' 'import Landau.CoverLifting' 'import Landau.FourierCauchy' '#print axioms Landau.UniversalCoverBridge.proj_surjective' '#print axioms Landau.UniversalCoverBridge.hyperbolic_cover' '#print axioms Landau.CoverNormalization.metricConstruction' '#print axioms Landau.CoverLifting.pointedCover' '#print axioms Landau.FourierCauchy.inverse_moment' '#print axioms Landau.PlaneDiskCover.plane_cover' '#print axioms Landau.PlaneMetric.familyConstruction' '#print axioms Landau.PlaneMetric.metricConstruction' > AuditR99.lean
           lake env lean -DwarningAsError=true AuditR99.lean | tee axioms.log
           python3 - <<'PY'
           import re
           s=open('axioms.log').read()
-          for n in ('proj_surjective','hyperbolic_cover'):
-              m=re.search(r"'Landau\.UniversalCoverBridge\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
+          for n in ('UniversalCoverBridge.proj_surjective','UniversalCoverBridge.hyperbolic_cover','CoverNormalization.metricConstruction','CoverLifting.pointedCover','FourierCauchy.inverse_moment','PlaneDiskCover.plane_cover','PlaneMetric.familyConstruction','PlaneMetric.metricConstruction'):
+              m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m is not None, n
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
           PY

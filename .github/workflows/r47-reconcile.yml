@@ -1,0 +1,159 @@
+name: R47 reconcile all .526 certificates
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r47-reconcile.yml']
+  workflow_run:
+    workflows: ["R39 compositional completion of .526", "R41 exact asymmetric full hard strata", "R44 checkpoint guided asymmetric completion", "R46 mixed-method angular shard completion"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: r47-global-reconcile
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    outputs:
+      complete: ${{ steps.gate.outputs.complete }}
+    steps:
+      - name: Fetch exact verifier revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49736685558
+          pattern: r36-slab-*
+          path: current
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49737309314
+          pattern: r37-slab-*
+          path: prior
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49740930868
+          pattern: r41-slab-*
+          path: r41
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49743527471
+          pattern: r44-slab-*
+          path: r44
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49744705402
+          pattern: frontier-*
+          path: frontiers
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49744705402
+          pattern: fine-*
+          path: repairs
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49744812945
+          name: r46-merged
+          path: r46
+      - run: python3 research/r39_aggregate.py --current current --prior prior --r41 r41 --r44 r44 --r46 r46 --frontiers frontiers --repairs repairs --output package
+      - id: gate
+        run: |
+          python3 - <<'PY'
+          import json,os
+          d=json.load(open('package/GLOBAL.json'))
+          print('R47 COMPLETE',sum(r['complete'] for r in d['slabs']),'/21')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('complete='+str(d['complete']).lower()+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r47-package
+          path: package
+  replay:
+    needs: collect
+    if: needs.collect.outputs.complete == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        slab: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: r47-package
+          path: package
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r43_verify.py --package package --unit ${{ matrix.slab }}
+          if python3 -c 'import json,sys;sys.exit(json.load(open("package/GLOBAL.json"))["slabs"][int(sys.argv[1])]["method"]!="composite")' ${{ matrix.slab }}; then
+            for sub in 0 1 2 3; do
+              .venv/bin/python -B research/r43_verify.py --package package --unit ${{ matrix.slab }} --sub "$sub"
+            done
+          fi
+  archive:
+    needs: [collect,replay]
+    if: needs.collect.outputs.complete == 'true' && needs.replay.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Fetch main
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin main
+          git checkout -b main FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: r47-package
+          path: certificates/r47_0526
+      - run: |
+          python3 -c 'import json;d=json.load(open("certificates/r47_0526/GLOBAL.json"));assert d["complete"] is True and len(d["slabs"])==21 and all(r["complete"] for r in d["slabs"])'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f certificates/r47_0526
+          git diff --cached --quiet || git commit -m "Archive fully replayed global .526 certificate"
+          git push origin HEAD:main

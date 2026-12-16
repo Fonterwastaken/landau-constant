@@ -84,3 +84,6 @@ import Landau.TailSummation
 import Landau.RankOneMoments
 import Landau.ArchivedAnalyticCaps
 import Landau.CoverLogEnvelope
+import Landau.PlaneMetric
+import Landau.CoherentCover
+import Landau.ReleaseReduction

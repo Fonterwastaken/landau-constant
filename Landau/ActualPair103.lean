@@ -158,12 +158,12 @@ def rows : Fin 128 → Row := ![
 
 def rowAt (k : ℕ) : Row := if h : k < 128 then rows ⟨k,h⟩ else ⟨false,0,0,0,0,0,0⟩
 def cut (k : ℕ) : ℝ := -3/2+3*(k:ℝ)/128
-def A (v : Row) : ℝ := v.ang/100000
-def D (v : Row) : ℝ := v.dist/10000
-def L (v : Row) : ℝ := v.hlo/1000000
-def U (v : Row) : ℝ := v.hhi/1000000
-def V (v : Row) : ℝ := v.val/100000
-def W (v : Row) : ℝ := v.wt/100000
+def A (v : Row) : ℝ := (v.ang:ℝ)/100000
+def D (v : Row) : ℝ := (v.dist:ℝ)/10000
+def L (v : Row) : ℝ := (v.hlo:ℝ)/1000000
+def U (v : Row) : ℝ := (v.hhi:ℝ)/1000000
+def V (v : Row) : ℝ := (v.val:ℝ)/100000
+def W (v : Row) : ℝ := (v.wt:ℝ)/100000
 def B (v : Row) : ℝ := if v.side then 1107/1000 else 401/400
 def al (v : Row) : ℝ := if v.side then 504/1000 else -595/1000
 def au (v : Row) : ℝ := if v.side then 595/1000 else -504/1000
@@ -220,7 +220,7 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
     let v := rowAt k
     have hV : 0 ≤ V v := by unfold V; positivity
     have hW : 0 ≤ W v := by unfold W; positivity
-    have hcut : cut k ≤ cut (k+1) := by simp [cut]; linarith
+    have hcut : cut k ≤ cut (k+1) := by unfold cut; push_cast; linarith
     have hpoint : ∀ t ∈ Icc (cut k) (cut (k+1)), V v*W v ≤ F t := by
       intro t ht
       have hw := weight_lower _ _ t (W v) ht hg.1 hg.2.1
@@ -253,7 +253,7 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
       (continuous_const.intervalIntegrable (cut k) (cut (k+1)))
       (hF.intervalIntegrable _ _) hpoint
     rw [intervalIntegral.integral_const] at hint
-    have hc : cut (k+1)-cut k = 3/128 := by simp [cut]; ring
+    have hc : cut (k+1)-cut k = 3/128 := by unfold cut; push_cast; ring
     rw [hc] at hint
     apply (le_div_iff₀ (by norm_num : (0:ℝ)<3/128)).2
     simpa [smul_eq_mul,mul_comm,mul_left_comm,mul_assoc] using hint

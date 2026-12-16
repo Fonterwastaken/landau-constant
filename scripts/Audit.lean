@@ -165,3 +165,9 @@ import Landau
 
 #print axioms Landau.FixedPointScore.totals_append
 #print axioms Landau.FixedPointScore.checked
+
+#print axioms Landau.InverseJets.inverse_coefficients
+#print axioms Landau.LocalMetricComparison.impossible_min
+#print axioms Landau.LocalMetricComparison.compare
+#print axioms Landau.LocalCuspLift.local_cusp
+#print axioms Landau.LocalCuspLift.compare_cusp_local

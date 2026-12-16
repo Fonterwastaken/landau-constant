@@ -11,7 +11,7 @@ noncomputable section
 /-- Extend a map on an open subset by an arbitrary value. All
 differentiability assertions are inside the open subset. -/
 def extendOpen (V : Opens ℂ) (f : V → ℂ) (w : ℂ) : ℂ :=
-  if hw : w ∈ (V:Set ℂ) then f ⟨w,hw⟩ else 0
+  by classical exact if hw : w ∈ (V:Set ℂ) then f ⟨w,hw⟩ else 0
 
 theorem extendOpen_eq (V : Opens ℂ) (f : V → ℂ) (w : V) :
     extendOpen V f w = f w := by
@@ -67,28 +67,30 @@ theorem familyConstruction : CoverNormalization.FamilyConstruction := by
   intro U hU hconn hb
   let W : Opens ℂ := ⟨U,hU⟩
   classical
-  refine ⟨fun c => ?_⟩
-  obtain ⟨Q,hcov,hQ,h0⟩ := plane_cover W hconn hb (show W from c)
-  let F := extendOpen disk (fun z => (Q z:ℂ))
-  have hF : DifferentiableOn ℂ F (ball 0 1) := by
-    intro z hz
-    exact (extendOpen_diff disk _ ⟨z,hz⟩
-      ((contMDiff_subtype_val (U := W) (n := 1) (Q ⟨z,hz⟩)).comp
-        ⟨z,hz⟩ (hQ ⟨z,hz⟩).contMDiffAt)).differentiableWithinAt
-  have hm : MapsTo F (ball 0 1) U := by
-    intro z hz
-    rw [show F z = (Q ⟨z,hz⟩:ℂ) from extendOpen_eq disk _ ⟨z,hz⟩]
-    exact (Q ⟨z,hz⟩).property
-  have hz0 : F 0 = (c:ℂ) := by
-    rw [show F 0 = (Q ⟨0,mem_ball_self (by norm_num)⟩:ℂ) from extendOpen_eq disk _ _]
-    exact congrArg Subtype.val h0
-  have hn : ∀ z ∈ ball (0:ℂ) 1, deriv F z ≠ 0 :=
-    fun z hz => derivative_nonzero disk W Q hQ ⟨z,hz⟩
-  apply CoverLifting.pointedCover U F c hF hm hz0 hn
-  have he : (fun z : ball (0:ℂ) 1 => (⟨F z,hm z.property⟩ : U)) = Q :=
-    funext (fun z => Subtype.ext (extendOpen_eq disk _ z))
-  rw [he]
-  exact hcov
+  have hpoint : ∀ c : U, Nonempty (CoverDensity.PointedCover U c.val) := by
+    intro c
+    obtain ⟨Q,hcov,hQ,h0⟩ := plane_cover W hconn hb (show W from c)
+    let F := extendOpen disk (fun z => (Q z:ℂ))
+    have hF : DifferentiableOn ℂ F (ball 0 1) := by
+      intro z hz
+      exact (extendOpen_diff disk _ ⟨z,hz⟩
+        ((contMDiff_subtype_val (U := W) (n := 1) (Q ⟨z,hz⟩)).comp
+          ⟨z,hz⟩ (hQ ⟨z,hz⟩).contMDiffAt)).differentiableWithinAt
+    have hm : MapsTo F (ball 0 1) U := by
+      intro z hz
+      rw [show F z = (Q ⟨z,hz⟩:ℂ) from extendOpen_eq disk _ ⟨z,hz⟩]
+      exact (Q ⟨z,hz⟩).property
+    have hz0 : F 0 = (c:ℂ) := by
+      rw [show F 0 = (Q ⟨0,mem_ball_self (by norm_num)⟩:ℂ) from extendOpen_eq disk _ _]
+      exact congrArg Subtype.val h0
+    have hn : ∀ z ∈ ball (0:ℂ) 1, deriv F z ≠ 0 :=
+      fun z hz => derivative_nonzero disk W Q hQ ⟨z,hz⟩
+    refine ⟨CoverLifting.pointedCover U F c hF hm hz0 hn ?_⟩
+    have he : (fun z : ball (0:ℂ) 1 => (⟨F z,hm z.property⟩ : U)) = Q :=
+      funext (fun z => Subtype.ext (extendOpen_eq disk _ z))
+    rw [he]
+    exact hcov
+  exact ⟨fun c => Classical.choice (hpoint c)⟩
 
 /-- Complete metric construction used in the actual Landau
 counterexample reduction. All topology assumptions are discharged. -/

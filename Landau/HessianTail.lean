@@ -15,7 +15,7 @@ theorem weighted_young (n m x y : ℝ) (hn : 0 < n) (hm : 0 < m) :
   have h : 0 ≤ (n*x-m*y)^2 := sq_nonneg _
   have he : (n/m*x^2+m/n*y^2-2*x*y)*(n*m) = (n*x-m*y)^2 := by
     field_simp [hn.ne',hm.ne']
-    <;> ring
+    ring
   have h' : 0 ≤ (n/m*x^2+m/n*y^2-2*x*y)*(n*m) := by rwa [he]
   have h'' : 0 ≤ n/m*x^2+m/n*y^2-2*x*y := by
     by_contra! hbad
@@ -27,7 +27,7 @@ cross coefficient. It is valid for real projections of complex
 coefficients as soon as the projection is bounded by the magnitudes. -/
 theorem tail_edge (n m M x y u : ℝ)
     (hn : 0 < n) (hm : 0 < m) (hM : 0 < M)
-    (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : |u| ≤ x*y)
+    (_hx : 0 ≤ x) (_hy : 0 ≤ y) (hu : |u| ≤ x*y)
     (hedge : M ≤ n*m) :
     (1-n*m/M)*u ≤ ((n*m/M-1)/2)*(n/m*x^2+m/n*y^2) := by
   have hc : 0 ≤ n*m/M-1 := by
@@ -77,8 +77,8 @@ theorem log_norm_one_add (z : ℂ) (hz : 1+z ≠ 0) :
 directional coefficient. This is the exact scalar formula for lambda
 in r36_hessian.py. The analytic origin of the majorants is separate. -/
 theorem directional_bound (g z : ℂ) (t H G U B L : ℝ)
-    (ht : 0 < t) (hH : 0 < H) (hG : 0 ≤ G) (hG1 : G < 1)
-    (hg : ‖g‖ ≤ G) (hU : 0 ≤ U) (hz : ‖z‖ ≤ U)
+    (ht : 0 < t) (hH : 0 < H) (_hG : 0 ≤ G) (hG1 : G < 1)
+    (hg : ‖g‖ ≤ G) (_hU : 0 ≤ U) (hz : ‖z‖ ≤ U)
     (hnz : 1+z ≠ 0)
     (hcusp : H⁻¹ ≤ ‖1+z‖/(1-‖g‖^2))
     (hre : z.re ≤ t^2/4*L+B) :

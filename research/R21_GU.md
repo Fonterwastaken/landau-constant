@@ -69,3 +69,5 @@ Optimize geometry with adaptive exact interval bounds instead of
 manually tuned nine-region polynomials. The original Gu proof and
 checker must be credited and verified separately. R21 does not
 establish priority for any of the new techniques.
+
+Confirmed run 49681084690 passed original Gu replay and all three variants; best conditional 103243/200000=.516215. Original source SHA256 b4ccc0674842c498b944df5f6f1bb13181a54b7eafbc8c5a8a84f78db746e7b3. Initial wrapper failed because Arb non-dyadic decimal balls do not compare equal; corrected comparison by outward enclosure distance. The omission checker also passed. R22_GU_DIRECT.md describes the stronger .518 test.

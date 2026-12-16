@@ -1,0 +1,46 @@
+name: R22 direct weighted integral geometric cover
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/r21_gu_cover.py'
+      - '.github/workflows/r22-gu-cover.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - run: .venv/bin/python -B research/r21_gu_cover.py --output r22-gu-cover.json
+      - name: Replay saved full tree if complete
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r22-gu-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r21_gu_cover.py --verify r22-gu-cover.json --output r22-gu-cover-replay.json
+          else
+            echo "Target not closed; preserve explicit pending/open boxes."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r22-gu-cover
+          path: r22-gu-cover*.json

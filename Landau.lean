@@ -25,3 +25,6 @@ import Landau.SpectralEnergy
 import Landau.SpectralTerminal
 
 import Landau.SpectralProfile
+
+import Landau.SpectralInfeasible
+import Landau.SpectralAssembly

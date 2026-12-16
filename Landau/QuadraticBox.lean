@@ -26,7 +26,8 @@ theorem weighted_box {n : ℕ} (C : Fin n → Fin n → ℝ)
     by_cases h : i = j
     · subst j
       rw [div_self (hw i).ne']
-      ring_nf <;> exact le_rfl
+      ring_nf
+       exact le_rfl
     · have hY := HessianTail.weighted_young (w j) (w i) (x i) (x j) (hw j) (hw i)
       have hh := mul_le_mul_of_nonneg_left hY (hc i j h)
       rw [← hs i j]
@@ -115,7 +116,11 @@ theorem checked {n : ℕ} (B : Block n) (h : Check B)
   have hs : ∀ i j, D i j = D j i := by
     intro i j
     dsimp [D,active]
-    rw [or_comm, h.1 i j]
+    by_cases hi : B.b i = 0
+     · simp [hi]
+     · by_cases hj : B.b j = 0
+       · simp [hj]
+       · simp [hi,hj,h.1 i j]
   have hc : ∀ i j, i ≠ j → 0 ≤ D i j := by
     intro i j hij
     dsimp [D,active]

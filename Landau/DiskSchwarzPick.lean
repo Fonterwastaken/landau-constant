@@ -47,8 +47,7 @@ theorem conj_mul_self_norm (a : ℂ) : conj a*a = (‖a‖^2 : ℝ) := by
   apply Complex.ext
   · rw [← Complex.normSq_eq_norm_sq]
     simp [Complex.normSq_apply,Complex.mul_re]
-  · change (conj a*a).im = ((‖a‖^2 : ℝ) : ℂ).im
-    simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
+  · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
     ring
 
 theorem mobius_deriv (a z : ℂ) (hden : 1+conj a*z ≠ 0) :

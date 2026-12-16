@@ -49,6 +49,7 @@ theorem log_bounds (n : ℕ) (x : ℚ) (hx : 0 < x) (hx1 : x ≤ 1) :
   · unfold logHiQ
     push_cast
     rw [hL]
+    simp only [zQ, Rat.cast_div, Rat.cast_sub, Rat.cast_add, Rat.cast_one]
     change -Real.log (x:ℝ) ≤ 2*(∑ i ∈ Finset.range n, z^(2*i+1)/(2*(i:ℝ)+1))+
       2*z^(2*n+1)/(1-z^2)
     calc
@@ -110,7 +111,7 @@ theorem channel_sound (c : Channel) (hc : checkChannel c = true) :
   have heR : 0 ≤ (c.eTop:ℝ) := by exact_mod_cast he
   have htpos : 0 < c.top := by linarith
   have htinv : c.top⁻¹ ≤ 1 := by
-    simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0:ℚ)<1) htop
+    simpa only [one_div, inv_one] using one_div_le_one_div_of_le (by norm_num : (0:ℚ)<1) htop
   have htlog := (log_bounds c.precision c.top⁻¹ (inv_pos.mpr htpos) htinv).1
   push_cast at htlog
   rw [Real.log_inv,neg_neg] at htlog

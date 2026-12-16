@@ -106,3 +106,10 @@ import Landau
 #print axioms Landau.OmittedGeometry.witness_of_no_disk
 #print axioms Landau.OmittedGeometry.exists_nearest
 #print axioms Landau.OmittedGeometry.actual_pair_caps
+
+#print axioms Landau.ArchivedMoments.gap3
+#print axioms Landau.ArchivedMoments.gap4
+#print axioms Landau.ArchivedMoments.gap5
+#print axioms Landau.ArchivedMoments.cap3
+#print axioms Landau.ArchivedMoments.cap4
+#print axioms Landau.ArchivedMoments.cap5

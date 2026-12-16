@@ -138,11 +138,13 @@ theorem moment_fin {N : ℕ} (a : Score N) (u : ℕ → ℝ) (F : ℝ → ℝ) :
     moment N u (vals a) F =
       ∑ i : Fin N, ((a.panels i).v : ℝ)*(∫ t in u i.val..u (i.val+1), F t) := by
   unfold moment
-  rw [Fin.sum_univ_eq_sum_range]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have h := Finset.mem_range.mp hk
-  simp [vals,h]
+  calc
+    _ = ∑ i : Fin N, vals a i.val * (∫ t in u i.val..u (i.val+1), F t) :=
+      (Fin.sum_univ_eq_sum_range (fun k : ℕ => vals a k * (∫ t in u k..u (k+1), F t))).symm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro i _
+      simp [vals,i.isLt]
 
 /-- End-to-end score verification: a checked rational panel array,
 outward trigonometric integrals and a pointwise lower profile yield a

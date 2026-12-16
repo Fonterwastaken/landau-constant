@@ -22,10 +22,10 @@ rho(F(z))|F'(z)|=2/(1-|z|^2). Schwarz–Pick gives the inequality <=
 for any holomorphic map into Omega. In particular inf rho<=2/s.
 The density satisfies Delta log rho=rho^2.
 
-If p is omitted, choose C>diam(Omega). The holomorphic logarithm of
+If p is omitted, choose C>sup_(w in Omega)|w-p|. The holomorphic logarithm of
 C/(F-p) maps into the right half-plane, giving
 rho(w)>=1/(|w-p| log(C/|w-p|)).
-Taking p a nearest boundary point proves rho tends to infinity at
+For boundary p the same C>diam(Omega) works uniformly. Taking p a nearest boundary point proves rho tends to infinity at
 the boundary. The minimum tau is therefore attained. Translate and
 scale by tau about a minimum to obtain rho(0)=1=min rho. It suffices
 to show the inradius of the normalized domain is at least R=261/250:
@@ -57,7 +57,7 @@ Consequently |l_2|<=1.
 
 For n=3,4,5, rotate so l_n>=0 real and average over the nth roots
 of unity. For s<1 and any real vector v=(v_0,...,v_16) with
-N=sum v_i^2>0, integrate against |sum v_i exp(i i u)|^2/N
+N=sum v_i^2>0, integrate against |sum v_k exp(i*k*u)|^2/N
 after the angle substitution u=n theta. The result is
 sum_(k=1)^16 s^(nk) (sum_i v_i v_(i+k))/N Re(l_(nk))
 <= -log(1-s^2).

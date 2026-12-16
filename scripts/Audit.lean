@@ -90,3 +90,10 @@ import Landau
 #print axioms Landau.SpectralProfile.profile_sound
 #print axioms Landau.SpectralProfile.profile_zero
 #print axioms Landau.SpectralProfile.lower_table_sound
+
+#print axioms Landau.SpectralInfeasible.qCap_antitone
+#print axioms Landau.SpectralInfeasible.record_margin
+#print axioms Landau.SpectralInfeasible.record_excludes
+#print axioms Landau.SpectralAssembly.exists_archived_record
+#print axioms Landau.SpectralAssembly.radial_record_excludes
+#print axioms Landau.SpectralAssembly.lower_bound_of_terminal_exclusion

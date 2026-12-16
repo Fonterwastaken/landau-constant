@@ -1,0 +1,78 @@
+name: R40 exact asymmetric probe benchmark
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r40-asymmetric.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2]
+        variant: [tail,full]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.525-${{ matrix.slab }}
+          path: frontier
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r38_geometry_audit.py
+          .venv/bin/python -B research/r40_tail.py
+          .venv/bin/python -B research/r40_asymmetric.py --cover frontier/r28-cover.json --target .526 --variant ${{ matrix.variant }} --output r40.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r40-${{ matrix.slab }}-${{ matrix.variant }}
+          path: r40.json
+  report:
+    needs: compare
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r40-*
+          path: current
+      - run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          rows=[]
+          for i in (0,2):
+              for v in ('tail','full'):
+                  p=Path('current')/f'r40-{i}-{v}'/'r40.json'
+                  if not p.exists():rows.append(dict(slab=i,variant=v,missing=True));continue
+                  a=json.loads(p.read_text())
+                  rows.append({k:x for k,x in a.items() if k!='rows'})
+          print('R40 SUMMARY',rows)
+          Path('r40-summary.json').write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r40-summary
+          path: r40-summary.json

@@ -56,7 +56,7 @@ theorem angle_gap (p : ℂ) (hp : p ≠ 0)
 points of modulus at least 1 generate the exact archived pair data.
 This eliminates the need to assume the numerical angular/radial root
 bounds in the top-level analytic reduction. -/
-theorem normalized_pair_data (U : Set ℂ)
+theorem normalized_pair_data_with_rotation (U : Set ℂ)
     (hU : IsOpen U) (hunit : Metric.ball (0 : ℂ) 1 ⊆ U)
     (hno : ¬ ∃ y : ℂ, Metric.ball y radius ⊆ U) :
     ∃ V : Set ℂ, ∃ p : ℂ, ∃ z : PairData,
@@ -69,7 +69,8 @@ theorem normalized_pair_data (U : Set ℂ)
       (∀ w ∈ Vᶜ, w.re ≤ Real.cos (3/10)*‖w‖ → ‖p‖ ≤ ‖w‖) ∧
       z.m+z.d = ‖p‖ ∧ z.pi = Real.pi ∧
       z.h = (Real.pi-|p.arg|)/2 ∧ z.Geometry ∧
-      z.m ≤ radius+kappa*z.d*(1-z.d/radius) := by
+      z.m ≤ radius+kappa*z.d*(1-z.d/radius) ∧
+      (∃ v : ℂ, ‖v‖ = 1 ∧ V = {w : ℂ | v*w ∈ U}) := by
   obtain ⟨u,hu,hur⟩ := witness_of_no_disk U radius hno 0
   obtain ⟨q,hq,hqmin⟩ := exists_nearest Uᶜ hU.isClosed_compl ⟨u,hu⟩
   let a := ‖q‖
@@ -152,7 +153,26 @@ theorem normalized_pair_data (U : Set ℂ)
     first | exact Real.pi_lt_22_div_7.le | linarith [Real.pi_lt_d4]
   have hz : z.Geometry := ⟨ha,haR,ham,hd,hlin,Real.pi_pos,hpi,hh,hh'⟩
   exact ⟨V,p,z,hV,hVno,hVunit,hVa,hp,hVmin,hpc,hpmin,by dsimp [z,m,d];ring,
-    rfl,rfl,hz,hsharp⟩
+    rfl,rfl,hz,hsharp,⟨v,hv,rfl⟩⟩
+
+/-- The earlier geometry-only result, retaining the original interface. -/
+theorem normalized_pair_data (U : Set ℂ)
+    (hU : IsOpen U) (hunit : Metric.ball (0 : ℂ) 1 ⊆ U)
+    (hno : ¬ ∃ y : ℂ, Metric.ball y radius ⊆ U) :
+    ∃ V : Set ℂ, ∃ p : ℂ, ∃ z : PairData,
+      IsOpen V ∧
+      (¬ ∃ y : ℂ, Metric.ball y radius ⊆ V) ∧
+      Metric.ball (0 : ℂ) 1 ⊆ V ∧
+      (z.a : ℂ) ∈ Vᶜ ∧ p ∈ Vᶜ ∧
+      (∀ w ∈ Vᶜ, z.a ≤ ‖w‖) ∧
+      p.re ≤ Real.cos (3/10)*‖p‖ ∧
+      (∀ w ∈ Vᶜ, w.re ≤ Real.cos (3/10)*‖w‖ → ‖p‖ ≤ ‖w‖) ∧
+      z.m+z.d = ‖p‖ ∧ z.pi = Real.pi ∧
+      z.h = (Real.pi-|p.arg|)/2 ∧ z.Geometry ∧
+      z.m ≤ radius+kappa*z.d*(1-z.d/radius) := by
+  obtain ⟨V,p,z,hV,hnoV,hunitV,ha,hp,hmin,hcone,hpmin,hb,hpi,hh,hgeom,hsharp,_⟩ :=
+    normalized_pair_data_with_rotation U hU hunit hno
+  exact ⟨V,p,z,hV,hnoV,hunitV,ha,hp,hmin,hcone,hpmin,hb,hpi,hh,hgeom,hsharp⟩
 
 end NormalizedAngle
 end Landau

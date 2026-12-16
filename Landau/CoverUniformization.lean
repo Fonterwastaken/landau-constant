@@ -29,8 +29,9 @@ theorem hyperbolic_uniformization (hX : ¬ CompactSpace X) [SimplyConnectedSpace
     (hb : Bornology.IsBounded (range F))
     (hnon : ∃ x y : X, F x ≠ F y) :
     Nonempty (X ≃ₘ⟮mℂ,mℂ⟯ UpperHalfPlane) := by
-  rcases simply_connected_dichotomy hX with ⟨e⟩ | h
-  · exfalso
+  rcases simply_connected_dichotomy hX with hplane | h
+  · obtain ⟨e⟩ := hplane
+    exfalso
     obtain ⟨x,y,hxy⟩ := hnon
     let G : ℂ → ℂ := F ∘ e.symm
     have hG : Differentiable ℂ G :=

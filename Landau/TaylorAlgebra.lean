@@ -42,7 +42,9 @@ theorem product (f g : ℂ → ℂ) (n : ℕ)
   rw [iteratedDeriv_mul hf hg,Finset.sum_div]
   apply Finset.sum_congr rfl
   intro i hi
-  have hn : i ≤ n := by omega
+  have hn : i ≤ n := by
+    have hi' := Finset.mem_range.mp hi
+    omega
   have h : (n.choose i : ℂ)*(i.factorial:ℂ)*((n-i).factorial:ℂ) =
       (n.factorial:ℂ) := by
     exact_mod_cast (Nat.choose_mul_factorial_mul_factorial hn)

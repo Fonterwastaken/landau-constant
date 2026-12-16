@@ -35,12 +35,14 @@ def rowRadius (row : ArchivedMoments.Row) : ℝ := (row.radiusNum : ℝ)/1000
 theorem energy_cast (row : ArchivedMoments.Row) :
     (ArchivedMoments.energy row : ℝ) = energy (vector row) := by
   unfold ArchivedMoments.energy energy vector
-  push_cast <;> rfl
+  push_cast
+  rfl
 
 theorem corr_cast (row : ArchivedMoments.Row) (j : ℕ) :
     (ArchivedMoments.autocorr row j : ℝ) = corr (vector row) j := by
   unfold ArchivedMoments.autocorr corr vector
-  push_cast <;> rfl
+  push_cast
+  rfl
 
 theorem coeff_cast (n : ℕ) (row : ArchivedMoments.Row) (j : Fin 16) :
     (ArchivedMoments.coeff n row j : ℝ) =
@@ -101,7 +103,7 @@ theorem residual_bound (F : ℂ → ℂ) (h : Envelope F) (p : ℂ) (hp : ‖p�
     _ ≤ ‖conj (p^(j.val+1))*CauchyCoefficients.coefficient F (n*(j.val+1))‖ :=
       Complex.abs_re_le_norm _
     _ = ‖CauchyCoefficients.coefficient F (n*(j.val+1))‖ := by
-      simp [norm_mul,norm_pow,hp]
+      simp [norm_pow,hp]
     _ ≤ 22 := hc.le
 
 /-- Compose the analytic rows and residual bound with an arbitrary

@@ -57,6 +57,8 @@ not the older attained-radius Target in Statement.lean. See
 | Holomorphic log and logarithmic puncture estimate | [R119](https://github.com/Fonterwastaken/landau-constant/actions/runs/49904595009), [R120](https://github.com/Fonterwastaken/landau-constant/actions/runs/49904730331) | Kernel and axiom audits PASS. Density lower bound conditional on actual covering representation; no branch-cut or curvature premise. |
 | Actual affine probe coordinate isometry | [R116](https://github.com/Fonterwastaken/landau-constant/actions/runs/49904379152) | Kernel and axiom audit PASS; actual omitted witnesses exist for each affine or constant probe. Archive-wide radius and panel semantics remain open. |
 
+| Angular Cauchy coefficient extraction | [R122](https://github.com/Fonterwastaken/landau-constant/actions/runs/49909125454) | Kernel and axiom audits PASS; actual Taylor coefficient is recovered from the angular integral, and positive powers multiplying a holomorphic function integrate to zero. Real-part rank-one moment and energy inequalities remain to be assembled. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

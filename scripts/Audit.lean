@@ -49,3 +49,11 @@ import Landau
 #print axioms Landau.spectral_weighted_tail_identity
 #print axioms Landau.spectral_weighted_tail_nonpos
 #print axioms Landau.spectral_conditional_probe
+
+#print axioms Landau.SpectralCover.covers_strip
+#print axioms Landau.SpectralCover.covers_join
+#print axioms Landau.SpectralCover.excludes_root
+#print axioms Landau.SpectralReduction.strata_cover
+#print axioms Landau.SpectralReduction.extent_bound
+#print axioms Landau.SpectralReduction.root_of_geometry
+#print axioms Landau.SpectralReduction.limit_transfer

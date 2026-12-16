@@ -62,7 +62,7 @@ def main():
     for i in range(21):
         ss=[s for s in all_sources if s['slab']==i]
         full=[s for s in ss if s['full_pair']]
-        base=next((s for s in ss if s['method']=='R36' and s['root']==[0,927,0,extent(i)]),None)
+        base=next((s for s in ss if s['method']=='R36' and Path(s['path']).name=='r36-cover.json' and s['root']==[0,927,0,extent(i)]),None)
         req(base is not None,'missing R36 source '+str(i))
         rows.append({'slab':i,'complete':bool(full),'full_sources':[s['path'] for s in full],
                      'base':base['path'],'base_hash':base['sha256'],

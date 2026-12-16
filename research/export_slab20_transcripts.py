@@ -188,8 +188,29 @@ class Exporter:
                 children.append(v)
             return dict(**data,refine=dict(side=side,**info,children=children))
         tr=rec(Family(A,1),Family(C,-1))
-        if tr is None:return None
-        return dict(kind='family',covers=covers,product=tr)
+        if tr is not None:
+            return dict(kind='family',covers=covers,product=tr)
+        # Match the original half_test fallback. Preserve EACH surviving
+        # interval's sum, not a componentwise minimum (which can be weaker).
+        # The two sums have the same frequency and same signed phase.
+        scale=H.BS*H.FS
+        for idx,ch in enumerate(H.CHANNELS):
+            for cut in (0,-H.T//12,H.T//12,-H.T//6,H.T//6):
+                sel=((H.IX-cut)%H.T)<H.T//2
+                for wi,(j,w) in enumerate(H.WEIGHTS):
+                    wa=w[sel];wb=w[~sel]
+                    a=[dot(vs[idx][sel],wa) for _,_,vs in A]
+                    b=[dot(vs[idx][~sel],wb) for _,_,vs in C]
+                    aa,bb=min(a),min(b)
+                    if Q(aa+bb,scale)<=ch[3][j]:continue
+                    self.count['halves']+=1
+                    return dict(kind='halves',covers=covers,channel=idx,j=j,
+                        weight_index=wi,cut=cut,phase_index=(wi-1)%4 if wi else None,
+                        weights=rle(w),left_sums=a,right_sums=b,lower=str(Q(aa+bb,scale)),
+                        cap=str(ch[3][j]),
+                        left_profiles=[rle(vs[idx]) for _,_,vs in A],
+                        right_profiles=[rle(vs[idx]) for _,_,vs in C])
+        return None
 
 def main():
     a=argparse.ArgumentParser()

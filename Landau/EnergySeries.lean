@@ -30,7 +30,6 @@ theorem density_energy_hasSum (K x y : ℝ)
     ring
   · unfold energy
     rw [Real.log_div hny hn]
-    ring_nf
     field_simp [hn] <;> ring
 
 /-- The derivative-power identity used in the analytic energy series. -/
@@ -42,7 +41,9 @@ theorem deriv_power_norm_sq (g : ℂ → ℂ) (z g' : ℂ)
   rw [hp]
   simp only [Nat.succ_sub_one, norm_mul, norm_pow, Nat.cast_add,
     Nat.cast_one, Complex.norm_natCast]
-  rw [pow_mul]
+  have hpow : (‖g z‖^2)^n = (‖g z‖^n)^2 := by
+    rw [← pow_mul, ← pow_mul, Nat.mul_comm 2 n]
+  rw [hpow]
   ring
 
 /-- Pointwise energy expansion in the actual derivative of every power
@@ -60,12 +61,12 @@ theorem inverse_lift_energy (g : ℂ → ℂ) (z g' : ℂ) (K : ℝ)
   have hy : 0 < ‖g'‖ := norm_pos_iff.mpr hnz
   have h := density_energy_hasSum K (‖g z‖^2) ‖g'‖ hx hx1 hy
   have hterm : ∀ n : ℕ,
-      (‖g z^(n+1)‖^2 - 4*K*‖deriv (fun w : ℂ => g w^(n+1)) z‖^2)/((n : ℝ)+1)
+      (‖(g z)^(n+1)‖^2 - 4*K*‖deriv (fun w : ℂ => g w^(n+1)) z‖^2)/((n : ℝ)+1)
       = (‖g z‖^2)^(n+1)/((n : ℝ)+1) - 4*K*‖g'‖^2*((n : ℝ)+1)*(‖g z‖^2)^n := by
     intro n
     rw [deriv_power_norm_sq g z g' hg n, norm_pow]
     rw [show (‖g z‖^(n+1))^2 = (‖g z‖^2)^(n+1) by
-      rw [← pow_mul, ← pow_mul]; congr 1; omega]
+      rw [← pow_mul, ← pow_mul, Nat.mul_comm (n+1) 2]]
     have hn : (n : ℝ)+1 ≠ 0 := by positivity
     field_simp [hn]
     ring

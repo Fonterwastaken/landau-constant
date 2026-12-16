@@ -79,10 +79,10 @@ theorem sum_bounds {N : ℕ} (a : Score N) (hn : nonnegative a)
     (h : ∀ i, ((a.panels i).w : ℝ) ≤ w i ∧
       ((a.panels i).cl : ℝ) ≤ c i ∧ c i ≤ ((a.panels i).cu : ℝ) ∧
       ((a.panels i).sl : ℝ) ≤ s i ∧ s i ≤ ((a.panels i).su : ℝ)) :
-    (lo0 a : ℝ) ≤ ∑ i, ((a.panels i).v : ℝ)*w i ∧
-    ((loc a : ℝ) ≤ ∑ i, ((a.panels i).v : ℝ)*c i) ∧
+    (lo0 a : ℝ) ≤ (∑ i, ((a.panels i).v : ℝ)*w i) ∧
+    ((loc a : ℝ) ≤ (∑ i, ((a.panels i).v : ℝ)*c i)) ∧
     ((∑ i, ((a.panels i).v : ℝ)*c i) ≤ (hic a : ℝ)) ∧
-    ((los a : ℝ) ≤ ∑ i, ((a.panels i).v : ℝ)*s i) ∧
+    ((los a : ℝ) ≤ (∑ i, ((a.panels i).v : ℝ)*s i)) ∧
     ((∑ i, ((a.panels i).v : ℝ)*s i) ≤ (his a : ℝ)) := by
   have hp (i : Fin N) : 0 ≤ ((a.panels i).v : ℝ) := by exact_mod_cast hn i
   constructor
@@ -103,6 +103,13 @@ theorem sum_bounds {N : ℕ} (a : Score N) (hn : nonnegative a)
     push_cast
     exact Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (h i).2.2.2.2 (hp i))
 
+theorem rat_cast_max (x y : ℚ) : ((max x y : ℚ) : ℝ) = max (x:ℝ) (y:ℝ) := by
+  rcases le_total x y with h | h
+  · have h' : (x:ℝ) ≤ (y:ℝ) := by exact_mod_cast h
+    rw [max_eq_right h,max_eq_right h']
+  · have h' : (y:ℝ) ≤ (x:ℝ) := by exact_mod_cast h
+    rw [max_eq_left h,max_eq_left h']
+
 /-- The same proof works for arbitrary panel counts, caps and frequencies.
 Only the rational checker is evaluated on individual certificates. -/
 theorem arithmetic_sound {N : ℕ} (a : Score N) (hcheck : check a = true)
@@ -120,7 +127,7 @@ theorem arithmetic_sound {N : ℕ} (a : Score N) (hcheck : check a = true)
     have hh : (a.root : ℝ)^2 ≤
       ((amin (loc a) (hic a) : ℚ) : ℝ)^2 +
       ((amin (los a) (his a) : ℚ) : ℝ)^2 := by exact_mod_cast hs
-    simpa [amin, absMinorant, Rat.cast_max] using hh
+    simpa [amin, absMinorant, rat_cast_max] using hh
   exact score_contradiction _ J _ _ _ _ _ _ X Y hJ hr' hX hY hs' hcap hcut'
 
 /-- Extend finite panel values to natural indices, using zero off the grid. -/
@@ -171,6 +178,39 @@ theorem panel_score_sound {N : ℕ} (a : Score N) (ha : check a = true)
   · rw [hs]
     exact ⟨hsum.2.2.2.1,hsum.2.2.2.2⟩
   · exact h
+
+/-- Also cover the unweighted channel and fixed-phase Hessian cuts.
+The scalar weight is nonnegative, and w is its lower integral bound. -/
+def AcceptWeighted {N : ℕ} (a : Score N) : Prop :=
+  nonnegative a ∧ a.cap < lo0 a
+
+instance {N : ℕ} (a : Score N) : Decidable (AcceptWeighted a) := by
+  unfold AcceptWeighted nonnegative
+  infer_instance
+
+def checkWeighted {N : ℕ} (a : Score N) : Bool := decide (AcceptWeighted a)
+
+theorem weighted_sound {N : ℕ} (a : Score N) (ha : checkWeighted a = true)
+    (u : ℕ → ℝ) (E W : ℝ → ℝ) (hE : Continuous E) (hW : Continuous W)
+    (hu : ∀ k < N, u k ≤ u (k+1))
+    (hminor : ∀ k < N, ∀ t ∈ Icc (u k) (u (k+1)), vals a k ≤ E t)
+    (hpos : ∀ t, 0 ≤ W t)
+    (hpanel : ∀ i : Fin N, ((a.panels i).w : ℝ) ≤
+      (∫ t in u i.val..u (i.val+1), W t))
+    (hcap : (∫ t in u 0..u N, E t*W t) ≤ (a.cap : ℝ)) : False := by
+  have hh : AcceptWeighted a := of_decide_eq_true ha
+  obtain ⟨hn,hcut⟩ := hh
+  have hsum : (lo0 a : ℝ) ≤ moment N u (vals a) W := by
+    rw [moment_fin]
+    unfold lo0
+    push_cast
+    apply Finset.sum_le_sum
+    intro i _
+    have hp : 0 ≤ ((a.panels i).v : ℝ) := by exact_mod_cast hn i
+    exact mul_le_mul_of_nonneg_left (hpanel i) hp
+  have h := panel_lower N u (vals a) E W hE hW hu hminor hpos
+  have hcut' : (a.cap : ℝ) < (lo0 a : ℝ) := by exact_mod_cast hcut
+  linarith
 
 end ReflectiveScore
 end Landau

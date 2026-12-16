@@ -40,13 +40,13 @@ def complete_pair(dpath,vpath,i):
     req(d['root']==[0,927,0,extent(1+Q(i,400))],'direct root')
     req(not d['open'] and not d['pending'] and not v['open'] and not v['pending'],'direct frontier')
     req(all(d[k]==v[k] for k in d if k not in ('inner_evaluations','minimum_relative_margin')),'direct replay')
-    req(d['grid']==4096 and d['hessian'] is True and d['step_denom']==400 and d['h_parts']==1 and d['h_part']==0,'direct configuration')
+    req(d['grid']==4096 and d['hessian'] is (d.get('method')!='R41') and d['step_denom']==400 and d['h_parts']==1 and d['h_part']==0,'direct configuration')
     req(Q(v['minimum_relative_margin'])>0,'direct margin')
     tree_frontier(d['root'],d['tree'])
     return True
 def main():
     p=argparse.ArgumentParser()
-    for name in ('current','prior','frontiers','repairs','output'):
+    for name in ('current','prior','r41','frontiers','repairs','output'):
         p.add_argument('--'+name,type=Path,required=True)
     a=p.parse_args();a.output.mkdir(exist_ok=True,parents=True);rows=[]
     for i in range(21):
@@ -57,6 +57,9 @@ def main():
             alt=a.prior/f'r37-slab-{i}'
             if not complete_pair(direct/'r36-cover.json',direct/'r36-replay.json',i) and complete_pair(alt/'r37-cover.json',alt/'r37-replay.json',i):
                 direct=alt;pre='r37'
+            alt41=a.r41/f'r41-slab-{i}'
+            if not complete_pair(direct/f'{pre}-cover.json',direct/f'{pre}-replay.json',i) and complete_pair(alt41/'r41-cover.json',alt41/'r41-replay.json',i):
+                direct=alt41;pre='r41'
             dpath=direct/f'{pre}-cover.json';vpath=direct/f'{pre}-replay.json'
             if complete_pair(dpath,vpath,i):
                 dest=a.output/f'slab-{i}';dest.mkdir(exist_ok=True)
@@ -81,7 +84,7 @@ def main():
                     g=read(fp);lo=1+Q(4*i+j,1600);hi=min(Q(263,250),lo+Q(1,1600));D=extent(lo)
                     req(g['complete'] is True and g['slab']==i and g['sub']==j and Q(g['target'])==Q(263,500),'fine status')
                     req(list(map(Q,g['nearest_interval']))==[lo,hi],'fine radial interval')
-                    req(g['method'] in ('R38','R41') and g['angular_grid']==8192 and g['distance_grid']==131072 and g['radial_extent']==D,'fine grid')
+                    req(g['method'] in ('R38','R41','R42') and g['angular_grid']==8192 and g['distance_grid']==131072 and g['radial_extent']==D,'fine grid')
                     req(g['source_sha256']==sha(spath) and g['frontier_sha256']==sha(fpath),'fine source hash')
                     expected=[]
                     for k,(l,u,dl,du) in enumerate(f['unresolved']):
@@ -102,7 +105,7 @@ def main():
             row['error']=str(e)
         rows.append(row)
     out={'target':'263/500','complete':all(x['complete'] for x in rows),
-         'scope':'author-side computational certificate; R36 directional, R38 common-disk, R40 tail and R41 asymmetric-probe lemmas, no full Lean transfer','slabs':rows}
+         'scope':'author-side computational certificate; R36 directional, R38 common-disk, R40 tail and R41/R42 asymmetric-probe lemmas, no full Lean transfer','slabs':rows}
     (a.output/'GLOBAL.json').write_text(json.dumps(out,indent=2))
     print('R39 GLOBAL',out,flush=True)
 if __name__=='__main__':main()

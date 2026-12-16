@@ -20,5 +20,7 @@ patch('Rado/Surface/Harmonic.lean','def chartImage','noncomputable def chartImag
 patch('Uniformization/RMT/HomTrivialRMT.lean',
       '(eventually_mem_nhdsWithin.mono fun g hg ↦ hg.2.1)',
       '(eventually_mem_nhdsWithin.mono fun g (hg : g ∈ s) ↦ hg.2.1)')
+patch('Rado/Surface/Barriers.lean','def configY','noncomputable def configY')
+patch('Rado/Surface/Barriers.lean','def configFamily','noncomputable def configFamily')
 subprocess.run(['git','-C',str(root),'diff','--check'],check=True)
 subprocess.run(['git','-C',str(root),'diff'],check=True)

@@ -180,3 +180,11 @@ import Landau
 
 #print axioms Landau.FourierCauchy.inverse_moment
 #print axioms Landau.FourierCauchy.direct_moment
+
+#print axioms Landau.CoverDensity.representation
+#print axioms Landau.CoverDensity.contract
+#print axioms Landau.CoverDensity.lifts
+#print axioms Landau.CoverDensity.log_lower
+#print axioms Landau.CoverDensity.cusp
+#print axioms Landau.CoverNormalization.metricConstruction
+#print axioms Landau.CoverLifting.pointedCover

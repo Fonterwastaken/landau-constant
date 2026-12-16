@@ -59,6 +59,9 @@ not the older attained-radius Target in Statement.lean. See
 
 | Angular Cauchy coefficient extraction | [R122](https://github.com/Fonterwastaken/landau-constant/actions/runs/49909125454) | Kernel and axiom audits PASS; actual Taylor coefficient is recovered from the angular integral, and positive powers multiplying a holomorphic function integrate to zero. Real-part rank-one moment and energy inequalities remain to be assembled. |
 
+| Universal-cover uniformization integration | [R109](https://github.com/Fonterwastaken/landau-constant/actions/runs/49909102297) | Kernel and axiom audits PASS on separate Lean 4.35 branch with pinned upstream dependencies. Actual plane-domain disk covering construction and migration to main remain open. |
+| Covering density and complete affine normalization | [R121](https://github.com/Fonterwastaken/landau-constant/actions/runs/49909709326) | Kernel and axiom audits PASS; `metricConstruction` derives the analytic bridge from `FamilyConstruction`, and `pointedCover` derives holomorphic lifting from actual topological disk coverings with nonzero derivative. Existence of those coverings for the bounded plane domains is the remaining hypothesis. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

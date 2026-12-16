@@ -1,0 +1,218 @@
+name: R39 compositional completion of .526
+on:
+  workflow_run:
+    workflows: ["R36 exact higher-target cover (.526)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: R36 workflow run containing source certificates
+        required: true
+        default: '49736685558'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      run_id: ${{ steps.plan.outputs.run_id }}
+      slabs: ${{ steps.plan.outputs.slabs }}
+      fine: ${{ steps.plan.outputs.fine }}
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          name: r36-global
+          path: summary
+      - id: plan
+        env:
+          SOURCE_RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('summary/r36-global.json')
+          rows=json.loads(p.read_text())['slabs'] if p.exists() else []
+          if rows:assert [x['slab'] for x in rows]==list(range(21))
+          slabs=[i for i in range(21) if not rows or not rows[i]['complete']]
+          fine=[{'slab':i,'sub':j} for i in slabs for j in range(4)]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('run_id='+os.environ['SOURCE_RUN']+'\n')
+              f.write('slabs='+json.dumps(slabs,separators=(',',':'))+'\n')
+              f.write('fine='+json.dumps(fine,separators=(',',':'))+'\n')
+          print('R39 repair only unresolved slabs',slabs)
+          PY
+  coarse:
+    needs: prepare
+    if: needs.prepare.outputs.slabs != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        slab: ${{ fromJSON(needs.prepare.outputs.slabs) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.prepare.outputs.run_id }}
+          name: r36-slab-${{ matrix.slab }}
+          path: current
+      - uses: actions/download-artifact@v4
+        if: contains(fromJSON('[0,2,15,19]'), matrix.slab)
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49737309314
+          name: r37-slab-${{ matrix.slab }}
+          path: prior37
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          mkdir -p result
+          kind=r36; source=current/r36-cover.json
+          if [[ -f prior37/r37-cover.json ]]; then
+            if [[ ! -f "$source" ]] || python3 -c 'import json,sys;a,b=map(lambda p:json.load(open(p)),sys.argv[1:]);sys.exit(not (b["complete"] or b["outer_nodes"]>a["outer_nodes"]))' "$source" prior37/r37-cover.json; then
+              kind=r37; source=prior37/r37-cover.json
+            fi
+          fi
+          cp "$source" result/source.json
+          .venv/bin/python -B research/r39_frontier.py --mode coarse --slab ${{ matrix.slab }} --kind "$kind" --source result/source.json --output result/frontier.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontier-${{ matrix.slab }}
+          path: result
+  fine:
+    needs: [prepare,coarse]
+    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.fine != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.fine) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontier-${{ matrix.slab }}
+          path: frontier
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r39_frontier.py --mode fine --slab ${{ matrix.slab }} --sub ${{ matrix.sub }} --frontier frontier/frontier.json --seconds 3600 --budget 18000000 --output r39-fine.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fine-${{ matrix.slab }}-${{ matrix.sub }}
+          path: r39-fine.json
+      - run: python3 -c 'import json,sys;sys.exit(not json.load(open("r39-fine.json"))["complete"])'
+  aggregate:
+    if: always() && needs.prepare.result == 'success'
+    needs: [prepare,coarse,fine]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fetch exact verifier revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.prepare.outputs.run_id }}
+          pattern: r36-slab-*
+          path: current
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49737309314
+          pattern: r37-slab-*
+          path: prior
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: frontier-*
+          path: frontiers
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: fine-*
+          path: repairs
+      - name: Independently check compositional coverage
+        run: python3 research/r39_aggregate.py --current current --prior prior --frontiers frontiers --repairs repairs --output r39-package
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r39-global-certificate
+          path: r39-package
+          retention-days: 90
+      - name: Strict full proof gate
+        run: python3 -c 'import json,sys;sys.exit(not json.load(open("r39-package/GLOBAL.json"))["complete"])'
+  archive:
+    needs: aggregate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Fetch main
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin main
+          git checkout -b main FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: r39-global-certificate
+          path: certificates/r39_0526
+      - run: |
+          python3 -c 'import json;assert json.load(open("certificates/r39_0526/GLOBAL.json"))["complete"] is True'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f certificates/r39_0526
+          git diff --cached --quiet || git commit -m "Archive complete composite .526 certificate"
+          git push origin HEAD:main

@@ -8,7 +8,7 @@ import argparse,base64,gzip,heapq,json,time,os
 from r49_consolidate import scan,extent,req
 from r51_union import complement,contains,area
 from r43_verify import load_solver,terminal
-import r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as M,r48_radius
+import r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as M,r48_radius,r53_fine
 
 def save(path,data):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data,separators=(',',':')));os.replace(tmp,path)
@@ -31,7 +31,7 @@ def verify(d,i,H,require_complete=True):
     req(d['complete'] is (not remaining),'completion flag')
     if require_complete:req(not remaining,'nonempty complement')
     for r in d['records']:
-        req(terminal(H,r),'failed exact leaf: '+str(r))
+        req(r53_fine.replay(H,r) if r[0]=='f' else terminal(H,r),'failed exact leaf: '+str(r))
     return len(d['records'])
 
 def main():
@@ -42,7 +42,7 @@ def main():
     H=load_solver('r46',i);stable=H.radius_bound;r48_radius.install(H);fast=H.radius_bound
     def check(r):
         H.radius_bound=stable
-        try:return terminal(H,r)
+        try:return r53_fine.replay(H,r) if r[0]=='f' else terminal(H,r)
         finally:H.radius_bound=fast
     if a.verify:
         d=json.loads(a.verify.read_text());H.radius_bound=stable;n=verify(d,i,H);save(a.output,d);print('R51 FULL REPLAY PASS',i,n,flush=True);return
@@ -59,7 +59,7 @@ def main():
         for row in d['slabs']:
             if row['slab']==i:
                 req(row['source_sha256']==base['sha256'],'proposal source hash')
-                req(all(any(contains(b,r[1]) for b in base['remaining']) for r in row['proposals']),'proposal root')
+                req(all(contains(root,r[1]) for r in row['proposals']),'proposal root')
                 local.extend(row['proposals'])
     # Replay same-slab certificates at their original sizes. A successful
     # rectangle may overlap any previously accepted one; no duplicated
@@ -86,7 +86,7 @@ def main():
         if check(r):
             accepted.append(r);refresh();return True
         bad+=1;return False
-    same=[r for s in sources if s['slab']==i for r in s['leaves']]+local
+    same=[r for s in sources if s['slab']==i for r in s['leaves']]+local+r53_fine.proposals(H,i)
     same.sort(key=lambda r:area(r[1]),reverse=True)
     for k,r in enumerate(same):
         if not gaps:break

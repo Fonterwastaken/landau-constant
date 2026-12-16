@@ -13,7 +13,7 @@ jobs:
   lean:
     name: Lean 4 kernel build
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Fetch exact commit (SHA-1 or SHA-256)
         shell: bash
@@ -29,6 +29,15 @@ jobs:
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: python3 scripts/audit_lean.py
+      - name: Verify committed Lean archive against hashed source data
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          for i in $(seq 0 20); do
+            python3 scripts/generate_spectral_cover.py --package certificates/r47_0526 --slab "$i" --integrated --output "$tmp/Slab$i.lean"
+            diff -u "Landau/Archive0526/Slab$i.lean" "$tmp/Slab$i.lean"
+          done
       - name: Install elan
         shell: bash
         run: |

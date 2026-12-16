@@ -27,19 +27,19 @@ def nonnegative {N : ℕ} (a : Score N) : Prop :=
   ∀ i : Fin N, 0 ≤ (a.panels i).v
 
 def lo0 {N : ℕ} (a : Score N) : ℚ :=
-  ∑ i : Fin N, (a.panels i).v * (a.panels i).w
+  (List.ofFn (fun i : Fin N => (a.panels i).v * (a.panels i).w)).sum
 
 def loc {N : ℕ} (a : Score N) : ℚ :=
-  ∑ i : Fin N, (a.panels i).v * (a.panels i).cl
+  (List.ofFn (fun i : Fin N => (a.panels i).v * (a.panels i).cl)).sum
 
 def hic {N : ℕ} (a : Score N) : ℚ :=
-  ∑ i : Fin N, (a.panels i).v * (a.panels i).cu
+  (List.ofFn (fun i : Fin N => (a.panels i).v * (a.panels i).cu)).sum
 
 def los {N : ℕ} (a : Score N) : ℚ :=
-  ∑ i : Fin N, (a.panels i).v * (a.panels i).sl
+  (List.ofFn (fun i : Fin N => (a.panels i).v * (a.panels i).sl)).sum
 
 def his {N : ℕ} (a : Score N) : ℚ :=
-  ∑ i : Fin N, (a.panels i).v * (a.panels i).su
+  (List.ofFn (fun i : Fin N => (a.panels i).v * (a.panels i).su)).sum
 
 def amin (l u : ℚ) : ℚ := max 0 (max l (-u))
 
@@ -86,20 +86,20 @@ theorem sum_bounds {N : ℕ} (a : Score N) (hn : nonnegative a)
     ((∑ i, ((a.panels i).v : ℝ)*s i) ≤ (his a : ℝ)) := by
   have hp (i : Fin N) : 0 ≤ ((a.panels i).v : ℝ) := by exact_mod_cast hn i
   constructor
-  · unfold lo0
+  · simp only [lo0, List.sum_ofFn]
     push_cast
     exact Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (h i).1 (hp i))
   refine ⟨?_,?_,?_,?_⟩
-  · unfold loc
+  · simp only [loc, List.sum_ofFn]
     push_cast
     exact Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (h i).2.1 (hp i))
-  · unfold hic
+  · simp only [hic, List.sum_ofFn]
     push_cast
     exact Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (h i).2.2.1 (hp i))
-  · unfold los
+  · simp only [los, List.sum_ofFn]
     push_cast
     exact Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (h i).2.2.2.1 (hp i))
-  · unfold his
+  · simp only [his, List.sum_ofFn]
     push_cast
     exact Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (h i).2.2.2.2 (hp i))
 
@@ -202,7 +202,7 @@ theorem weighted_sound {N : ℕ} (a : Score N) (ha : checkWeighted a = true)
   obtain ⟨hn,hcut⟩ := hh
   have hsum : (lo0 a : ℝ) ≤ moment N u (vals a) W := by
     rw [moment_fin]
-    unfold lo0
+    simp only [lo0, List.sum_ofFn]
     push_cast
     apply Finset.sum_le_sum
     intro i _

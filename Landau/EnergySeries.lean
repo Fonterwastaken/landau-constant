@@ -42,7 +42,9 @@ theorem deriv_power_norm_sq (g : ℂ → ℂ) (z g' : ℂ)
   change ‖deriv (g ^ (n+1)) z‖^2 = _
   rw [hp]
   simp only [Nat.succ_sub_one, norm_mul, norm_pow, Nat.cast_add,
-    Nat.cast_one, Complex.norm_natCast]
+    Nat.cast_one]
+  rw [← Nat.cast_one (R := ℂ), ← Nat.cast_add, Complex.norm_natCast]
+  push_cast
   have hpow : (‖g z‖^2)^n = (‖g z‖^n)^2 := by
     rw [← pow_mul, ← pow_mul, Nat.mul_comm 2 n]
   rw [hpow]

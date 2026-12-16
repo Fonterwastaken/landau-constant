@@ -1,4 +1,4 @@
-name: R51 targeted continuation to 19 of 21
+name: R51 targeted continuation to 21 of 21
 on:
   workflow_run:
     workflows: ['R51 exact union frontier completion']
@@ -96,7 +96,7 @@ jobs:
                   if d==json.loads(v.read_text()) and d['complete'] and not d['remaining'] and check_cover(d['root'],[r[1] for r in d['records']]):
                       done.append(d['slab'])
           done=sorted(set(done))
-          remaining=[i for i in (1,3,4,5,6,8,12) if i not in done]
+          remaining=[i for i in range(21) if i not in done]
           print('R51 verified source strata',done,'remaining',remaining)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('slabs='+json.dumps(remaining)+'\n')
           Path('r51-plan.json').write_text(json.dumps({'complete_sources':done,'remaining':remaining},indent=2))

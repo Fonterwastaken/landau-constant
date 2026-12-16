@@ -17,7 +17,9 @@ not the older attained-radius Target in Statement.lean. See
 | Cusp distance and Fourier score | [R86/R87](https://github.com/Fonterwastaken/landau-constant/actions/runs/49816899890) | Kernel-checked generic scalar inequalities |
 | Outward profile composition | [R87](https://github.com/Fonterwastaken/landau-constant/actions/runs/49816899890) | Kernel-checked distance and profile transfer |
 | Six outer radial infeasibility records and global logical composition | [R88](https://github.com/Fonterwastaken/landau-constant/actions/runs/49840107559) | Exact rational margins; exclusion conditional on sharp pair geometry |
-| Integrated archive | R89, Landau/Archive0526.lean | All 21 closed covers materialized from archive; combined kernel build pending |
+| Integrated archive | R89, Landau/Archive0526.lean | All 21 closed covers materialized from archive; [combined kernel build PASS](https://github.com/Fonterwastaken/landau-constant/actions/runs/49877814171) |
+
+| Opposite-probe geometry and nearest outside-cone point | [R92](https://github.com/Fonterwastaken/landau-constant/actions/runs/49882528092) | Actual omitted-set geometry; linear and sharp radial caps; standard axioms |
 
 ## Remaining dependencies of the final theorem
 
@@ -31,7 +33,7 @@ not the older attained-radius Target in Statement.lean. See
   lemmas do not yet provide the analytic origin of the bounds.
 - C. Certify the rounding operations and trigonometric/log/cusp tables, then
   verify the numerical terminal records and the full conditional witness
-  quantifier tree in Lean. R83 proves covers, not exclusions. R86/R87 address
+  quantifier tree in Lean. R89 integrates and proves the archived covers, not exclusions. R92 proves the radial pair caps given an open normalized domain and a nearest-radius lower bound. R86/R87 address
   the shared scalar score and profile rules but not yet all their inputs.
 - D. For each of the 21 archived slabs link every actual terminal exclusion to
   the real configuration, compose with geometric coverage, then prove the

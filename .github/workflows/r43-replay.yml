@@ -1,0 +1,44 @@
+name: R43 independent offline replay of closed .526 strata
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r43-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49736685558
+          pattern: r36-slab-*
+          path: current
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r39_aggregate.py --current current --prior prior --r41 r41 --frontiers frontiers --repairs repairs --output package
+          .venv/bin/python -B research/r43_verify.py --package package --partial --workers 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r43-verified-partial
+          path: package

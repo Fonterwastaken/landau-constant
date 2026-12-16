@@ -1,0 +1,86 @@
+name: R31 exact high-resolution repair of open .525 cells
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r31-repair.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repair:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2]
+        sub: [0,1,2,3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.525-${{ matrix.slab }}
+          path: frontier
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -m py_compile research/r31_repair.py research/r30_center.py
+          .venv/bin/python -B research/r31_repair.py --cover frontier/r28-cover.json --sub ${{ matrix.sub }} --output r31-repair.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repair-${{ matrix.slab }}-${{ matrix.sub }}
+          path: r31-repair.json
+  summarize:
+    if: always()
+    needs: repair
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: repair-*
+          path: results
+      - name: Check all eight local repairs
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from fractions import Fraction as Q
+          import json
+          rows=[]
+          for i in [0,2]:
+              for j in range(4):
+                  p=Path('results')/f'repair-{i}-{j}'/'r31-repair.json'
+                  if not p.exists():
+                      rows.append({'slab':i,'sub':j,'complete':False,'missing':True})
+                      continue
+                  a=json.loads(p.read_text())
+                  assert a['source_slab']==i and a['sub']==j
+                  assert list(map(Q,a['nearest_interval']))==[1+Q(4*i+j,1600),1+Q(4*i+j+1,1600)]
+                  assert a['complete']==(len(a['rows'])==a['roots'] and all(r['complete'] for r in a['rows']))
+                  rows.append({'slab':i,'sub':j,'roots':a['roots'],'complete':a['complete'],'closed':sum(r['complete'] for r in a['rows'])})
+          out={'target':'21/40','scope':'ONLY previously open R28 cells, not entire global domain','complete':all(a['complete'] for a in rows),'rows':rows}
+          print('R31 REPAIR SUMMARY',out)
+          Path('r31-summary.json').write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r31-summary
+          path: r31-summary.json
+      - run: python3 -c 'import json,sys;sys.exit(not json.load(open("r31-summary.json"))["complete"])'

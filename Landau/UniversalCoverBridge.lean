@@ -16,6 +16,7 @@ variable [IsManifold mℂ 1 X] [LocallyPathConnectedSpace X]
 variable [SemilocallySimplyConnectedSpace X] [PathConnectedSpace X]
 variable [T2Space X] [SecondCountableTopology X]
 
+omit [ChartedSpace ℂ X] [IsManifold mℂ 1 X] [LocallyPathConnectedSpace X] [SemilocallySimplyConnectedSpace X] [T2Space X] [SecondCountableTopology X] in
 theorem proj_surjective (x₀ : X) :
     Function.Surjective (UniversalCover.proj : UniversalCover x₀ → X) := by
   apply Set.range_eq_univ.mp

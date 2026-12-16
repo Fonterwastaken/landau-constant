@@ -174,7 +174,7 @@ theorem inverse_coefficients (F G : ℂ⟦X⟧) (l2 l3 l4 l5 : ℂ)
   rw [hInv, hX2] at e2
   norm_num [Finset.sum_range_succ, f0, hF1, hF2, hF3, hF4, hF5, hF6, hG1, p2_2] at e2
   have c2 : coeff 2 G = 0 := by
-    linear_combination -e2/2
+    exact e2
   have e3 := subst_coeff_range F G hG0 3
   rw [hInv, hX3] at e3
   norm_num [Finset.sum_range_succ, f0, hF1, hF2, hF3, hF4, hF5, hF6, hG1, p2_3, p3_3] at e3

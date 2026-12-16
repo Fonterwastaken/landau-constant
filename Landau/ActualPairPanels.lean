@@ -133,5 +133,104 @@ theorem observation_continuous {z : PairData} (M : PairModel z) (i : Fin 21)
   change Continuous (fun t => Real.log (M.metric.rho (w t))-K*((M.metric.rho (w t))^2-1))
   exact (hρ.log hn).sub (continuous_const.mul ((hρ.pow 2).sub continuous_const))
 
+/-- Witness proximity in archive coordinates follows from the actual
+omitted point, rather than a newly selected witness at each leaf. -/
+theorem witness_close {z : PairData} (M : PairModel z) (A : ArchiveTree.Assignment M)
+    (P : Probe) : dist (toArchive M (A.point P)) (P.point z) < radius := by
+  have h := from_distance M (toArchive M (A.point P)) (P.point z)
+  rw [inverse] at h
+  rw [← h]
+  exact A.close P
+
+/-- Cartesian projection of a polar witness onto a center. Completing
+the square gives the projection-root calculation in radius_bound. -/
+theorem projection_identity (b θ : ℝ) (c : ℂ) :
+    ‖polar b θ-c‖^2 =
+      (b-(c.re*Real.cos θ+c.im*Real.sin θ))^2+
+      (-c.re*Real.sin θ+c.im*Real.cos θ)^2 := by
+  rw [← Complex.normSq_eq_norm_sq,Complex.normSq_apply,
+    Complex.sub_re,Complex.sub_im,polar_re,polar_im]
+  have h := Real.cos_sq_add_sin_sq θ
+  calc
+    _ = b^2*((Real.cos θ)^2+(Real.sin θ)^2)-
+        2*b*(c.re*Real.cos θ+c.im*Real.sin θ)+c.re^2+c.im^2 := by ring
+    _ = b^2-2*b*(c.re*Real.cos θ+c.im*Real.sin θ)+c.re^2+c.im^2 := by rw [h,mul_one]
+    _ = _ := by
+      calc
+        _ = b^2-2*b*(c.re*Real.cos θ+c.im*Real.sin θ)+
+            (c.re^2+c.im^2)*((Real.cos θ)^2+(Real.sin θ)^2) := by rw [h,mul_one]
+        _ = _ := by ring
+
+/-- Outward projection-root certificate for the SAME selected witness.
+A proposed rational X bounds the parallel projection and Y bounds the
+square of its perpendicular projection from below. -/
+theorem witness_radius {z : PairData} (M : PairModel z) (A : ArchiveTree.Assignment M)
+    (P : Probe) (X Y : ℝ)
+    (hx : (P.point z).re*Real.cos (toArchive M (A.point P)).arg+
+      (P.point z).im*Real.sin (toArchive M (A.point P)).arg ≤ X)
+    (hy : Y ≤ (-(P.point z).re*Real.sin (toArchive M (A.point P)).arg+
+      (P.point z).im*Real.cos (toArchive M (A.point P)).arg)^2)
+    (hY : Y ≤ radius^2) :
+    ‖A.point P‖ ≤ X+Real.sqrt (radius^2-Y) := by
+  let θ := (toArchive M (A.point P)).arg
+  have hrep : toArchive M (A.point P) = polar ‖A.point P‖ θ := by
+    rw [← to_norm M (A.point P)]
+    exact (polar_arg _).symm
+  have hdist := witness_close M A P
+  rw [dist_eq_norm,hrep] at hdist
+  have hsq : ‖polar ‖A.point P‖ θ-P.point z‖^2 < radius^2 := by
+    nlinarith [mul_pos (sub_pos.mpr hdist)
+      (show 0 < radius+‖polar ‖A.point P‖ θ-P.point z‖ by
+        have h : 0 < radius := by norm_num [radius]
+        positivity)]
+  rw [projection_identity] at hsq
+  exact PanelGeometry.projection_root _ _ _ radius X Y hsq hx hy hY
+
+/-- Conditional endpoint tightening in the near branch. The first
+radius is always minimal; no assumption on the witness angle is needed. -/
+theorem conditional_near {z : PairData} (M : PairModel z)
+    (p : ℂ) (hp : p ∈ M.Uᶜ) (Z : ℝ) (hZ : ‖p‖ ≤ Z) :
+    z.a ≤ Z ∧ ‖M.p‖ ≤ Z+2*z.d := by
+  have h := (M.min_radius p hp).trans hZ
+  exact ⟨h,by linarith [M.geometry.2.2.1,M.second_radius]⟩
+
+/-- Conditional endpoint tightening in the outside-cone branch.
+The same witness must belong to the cone defining the second minimum. -/
+theorem conditional_outside {z : PairData} (M : PairModel z)
+    (p : ℂ) (hp : p ∈ M.Uᶜ) (Z : ℝ) (hZ : ‖p‖ ≤ Z)
+    (hc : p.re ≤ Real.cos (3/10)*‖p‖) :
+    ‖M.p‖ ≤ Z ∧ z.a ≤ Z-2*z.d := by
+  have h := (M.cone_min p hp hc).trans hZ
+  exact ⟨h,by linarith [M.geometry.2.2.1,M.second_radius]⟩
+
+/-- In the rotated/reflected archive, being outside the nearest cone
+is exactly a cosine inequality relative to the angle pi+h.
+This proof uses the two exact laws of cosines and cancels positive
+radii; the reflection does not change the angle separation. -/
+theorem outside_from_archive {z : PairData} (M : PairModel z)
+    (p : ℂ) (hp : p ∈ M.Uᶜ) (θ : ℝ)
+    (hrep : toArchive M p = polar ‖p‖ θ)
+    (hc : Real.cos (θ-(Real.pi+z.h)) ≤ Real.cos (3/10)) :
+    p.re ≤ Real.cos (3/10)*‖p‖ := by
+  have ha : 0 < z.a := by linarith [M.geometry.1]
+  have hb : 0 < ‖p‖ := ha.trans_le (M.min_radius p hp)
+  have he := ArchiveProbes.distance M p (z.a:ℂ)
+  rw [dist_eq_norm,dist_eq_norm,hrep,nearest_polar M] at he
+  have hs := congrArg (fun x : ℝ => x^2) he
+  change ‖polar ‖p‖ θ-polar z.a (Real.pi+z.h)‖^2 =
+      ‖p-(z.a:ℂ)‖^2 at hs
+  rw [distance_sq,← Complex.normSq_eq_norm_sq,Complex.normSq_apply,
+    Complex.sub_re,Complex.sub_im,Complex.ofReal_re,Complex.ofReal_im,sub_zero] at hs
+  have hnorm := Complex.sq_norm p
+  rw [Complex.normSq_apply] at hnorm
+  unfold sqDist at hs
+  have hp0 : 0 ≤ z.a*(‖p‖*(Real.cos (3/10)-Real.cos (θ-(Real.pi+z.h)))) :=
+    mul_nonneg ha.le (mul_nonneg hb.le (sub_nonneg.mpr hc))
+  by_contra! hbad
+  have hneg : 0 < z.a*(p.re-Real.cos (3/10)*‖p‖) :=
+    mul_pos ha (sub_pos.mpr hbad)
+  nlinarith only [hs,hnorm,hp0,hneg]
+
+
 end
 end Landau.ActualPairPanels

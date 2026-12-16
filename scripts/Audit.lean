@@ -144,3 +144,8 @@ import Landau
 #print axioms Landau.WitnessChecker.excludes
 #print axioms Landau.AnalyticBridge.reduce_counterexample
 #print axioms Landau.ReflectiveAssembly.conditional_lower_bound
+
+#print axioms Landau.PairTerminal103.rows_good
+#print axioms Landau.PairTerminal103.concrete_exclusion
+#print axioms Landau.PairTerminal103.archived_record_exclusion
+#print axioms Landau.PairTerminal103.analytic_cap_upper

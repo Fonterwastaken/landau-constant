@@ -84,7 +84,9 @@ def normalizeMetric {U : Set ℂ} (M : RawMetric U) (c : ℂ)
   rho := scaledRho M c (M.rho c)
   continuous := by
     unfold scaledRho
-    exact (M.continuous.comp (by fun_prop) (fun _ hw => hw)).div continuousOn_const (fun _ _ => htau.ne')
+    have hf : Continuous (fun w : ℂ => c+w/(M.rho c:ℂ)) := by fun_prop
+    have hm : MapsTo (fun w : ℂ => c+w/(M.rho c:ℂ)) (DomainNormalization.normalize U c (M.rho c)) U := fun _ hw => hw
+    exact (M.continuous.comp hf.continuousOn hm).div continuousOn_const (fun _ _ => htau.ne')
   zero_mem := by simpa [DomainNormalization.normalize] using hc
   at_zero := by simp [scaledRho,htau.ne']
   minimum w hw := (le_div_iff₀ htau).2 (by simpa using hmin _ hw)

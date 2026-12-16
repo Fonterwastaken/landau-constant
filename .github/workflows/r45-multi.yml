@@ -1,0 +1,75 @@
+name: R45 exact multi-probe benchmark
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r45-multi.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49742740614
+          name: r42-${{ matrix.slab }}
+          path: seed
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          PYTHONPATH=research .venv/bin/python -B - <<'PY'
+          import json,time
+          from pathlib import Path
+          from fractions import Fraction as Q
+          import r41_solver as H
+          import r40_tail,r41_probe_catalog as A,r42_probe_catalog as B,r45_multi as C
+          d=json.loads(Path('seed/r42.json').read_text())
+          r40_tail.install(H);A.install(H);H.setup('.526',5,d['slab'],400)
+          row=[x for x in d['rows'] if x['variant']=='R42' and x['complete']][-1]
+          b=tuple(row['box']);z=row['record']
+          pair=((Q(z[2]),Q(z[3])),(Q(z[4]),Q(z[5])))
+          rows=[]
+          for expansion in (0,1,2,4,8):
+              box=(max(0,b[0]-expansion),min(927,b[1]+expansion),b[2],b[3])
+              start=time.monotonic();cat=A.Catalog(H,box);ok=cat.pair(*pair)
+              result={'box':box,'pair':ok,'pair_evaluations':cat.count}
+              if not ok:
+                  cs,n,m=C.search(H,box,[pair],budget=12000)
+                  result.update(multi=cs is not None,multi_evaluations=n)
+                  if cs is not None:
+                      replay,c,margin=C.verify(H,box,cs,budget=15000)
+                      H.req(replay,'fresh multi replay')
+                      result.update(centers=[[str(x),str(y)] for x,y in cs],replay=c,margin=str(margin))
+              else:result.update(multi='not needed')
+              result['seconds']=round(time.monotonic()-start,3)
+              rows.append(result);print('R45 BENCHMARK',result,flush=True)
+              Path('r45.json').write_text(json.dumps({'slab':d['slab'],'rows':rows},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r45-${{ matrix.slab }}
+          path: r45.json

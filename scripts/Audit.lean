@@ -177,3 +177,6 @@ import Landau
 #print axioms Landau.HolomorphicLog.exists_log
 #print axioms Landau.HolomorphicLog.positive_log
 #print axioms Landau.PunctureEstimate.density_lower
+
+#print axioms Landau.FourierCauchy.inverse_moment
+#print axioms Landau.FourierCauchy.direct_moment

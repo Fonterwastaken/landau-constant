@@ -209,8 +209,45 @@ jobs:
           retention-days: 90
       - name: Strict full proof gate
         run: python3 -c 'import json,sys;sys.exit(not json.load(open("r39-package/GLOBAL.json"))["complete"])'
-  archive:
+  offline-replay:
     needs: aggregate
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        slab: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r39-global-certificate
+          path: package
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r43_verify.py --package package --unit ${{ matrix.slab }}
+          if python3 -c 'import json,sys;sys.exit(json.load(open("package/GLOBAL.json"))["slabs"][int(sys.argv[1])]["method"]!="composite")' ${{ matrix.slab }}; then
+            for sub in 0 1 2 3; do
+              .venv/bin/python -B research/r43_verify.py --package package --unit ${{ matrix.slab }} --sub "$sub"
+            done
+          fi
+  archive:
+    needs: [aggregate,offline-replay]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

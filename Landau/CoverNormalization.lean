@@ -54,6 +54,7 @@ def scaleFamily {U : Set ℂ} (C : Family U) (c : ℂ) (tau : ℝ) (ht : 0 < tau
     have hBm : MapsTo B (ball b r) U := fun w hw => hm hw
     have hEq : P.F y = B x := by
       change forward c tau (P.F y) = G x at he
+      change P.F y = backward c tau (G x)
       rw [← he]
       exact (backward_forward c tau ht.ne' _).symm
     obtain ⟨g,hg,hgm,hgy,hge⟩ := P.lift B b r x y hB hBm hx hy hEq
@@ -108,11 +109,11 @@ theorem metricConstruction (hcovers : FamilyConstruction) :
   have hV : IsOpen V := DomainNormalization.normalize_open U c tau hU
   have hVb : Bornology.IsBounded V := by
     rw [show V = forward c tau '' U from normalized_image U c tau ht]
-    exact hb.image_lipschitz (show LipschitzWith ⟨tau,ht.le⟩ (forward c tau) from by
-      intro x y
-      simp only [forward,edist_dist,dist_eq_norm,← mul_sub]
-      rw [show x-c-(y-c)=x-y by ring,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos ht]
-      simp)
+    obtain ⟨R,hR,hRb⟩ := hb.subset_ball_lt 0 c
+    apply isBounded_ball.subset (s := ball (0:ℂ) (tau*R))
+    rintro w ⟨v,hv,rfl⟩
+    rw [mem_ball,dist_zero_right,forward,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos ht]
+    exact mul_lt_mul_of_pos_left (by simpa [mem_ball,dist_eq_norm] using hRb hv) ht
   have hNmin : ∀ w ∈ V, 1 ≤ rho N w := by
     intro w hw
     rw [scaled_density C c tau ht w hw]

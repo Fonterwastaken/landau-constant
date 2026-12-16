@@ -76,3 +76,5 @@ import Landau.FourierCauchy
 
 import Landau.CoverNormalization
 import Landau.CoverLifting
+
+import Landau.PanelGeometry

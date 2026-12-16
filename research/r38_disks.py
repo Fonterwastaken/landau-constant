@@ -97,12 +97,18 @@ def install(H):
         return A,x,y,C-A-j0+err
     def exclusion(disks,ls):
         for A,x,y,r in disks:
-            if r<0 or any(disk_line_excluded(A,x,y,r,l) for l in ls):
-                telemetry['line']+=1;return True
-        for i,a in enumerate(disks):
-            if any(two_disks_excluded(a,b) for b in disks[i+1:]):
-                telemetry['disk_pair']+=1;return True
-        return False
+            if r<0:
+                telemetry['line']+=1;return Q(-r,max(1,A))
+            for a,b,c in ls:
+                q=A*c-a*x-b*y;d=r*r*(a*a+b*b)
+                if q>0 and q*q>d:
+                    telemetry['line']+=1;return Q(q*q-d,max(1,q*q+d))
+        for i,(A,x,y,r) in enumerate(disks):
+            for B,u,v,s in disks[i+1:]:
+                q=(B*x-A*u)**2+(B*y-A*v)**2;d=(B*r+A*s)**2
+                if q>d:
+                    telemetry['disk_pair']+=1;return Q(q-d,max(1,q+d))
+        return Q(0)
     def setup(*args,**kwargs):
         orig_setup(*args,**kwargs)
         lam[:]=[radial_lambda(1+Q(i,1600)) for i in range(97)]
@@ -122,7 +128,8 @@ def install(H):
             out.append(v)
             if current[0] is not None:
                 ds=disk(ch,v)
-                if exclusion(disks+[ds],lines(current[0])):return Q(1,10**18),None
+                gap=exclusion(disks+[ds],lines(current[0]))
+                if gap>0:return gap,None
                 disks.append(ds)
         H.req(len(out)==len(H.CHANNELS),'complete profile vector')
         return Q(0),out

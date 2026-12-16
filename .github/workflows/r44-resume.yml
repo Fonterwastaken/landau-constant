@@ -1,0 +1,85 @@
+name: R44 checkpoint guided asymmetric completion
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r44-resume.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slab: [1,4,9,13]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49736685558
+          name: r36-slab-${{ matrix.slab }}
+          path: source
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r44_resume.py --slab ${{ matrix.slab }} --source source/r36-cover.json --output r44-cover.json --seconds 2400
+      - name: Replay every accepted leaf if complete
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r44-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r44_resume.py --slab ${{ matrix.slab }} --verify r44-cover.json --output r44-replay.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r44-slab-${{ matrix.slab }}
+          path: r44-*.json
+  report:
+    needs: cover
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r44-slab-*
+          path: results
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,hashlib
+          rows=[]
+          for i in (1,4,9,13):
+              p=Path('results')/f'r44-slab-{i}';d=p/'r44-cover.json';v=p/'r44-replay.json'
+              row=dict(slab=i,complete=False)
+              if d.exists():
+                  a=json.loads(d.read_text())
+                  row.update(nodes=a['outer_nodes'],evaluations=a['inner_evaluations'],open=len(a['open']),pending=len(a['pending']))
+                  if a['complete'] and v.exists():
+                      assert a==json.loads(v.read_text())
+                      row.update(complete=True,cover_sha256=hashlib.sha256(d.read_bytes()).hexdigest(),replay_sha256=hashlib.sha256(v.read_bytes()).hexdigest())
+              rows.append(row)
+          print('R44 SUMMARY',rows)
+          Path('r44-summary.json').write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r44-summary
+          path: r44-summary.json

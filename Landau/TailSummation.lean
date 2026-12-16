@@ -39,7 +39,7 @@ term. It applies to arbitrary low-mode coefficients as well. -/
 theorem reallocate (j : ℕ) (D E L R : ℕ → ℝ)
     (hD : Summable D) (hE : Summable E) (hL : Summable L) (hR : Summable R)
     (hedge : ∀ n, E n ≤ L n+R n) :
-    (∑' n, D n+E n) ≤ ∑' n, D n+L n+backward j R n := by
+    (∑' n, (D n+E n)) ≤ (∑' n, (D n+L n+backward j R n)) := by
   have hb := backward_summable j R hR
   have he := hE.tsum_le_tsum hedge (hL.add hR)
   rw [hL.tsum_add hR] at he
@@ -81,11 +81,13 @@ theorem row_nonpositive (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
     dsimp [a]
     exact_mod_cast (show 7 ≤ k+n by omega)
   have hb : 0 ≤ b := by dsimp [b]; positivity
-  have hb3 : b ≤ 3 := by exact_mod_cast hj
+  have hb3 : b ≤ 3 := by
+    dsimp [b]
+    exact_mod_cast hj
   obtain ⟨hl,hr,hrow⟩ := HessianTail.tail_row a b M ha hb hb3 hM hM28
   have hback : 0 ≤ (a*(a-b)/M-1)*a/(2*(a-b)) := by
     have h₁ : 0 ≤ a*(a-b)/M-1 := by
-      have hh := (le_div_iff₀ hM).2 (by simpa using hl)
+      have hh : 1 ≤ a*(a-b)/M := (le_div_iff₀ hM).2 (by simpa using hl)
       linarith
     have h₂ : 0 ≤ a := by linarith
     have h₃ : 0 ≤ 2*(a-b) := by linarith
@@ -101,7 +103,7 @@ theorem row_nonpositive (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
       dsimp [a,b]
       rw [Nat.cast_add, Nat.cast_sub hn, Nat.cast_add]
       ring
-    simp only [backward,if_pos hn,rightTerm,rightCoeff,leftTerm,leftCoeff,diagonal,
+    simp only [backward,hn,ite_true,rightTerm,rightCoeff,leftTerm,leftCoeff,diagonal,
       show k+(n-j)+j=k+n by omega,he,hc,hsum]
     change (1-a^2/M)*(x n)^2+
       ((a*(a+b)/M-1)*a/(2*(a+b)))*(x n)^2+
@@ -112,7 +114,7 @@ theorem row_nonpositive (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
   · have hpartial : 1-a^2/M+(a*(a+b)/M-1)*a/(2*(a+b)) ≤ 0 := by
       linarith only [hrow,hback]
     have h := mul_nonpos_of_nonpos_of_nonneg hpartial (sq_nonneg (x n))
-    simp only [backward,if_neg hn,add_zero,diagonal,leftTerm,leftCoeff,hsum]
+    simp only [backward,hn,ite_false,add_zero,diagonal,leftTerm,leftCoeff,hsum]
     change (1-a^2/M)*(x n)^2+
       ((a*(a+b)/M-1)*a/(2*(a+b)))*(x n)^2 ≤ 0
     rw [←add_mul]
@@ -127,12 +129,16 @@ theorem tail_nonpositive (k j : ℕ) (M : ℝ) (x u : ℕ → ℝ)
     (hx : ∀ n, 0 ≤ x n) (hu : ∀ n, |u n| ≤ x n*x (n+j))
     (hD : Summable (diagonal k M x)) (hE : Summable (edge k j M u))
     (hL : Summable (leftTerm k j M x)) (hR : Summable (rightTerm k j M x)) :
-    (∑' n, diagonal k M x n+edge k j M u n) ≤ 0 := by
+    (∑' n, (diagonal k M x n+edge k j M u n)) ≤ 0 := by
   have hed (n : ℕ) : edge k j M u n ≤ leftTerm k j M x n+rightTerm k j M x n := by
     let a : ℝ := ((k+n:ℕ):ℝ)
     let b : ℝ := ((k+n+j:ℕ):ℝ)
-    have ha : 7 ≤ a := by exact_mod_cast (show 7 ≤ k+n by omega)
-    have hb : a ≤ b := by exact_mod_cast (show k+n ≤ k+n+j by omega)
+    have ha : 7 ≤ a := by
+      dsimp [a]
+      exact_mod_cast (show 7 ≤ k+n by omega)
+    have hb : a ≤ b := by
+      dsimp [a,b]
+      exact_mod_cast (show k+n ≤ k+n+j by omega)
     have hab : M ≤ a*b := by
       have hb7 : 7 ≤ b := ha.trans hb
       have hh := mul_le_mul ha hb7 (by norm_num : (0:ℝ) ≤ 7) (by linarith : 0 ≤ a)

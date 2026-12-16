@@ -11,7 +11,7 @@ import importlib.util
 import r40_tail,r41_probe_catalog
 def req(c,m):
     if not c:raise ValueError(m)
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=4)
 def solver(i,j):
     spec=importlib.util.spec_from_file_location('r53_fine_instance',Path(__file__).with_name('r38_solver.py'))
     H=importlib.util.module_from_spec(spec);spec.loader.exec_module(H)

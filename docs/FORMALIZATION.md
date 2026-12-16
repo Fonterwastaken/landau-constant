@@ -14,8 +14,10 @@ not the older attained-radius Target in Statement.lean. See
 | Scalar root reduction and moment duality | [49790734536](https://github.com/Fonterwastaken/landau-constant/actions/runs/49790734536) | Supporting conditional lemmas |
 | Uniformization dependency | [R84](https://github.com/Fonterwastaken/landau-constant/actions/runs/49791401074) | External theorem and toolchain compatibility, not integration |
 | Clipped cusp energy | [R85](https://github.com/Fonterwastaken/landau-constant/actions/runs/49810048224) | Six theorem dependencies standard; endpoint minimum, positivity and monotonicity |
-| Cusp distance and Fourier score | R86, SpectralTerminal.lean | Candidate; initial CI failed on warning-as-error diagnostics; corrected code needs a green build |
-| Outward profile composition | R87, SpectralProfile.lean | Candidate; not yet counted as verified |
+| Cusp distance and Fourier score | [R86/R87](https://github.com/Fonterwastaken/landau-constant/actions/runs/49816899890) | Kernel-checked generic scalar inequalities |
+| Outward profile composition | [R87](https://github.com/Fonterwastaken/landau-constant/actions/runs/49816899890) | Kernel-checked distance and profile transfer |
+| Six outer radial infeasibility records and global logical composition | [R88](https://github.com/Fonterwastaken/landau-constant/actions/runs/49840107559) | Exact rational margins; exclusion conditional on sharp pair geometry |
+| Integrated archive | R89, Landau/Archive0526.lean | All 21 closed covers materialized from archive; combined kernel build pending |
 
 ## Remaining dependencies of the final theorem
 

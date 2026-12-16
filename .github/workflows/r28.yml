@@ -1,0 +1,152 @@
+name: R28 optimized exact covers (.522 and .525)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r28.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: '.522'
+            denom: 200
+            slab: 0
+            shared: ''
+          - target: '.522'
+            denom: 200
+            slab: 1
+            shared: ''
+          - target: '.522'
+            denom: 200
+            slab: 2
+            shared: ''
+          - target: '.522'
+            denom: 200
+            slab: 3
+            shared: ''
+          - target: '.522'
+            denom: 200
+            slab: 4
+            shared: ''
+          - target: '.522'
+            denom: 200
+            slab: 5
+            shared: ''
+          - target: '.522'
+            denom: 200
+            slab: 6
+            shared: ''
+          - target: '.522'
+            denom: 200
+            slab: 7
+            shared: ''
+          - target: '.522'
+            denom: 200
+            slab: 8
+            shared: ''
+          - target: '.525'
+            denom: 400
+            slab: 0
+            shared: ''
+          - target: '.525'
+            denom: 400
+            slab: 1
+            shared: '--shared'
+          - target: '.525'
+            denom: 400
+            slab: 2
+            shared: ''
+          - target: '.525'
+            denom: 400
+            slab: 10
+            shared: ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - run: |
+          .venv/bin/python -B research/r28_baseline_audit.py
+          .venv/bin/python -B research/r27_moment_caps.py
+          .venv/bin/python -m py_compile research/r28_hybrid.py research/r28_fast_table.py
+      - name: Search
+        run: .venv/bin/python -B research/r28_hybrid.py --target ${{ matrix.target }} --step-denom ${{ matrix.denom }} --slab ${{ matrix.slab }} --channels 5 --budget 6000000 --seconds 1800 ${{ matrix.shared }} --output r28-cover.json
+      - name: Replay completed tree
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r28-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r28_hybrid.py --target ${{ matrix.target }} --step-denom ${{ matrix.denom }} --slab ${{ matrix.slab }} --channels 5 --budget 7000000 --seconds 1400 --verify r28-cover.json --output r28-replay.json
+          else
+            echo "Incomplete slab, preserve the search frontier."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r28-${{ matrix.target }}-${{ matrix.slab }}
+          path: r28-*.json
+  aggregate:
+    if: always()
+    needs: cover
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r28-*
+          path: slabs
+      - name: Exact coverage gate
+        run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from fractions import Fraction as Q
+          def verified(target,denom,slab):
+              p=Path('slabs')/f'r28-{target}-{slab}'
+              dpath=p/'r28-cover.json'; vpath=p/'r28-replay.json'
+              row={'slab':slab,'complete':False}
+              if not dpath.exists():return row
+              d=json.loads(dpath.read_text())
+              a=1+Q(slab,denom);b=min(2*Q(target),a+Q(1,denom))
+              assert d['slab']==slab and d['step_denom']==denom and Q(d['target'])==Q(target)
+              assert list(map(Q,d['nearest_interval']))==[a,b]
+              assert d['h_parts']==1 and d['h_part']==0 and d['root'][:2]==[0,927]
+              row.update(outer_nodes=d['outer_nodes'],inner_evaluations=d['inner_evaluations'],open=len(d['open']),pending=len(d['pending']))
+              if d['complete'] and vpath.exists():
+                  v=json.loads(vpath.read_text())
+                  assert all(d[k]==v[k] for k in d if k!='inner_evaluations')
+                  assert v['complete'] is True and not v['open'] and not v['pending']
+                  assert Q(v['minimum_relative_margin'])>0
+                  row.update(complete=True,cover_sha256=hashlib.sha256(dpath.read_bytes()).hexdigest(),replay_sha256=hashlib.sha256(vpath.read_bytes()).hexdigest())
+              return row
+          a=[verified('.522',200,i) for i in range(9)]
+          b=[verified('.525',400,i) for i in range(20)]
+          out={'.522':{'complete':all(x['complete'] for x in a),'slabs':a},'.525':{'complete':all(x['complete'] for x in b),'slabs':b},'scope':'analytic metric reduction and R27 energy bounds; no Lean transfer'}
+          print('R28 AGGREGATE',out)
+          Path('r28-global.json').write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r28-global
+          path: r28-global.json
+      - name: Require complete .522 proof
+        run: python3 -c 'import json,sys;sys.exit(not json.load(open("r28-global.json"))[".522"]["complete"])'

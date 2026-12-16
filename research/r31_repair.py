@@ -13,6 +13,7 @@ def main():
     p.add_argument('--sub',type=int,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--fourth',action='store_true')
+    p.add_argument('--fifth',action='store_true')
     p.add_argument('--coarse',action='store_true')
     a=p.parse_args()
     prior=json.loads(a.cover.read_text())
@@ -22,7 +23,11 @@ def main():
     # The same outward formulas, now with twice the angular and distance resolution.
     oldT=H.T
     H.req(oldT==4096 and H.DS==65536,'old grids')
-    if a.fourth:
+    H.req(not (a.fourth and a.fifth),'choose one harmonic extension')
+    if a.fifth:
+        import r34_fifth
+        r34_fifth.install()
+    elif a.fourth:
         import r32_fourth
         r32_fourth.install()
     if a.coarse:
@@ -91,7 +96,7 @@ def main():
         print('R31 LOCAL', {k:v for k,v in row.items() if k!='tree'},flush=True)
         a.output.write_text(json.dumps({'target':'21/40','source_slab':prior['slab'],
              'sub':a.sub,'nearest_interval':[str(H.A0),str(H.A1)],
-             'angular_grid':H.T,'distance_grid':H.DS,'fourth_harmonic':a.fourth,'roots':len(roots),
+             'angular_grid':H.T,'distance_grid':H.DS,'fourth_harmonic':a.fourth or a.fifth,'fifth_harmonic':a.fifth,'roots':len(roots),
              'complete':len(rows)==len(roots) and all(x['complete'] for x in rows),
              'scope':'previously open leaves only; NOT a global proof','rows':rows},separators=(',',':')))
         if time.time()-start>1200:break

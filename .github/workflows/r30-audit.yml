@@ -1,0 +1,116 @@
+name: R30 audit and archive .522 certificate
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r30-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,1,2,3,4,5,6,7,8]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.522-${{ matrix.slab }}
+          path: certificate
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-global
+          path: manifest
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r27_moment_caps.py
+          .venv/bin/python -B research/r30_audit_0522.py --slab ${{ matrix.slab }} --cover certificate/r28-cover.json --replay certificate/r28-replay.json --manifest manifest/r28-global.json --output r30-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-0522-${{ matrix.slab }}
+          path: |
+            certificate
+            r30-audit.json
+          retention-days: 90
+  archive:
+    needs: audit
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Fetch source
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin main
+          git checkout -b main FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: audit-0522-*
+          path: certificates/r28_0522
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-global
+          path: certificates/r28_0522
+      - name: Validate archive and record provenance
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,hashlib
+          p=Path('certificates/r28_0522')
+          orig=json.loads((p/'r28-global.json').read_text())
+          assert orig['.522']['complete']
+          rows=[]
+          for i in range(9):
+              d=p/f'audit-0522-{i}'
+              a=json.loads((d/'r30-audit.json').read_text())
+              assert a['complete'] and a['slab']==i
+              for n,k in [('r28-cover.json','cover_sha256'),('r28-replay.json','replay_sha256')]:
+                  h=hashlib.sha256((d/'certificate'/n).read_bytes()).hexdigest()
+                  assert h==a[k]==orig['.522']['slabs'][i][k]
+              rows.append(a)
+          out={'target':'261/500','complete':True,'source_commit':'1d43fe66cb219e3e761f4affe8d21fa69ab0a54a004f9e74bc145a49c0da3028','source_run':49690661987,'nodes':sum(a['nodes'] for a in rows),'scalar_entries':sum(a['scalar_table_entries'] for a in rows),'slabs':rows}
+          (p/'AUDIT.json').write_text(json.dumps(out,indent=2))
+          print('COMPLETE SCALAR AUDIT',out)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landau-0522-audited-certificate
+          path: certificates/r28_0522
+          retention-days: 90
+      - name: Preserve audited proof trees in repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f certificates/r28_0522
+          git diff --cached --quiet || git commit -m "Archive all nine independently scalar-audited R28 .522 certificates"
+          git push origin HEAD:main

@@ -70,8 +70,10 @@ theorem from_distance {z : PairData} (M : PairModel z) (x y : ℂ) :
   split_ifs
   · rw [dist_eq_norm,dist_eq_norm]
     change ‖(starRingEnd ℂ) (star (rotation z)*x)-(starRingEnd ℂ) (star (rotation z)*y)‖=‖x-y‖
-    rw [← map_sub, norm_star]
-    exact (by simpa only [dist_eq_norm] using NormalizedAngle.rotation_dist (star (rotation z)) x y hn)
+    rw [← map_sub]
+    calc
+      _ = ‖star (rotation z)*x-star (rotation z)*y‖ := norm_star _
+      _ = _ := by simpa only [dist_eq_norm] using NormalizedAngle.rotation_dist (star (rotation z)) x y hn
   · exact NormalizedAngle.rotation_dist _ _ _ hn
 
 /-- The witness angle is measured in archive grid units. Cuts are

@@ -165,8 +165,10 @@ def sharp_m(d):
 def endpoint_caps(box):
  dl,dh=Q(box[2],RS),Q(box[3],RS)
  return min(A1+2*dh,sharp_m(dh)+dh),min(A1,sharp_m(dl)-dl)
+GEOM_FILTER=lambda box,p,q,w:False
 def infeasible(box):
- return A0+Q(box[2],RS)>sharp_m(Q(box[3],RS))
+ p,q=endpoint_caps(box)
+ return q<A0 or p<A0+2*Q(box[2],RS) or GEOM_FILTER(box,p,q,None)
 def pair(box):
  p,q=endpoint_caps(box)
  return profiles(box,ceil(p*RS),ceil(q*RS))
@@ -200,7 +202,7 @@ def envelope_at(box,tl,th,Z):
  else:
   if Z<mmin+Q(dl,RS):return None
   p=min(pmax,Z);q=min(qmax,Z-2*Q(dl,RS))
- if min(p,q,Z)<A0:return None
+ if min(p,q,Z)<A0 or GEOM_FILTER(box,p,q,(Z,tl,th)):return None
  return profiles(box,ceil(p*RS),ceil(q*RS),(ceil(Z*RS),tl,th))
 def point(box,side,probe,tl,th):
  return envelope_at(box,tl,th,radius_bound(box,side,probe,tl,th))

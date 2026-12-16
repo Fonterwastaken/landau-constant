@@ -32,14 +32,13 @@ def pointedCover (U : Set ℂ) (F : ℂ → ℂ) (c : ℂ)
     have : SimplyConnectedSpace (ball b r) := inferInstance
     have : LocallyPathConnectedSpace (ball b r) := isOpen_ball.locallyPathConnectedSpace
     let H : C(ball b r, U) :=
-      ⟨fun z => ⟨G z,hGm z.property⟩, continuous_subtype_mk
-        (continuousOn_iff_continuous_domRestrict.mp hG.continuousOn) _⟩
+      ⟨fun z => ⟨G z,hGm z.property⟩, (continuousOn_iff_continuous_domRestrict.mp hG.continuousOn).subtype_mk _⟩
     obtain ⟨L,⟨hL0,hLe⟩,_⟩ := hcov.existsUnique_continuousMap_lifts H
       ⟨x,hx⟩ ⟨y,hy⟩ (Subtype.ext he)
     let g : ℂ → ℂ := fun z => if hz : z ∈ ball b r then (L ⟨z,hz⟩ : ℂ) else 0
     have hgval : ∀ z : ball b r, g z = (L z : ℂ) := by
       intro z
-      simp [g,z.property]
+      exact dif_pos z.property
     have hgc : ContinuousOn g (ball b r) := by
       rw [continuousOn_iff_continuous_domRestrict]
       convert continuous_subtype_val.comp (map_continuous L) using 1

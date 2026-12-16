@@ -33,6 +33,28 @@ def disk_line_excluded(A,x,y,r,line):
     q=A*c-a*x-b*y
     return q>0 and q*q>r*r*(a*a+b*b)
 
+def disk_polyhedron_feasible(A,x,y,r,lines):
+    """Does the disk |A*u-(x,y)|<=r meet all rational halfplanes?
+    Closest point of a closed polyhedron to its center is either
+    the center, one orthogonal line projection, or a two-line vertex.
+    """
+    if r<0:return False
+    if all(a*x+b*y>=c*A for a,b,c in lines):return True
+    for a,b,c in lines:
+        n=a*a+b*b;q=c*A-a*x-b*y
+        if q<=0 or q*q>r*r*n:continue
+        X=x*n+q*a;Y=y*n+q*b;D=A*n
+        if all(e*X+f*Y>=g*D for e,f,g in lines):return True
+    for i,(a,b,c) in enumerate(lines):
+        for e,f,g in lines[i+1:]:
+            D=a*f-b*e
+            if not D:continue
+            X,Y=c*f-b*g,a*g-c*e
+            if D<0:X,Y,D=-X,-Y,-D
+            if (A*X-x*D)**2+(A*Y-y*D)**2>r*r*D*D:continue
+            if all(e*X+f*Y>=g*D for e,f,g in lines):return True
+    return False
+
 def two_disks_excluded(a,b):
     A,x,y,r=a;B,u,v,s=b
     return (B*x-A*u)**2+(B*y-A*v)**2>(B*r+A*s)**2
@@ -43,7 +65,7 @@ def install(H):
     orig_setup=H.setup;orig_score=H.score;orig_profiles=H.profiles
     orig_filter=H.GEOM_FILTER
     orig_test=H.test_profiles
-    current=[None];telemetry={'line':0,'disk_pair':0,'joint':0}
+    current=[None];telemetry={'line':0,'polyhedron':0,'disk_pair':0,'joint':0}
     p={3:Q(1,24),4:Q(2893,64000),5:(Q(7,30)+Q(3966,5000))/32,
        6:(Q(5,12)*Q(2893,1000)+Q(4721,6000))/64}
     lam=[]
@@ -103,6 +125,13 @@ def install(H):
                 q=A*c-a*x-b*y;d=r*r*(a*a+b*b)
                 if q>0 and q*q>d:
                     telemetry['line']+=1;return Q(q*q-d,max(1,q*q+d))
+            if not disk_polyhedron_feasible(A,x,y,r,ls):
+                telemetry['polyhedron']+=1
+                # Compute an exact normalized positive separation by expanding
+                # the disk in one integer tick. If that still fails, the
+                # original gap exceeds that tick; otherwise use the exact
+                # boolean result as a separate strict certificate.
+                return Q(1,max(1,A+r)**2) if not disk_polyhedron_feasible(A,x,y,r+1,ls) else Q(1,max(1,A+r,N)**8)
         for i,(A,x,y,r) in enumerate(disks):
             for B,u,v,s in disks[i+1:]:
                 q=(B*x-A*u)**2+(B*y-A*v)**2;d=(B*r+A*s)**2
@@ -134,11 +163,10 @@ def install(H):
         H.req(len(out)==len(H.CHANNELS),'complete profile vector')
         return Q(0),out
     def filt(box,p,q,w):
-        if orig_filter(box,p,q,w):return True
         hl,hh,_,_=box
         ls=[line(p,-hh,-hl),line(q,H.T//2+hl,H.T//2+hh)]
         if w is not None:ls.append(line(*w))
-        return not disk_halfplanes_feasible(ls)
+        return not disk_halfplanes_feasible(ls) or orig_filter(box,p,q,w)
     def joint(box,probe,A,C,vs):
         # Each family spans a closed angle interval. Use the widest
         # radius bound and weakest midpoint directional constraint.
@@ -163,4 +191,6 @@ if __name__=='__main__':
     assert disk_halfplanes_feasible([(N,0,N),(0,N,0)])
     assert disk_line_excluded(100,0,0,20,(N,0,N//2))
     assert two_disks_excluded((10,0,0,2),(10,5,0,2))
+    assert not disk_polyhedron_feasible(10,0,0,7,[(N,0,N*6//10),(0,N,N*6//10)])
+    assert disk_polyhedron_feasible(10,0,0,9,[(N,0,N*6//10),(0,N,N*6//10)])
     print('R38 integer geometry unit checks PASS')

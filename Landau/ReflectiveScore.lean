@@ -124,7 +124,7 @@ theorem arithmetic_sound {N : ℕ} (a : Score N) (hcheck : check a = true)
   exact score_contradiction _ J _ _ _ _ _ _ X Y hJ hr' hX hY hs' hcap hcut'
 
 /-- Extend finite panel values to natural indices, using zero off the grid. -/
-def vals {N : ℕ} (a : Score N) (k : ℕ) : ℝ :=
+noncomputable def vals {N : ℕ} (a : Score N) (k : ℕ) : ℝ :=
   if h : k < N then (a.panels ⟨k,h⟩).v else 0
 
 theorem moment_fin {N : ℕ} (a : Score N) (u : ℕ → ℝ) (F : ℝ → ℝ) :

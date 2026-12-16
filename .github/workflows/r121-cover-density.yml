@@ -27,16 +27,16 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: lake update
       - run: lake exe cache get
-      - run: lake build Landau.CoverDensity
+      - run: lake build Landau.CoverNormalization
       - name: Audit analytic logarithm
         run: |
           set -euo pipefail
-          printf '%s\n' 'import Landau.CoverDensity' '#print axioms Landau.CoverDensity.representation' '#print axioms Landau.CoverDensity.contract' '#print axioms Landau.CoverDensity.lifts' '#print axioms Landau.CoverDensity.log_lower' > AuditR98.lean
+          printf '%s\n' 'import Landau.CoverNormalization' '#print axioms Landau.CoverDensity.representation' '#print axioms Landau.CoverDensity.contract' '#print axioms Landau.CoverDensity.lifts' '#print axioms Landau.CoverDensity.log_lower' '#print axioms Landau.CoverDensity.cusp' '#print axioms Landau.CoverNormalization.metricConstruction' > AuditR98.lean
           lake env lean -DwarningAsError=true AuditR98.lean | tee axioms.log
           python3 - <<'PY'
           import re
           s=open('axioms.log').read()
-          for n in ('CoverDensity.representation','CoverDensity.contract','CoverDensity.lifts','CoverDensity.log_lower'):
+          for n in ('CoverDensity.representation','CoverDensity.contract','CoverDensity.lifts','CoverDensity.log_lower','CoverDensity.cusp','CoverNormalization.metricConstruction'):
               m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m is not None, n
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]

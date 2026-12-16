@@ -1,0 +1,211 @@
+name: R30 checkpoint-guided exact covers (.524 and .525)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r30.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      max-parallel: 25
+      matrix:
+        include:
+          - target: '.524'
+            denom: 200
+            slab: 0
+          - target: '.524'
+            denom: 200
+            slab: 1
+          - target: '.524'
+            denom: 200
+            slab: 2
+          - target: '.524'
+            denom: 200
+            slab: 3
+          - target: '.524'
+            denom: 200
+            slab: 4
+          - target: '.524'
+            denom: 200
+            slab: 5
+          - target: '.524'
+            denom: 200
+            slab: 6
+          - target: '.524'
+            denom: 200
+            slab: 7
+          - target: '.524'
+            denom: 200
+            slab: 8
+          - target: '.524'
+            denom: 200
+            slab: 9
+          - target: '.525'
+            denom: 400
+            slab: 0
+          - target: '.525'
+            denom: 400
+            slab: 1
+          - target: '.525'
+            denom: 400
+            slab: 2
+          - target: '.525'
+            denom: 400
+            slab: 3
+          - target: '.525'
+            denom: 400
+            slab: 4
+          - target: '.525'
+            denom: 400
+            slab: 5
+          - target: '.525'
+            denom: 400
+            slab: 6
+          - target: '.525'
+            denom: 400
+            slab: 7
+          - target: '.525'
+            denom: 400
+            slab: 8
+          - target: '.525'
+            denom: 400
+            slab: 9
+          - target: '.525'
+            denom: 400
+            slab: 10
+          - target: '.525'
+            denom: 400
+            slab: 11
+          - target: '.525'
+            denom: 400
+            slab: 12
+          - target: '.525'
+            denom: 400
+            slab: 13
+          - target: '.525'
+            denom: 400
+            slab: 14
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Download earlier R27 checkpoint
+        if: matrix.target == '.525'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49688778406
+          name: r27-slab-${{ matrix.slab }}
+          path: hint27
+      - name: Download later R28 checkpoint
+        if: matrix.target == '.525' && contains(fromJSON('[0,1,2,10]'), matrix.slab)
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.525-${{ matrix.slab }}
+          path: hint28
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -m py_compile research/r30_center.py
+          .venv/bin/python -B research/r28_baseline_audit.py
+          .venv/bin/python -B research/r27_moment_caps.py
+      - name: Resume or search
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -f hint28/r28-cover.json ]]; then
+            args=(--hint hint28/r28-cover.json)
+          elif [[ -f hint27/r27-cover.json ]]; then
+            args=(--hint hint27/r27-cover.json)
+          fi
+          .venv/bin/python -B research/r30_center.py --target ${{ matrix.target }} --step-denom ${{ matrix.denom }} --slab ${{ matrix.slab }} --channels 5 --budget 15000000 --seconds 3600 "${args[@]}" --output r30-cover.json
+      - name: Replay completed cover
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r30-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r30_center.py --target ${{ matrix.target }} --step-denom ${{ matrix.denom }} --slab ${{ matrix.slab }} --channels 5 --budget 15000000 --seconds 2800 --verify r30-cover.json --output r30-replay.json
+          else
+            echo "Incomplete slab, preserve frontier."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r30-${{ matrix.target }}-${{ matrix.slab }}
+          path: r30-*.json
+  aggregate:
+    if: always()
+    needs: cover
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r30-*
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49688778406
+          pattern: r27-slab-*
+          path: prior
+      - name: Exact coverage gate
+        run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from fractions import Fraction as Q
+          def verified(target,denom,slab):
+              prior=target=='.525' and slab>=15
+              p=Path('prior')/f'r27-slab-{slab}' if prior else Path('current')/f'r30-{target}-{slab}'
+              prefix='r27' if prior else 'r30'
+              dpath=p/f'{prefix}-cover.json'; vpath=p/f'{prefix}-replay.json'
+              row={'slab':slab,'complete':False,'source':prefix}
+              if not dpath.exists():return row
+              d=json.loads(dpath.read_text())
+              a=1+Q(slab,denom);b=min(2*Q(target),a+Q(1,denom))
+              D=(2*Q(target)-a)/(1-Q(231,10000))*10**6
+              D=-(-D.numerator//D.denominator)
+              assert d['slab']==slab and Q(d['target'])==Q(target)
+              assert list(map(Q,d['nearest_interval']))==[a,b]
+              assert d['root']==[0,927,0,D]
+              if not prior:assert d['step_denom']==denom and d['h_parts']==1 and d['h_part']==0
+              row.update(outer_nodes=d['outer_nodes'],inner_evaluations=d['inner_evaluations'],open=len(d['open']),pending=len(d['pending']))
+              if d['complete'] and vpath.exists():
+                  v=json.loads(vpath.read_text())
+                  assert all(d[k]==v[k] for k in d if k!='inner_evaluations')
+                  assert v['complete'] is True and not v['open'] and not v['pending']
+                  assert Q(v['minimum_relative_margin'])>0
+                  row.update(complete=True,cover_sha256=hashlib.sha256(dpath.read_bytes()).hexdigest(),replay_sha256=hashlib.sha256(vpath.read_bytes()).hexdigest())
+              return row
+          a=[verified('.524',200,i) for i in range(10)]
+          b=[verified('.525',400,i) for i in range(20)]
+          out={'.524':{'complete':all(x['complete'] for x in a),'slabs':a},'.525':{'complete':all(x['complete'] for x in b),'slabs':b},'scope':'analytic metric reduction and exact replay, no end-to-end Lean transfer'}
+          print('R30 AGGREGATE',out)
+          Path('r30-global.json').write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r30-global
+          path: r30-global.json
+      - name: Require complete .525 proof
+        run: python3 -c 'import json,sys;sys.exit(not json.load(open("r30-global.json"))[".525"]["complete"])'

@@ -86,6 +86,9 @@ def terminal(H,rec):
     if tag=='a':
         import r58_conditional
         return r58_conditional.replay(H,b,rec)
+    if tag=='d':
+        import r62_direct
+        return r62_direct.replay(H,b,rec)
     raise ValueError('nonterminal')
 def coarse_identity(d,i,H,kind):
     req(Q(d['target'])==TARGET and Q(d['R'])==R and d['slab']==i,'coarse target')

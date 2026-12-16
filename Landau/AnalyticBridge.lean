@@ -63,8 +63,9 @@ noncomputable def rotate {U : Set ℂ} (M : MetricData U) (v : ℂ) (hv : ‖v�
     have hderiv : ∀ w ∈ ball (0 : ℂ) a,
         HasDerivAt G (deriv g (v*w)*v) w := by
       intro w hw
-      exact ((hg.differentiableAt (isOpen_ball.mem_nhds (hmem w hw))).hasDerivAt.comp w
-        ((hasDerivAt_id w).const_mul v))
+      have hvd : HasDerivAt (fun y : ℂ => v*y) v w := by
+        simpa using (hasDerivAt_id w).const_mul v
+      exact (hg.differentiableAt (isOpen_ball.mem_nhds (hmem w hw))).hasDerivAt.comp w hvd
     refine ⟨G,fun w hw => (hderiv w hw).differentiableAt.differentiableWithinAt,
       fun w hw => hmap (hmem w hw),by simp [G,hg0],?_,?_⟩
     · intro w hw

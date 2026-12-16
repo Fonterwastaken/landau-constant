@@ -66,8 +66,12 @@ theorem mode_moments (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
         have h' := mode_norm n t
         rw [h,norm_zero] at h'
         norm_num at h'
-      field_simp [hn',hmode]
-      linear_combination F (circleMap 0 r t)*(1-(r:ℂ)^n) * mode_mul_conj n t
+      have he : conj (mode n t) = (mode n t)⁻¹ := by
+        apply (eq_inv_iff_mul_eq_one₀ hmode).2
+        rw [mul_comm,mode_mul_conj]
+      rw [he,div_eq_mul_inv,mul_inv_rev]
+      field_simp [hn']
+      <;> ring
     rw [hh,intervalIntegral.integral_const_mul,hinv]
     ring
 
@@ -109,16 +113,18 @@ theorem real_moment (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
       2*Real.pi*r^n*(conj v*CauchyCoefficients.coefficient F n).re := by
     have h := intervalIntegral_re (μ := volume) (hD.intervalIntegrable 0 (2*Real.pi))
     rw [hD0] at h
-    simpa [RCLike.re_eq_complex_re,Complex.mul_re,Complex.mul_im,Complex.ofReal_re,
-      Complex.ofReal_im,Complex.ofReal_pow] using h
+    rw [show conj v*((2*Real.pi:ℝ)*(r:ℂ)^n*CauchyCoefficients.coefficient F n) =
+      ((2*Real.pi*r^n:ℝ):ℂ)*(conj v*CauchyCoefficients.coefficient F n) by push_cast; ring] at h
+    simpa only [RCLike.re_eq_complex_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero] using h
   have he : (fun t => 2*((A t).re*(B t).re)) =
       fun t => (C t).re+(D t).re := by
     funext t
     simp only [C,D,Complex.mul_re,Complex.conj_re,Complex.conj_im]
     ring
   have hh := congrArg (fun G : ℝ → ℝ => ∫ t in (0:ℝ)..2*Real.pi, G t) he
-  rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_add
-    ((Complex.continuous_re.comp hC).intervalIntegrable _ _) ((Complex.continuous_re.comp hD).intervalIntegrable _ _),hreC,hreD,zero_add] at hh
+  have hcI : IntervalIntegrable (fun t => (C t).re) volume 0 (2*Real.pi) := (Complex.continuous_re.comp hC).intervalIntegrable _ _
+  have hdI : IntervalIntegrable (fun t => (D t).re) volume 0 (2*Real.pi) := (Complex.continuous_re.comp hD).intervalIntegrable _ _
+  rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_add hcI hdI,hreC,hreD,zero_add] at hh
   change (∫ t in (0:ℝ)..2*Real.pi, (A t).re*(B t).re) = _
   linarith
 

@@ -30,7 +30,8 @@ theorem density_energy_hasSum (K x y : ℝ)
     ring
   · unfold energy
     rw [Real.log_div hny hn]
-    field_simp [hn] <;> ring
+    field_simp [hn]
+    ring
 
 /-- The derivative-power identity used in the analytic energy series. -/
 theorem deriv_power_norm_sq (g : ℂ → ℂ) (z g' : ℂ)
@@ -38,6 +39,7 @@ theorem deriv_power_norm_sq (g : ℂ → ℂ) (z g' : ℂ)
     ‖deriv (fun w : ℂ => g w ^ (n+1)) z‖^2 =
       ((n : ℝ)+1)^2 * (‖g z‖^2)^n * ‖g'‖^2 := by
   have hp := (hg.pow (n+1)).deriv
+  change ‖deriv (g ^ (n+1)) z‖^2 = _
   rw [hp]
   simp only [Nat.succ_sub_one, norm_mul, norm_pow, Nat.cast_add,
     Nat.cast_one, Complex.norm_natCast]
@@ -69,7 +71,6 @@ theorem inverse_lift_energy (g : ℂ → ℂ) (z g' : ℂ) (K : ℝ)
       rw [← pow_mul, ← pow_mul, Nat.mul_comm (n+1) 2]]
     have hn : (n : ℝ)+1 ≠ 0 := by positivity
     field_simp [hn]
-    ring
   simp_rw [hterm]
   rw [h.tsum_eq]
   ring

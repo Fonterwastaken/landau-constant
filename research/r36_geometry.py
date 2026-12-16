@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""R29: near-centre adaptive probes and conditional third-witness geometry.
-R28 vectorized exact tables and lazy profile channels. No floating acceptance.
+"""R36: sharp opposite-cone and Hessian geometry with search-only failure hints.
+All accepted leaves use outward rational/integer arithmetic; replay disables hints.
 """
 import argparse,json,runpy,time
 from pathlib import Path
@@ -326,13 +326,14 @@ def half_test(A,C):
 FAIL_ANGLES={}
 FAST_SEARCH=False
 DO_THIRD=True
+LAST_PROBE=None
 def check_probe(box,probe,angle_width=8,joint_budget=5000):
  # The angle partitions are reconstructed in replay, not trusted.
  # For each of the two probes all possible witnesses are covered.
  count=0;single=0;inf=0;wmin=None;survivors=[]
  # Search-only rejection on a previously difficult pair of narrow
  # angular cells. Never accepts a leaf; replay disables this shortcut.
- if FAST_SEARCH and probe in FAIL_ANGLES:
+ if FAST_SEARCH and not DO_THIRD and probe in FAIL_ANGLES:
   l,u,s,t=FAIL_ANGLES[probe]
   va=point(box,1,probe,l,u);vb=point(box,-1,probe,s,t);count+=2
   if va is not None and vb is not None:
@@ -421,11 +422,11 @@ def split(box):
  j=2*max(axes,key=lambda i:widths[i]);m=(box[j]+box[j+1])//2
  return j,m,*children(box,j,m)
 def main():
- global FAST_SEARCH,DO_THIRD,T,DS
+ global FAST_SEARCH,DO_THIRD,T,DS,LAST_PROBE
  p=argparse.ArgumentParser();p.add_argument('--target',default='.525');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');p.add_argument('--seconds',type=int,default=0);p.add_argument('--step-denom',type=int,default=400);p.add_argument('--shared',action='store_true');p.add_argument('--h-parts',type=int,default=1);p.add_argument('--h-part',type=int,default=0);p.add_argument('--hint');p.add_argument('--fast-search',action='store_true');p.add_argument('--grid',type=int,choices=(4096,8192),default=4096);p.add_argument('--hessian',action='store_true');a=p.parse_args()
  req(__debug__ and 1<=a.channels<=len(SPECS),'setup')
  FAST_SEARCH=a.fast_search and not a.verify
- FAIL_ANGLES.clear()
+ FAIL_ANGLES.clear();LAST_PROBE=None
  if a.grid==8192:
   T=B['T']=8192;DS=B['DS']=131072
   B['cosp'].cache_clear()
@@ -465,7 +466,7 @@ def main():
     if old and record[0]=='w':choices=[record[2]]
     elif old and record[0] in ('v','c'):choices=[]
     elif width<=Q(1,100):choices=[12,13,14,0,1,2,15,16,17,3,4,5,6,7,8,9,10,11,18,19,20,21,22,23]
-    elif width<=Q(3,100):choices=[12,13,0,1,2]
+    elif width<=(Q(15,1000) if FAST_SEARCH else Q(3,100)):choices=[12,13,0,1,2]
     else:choices=[]
     if old and record[0]=='c':
      ok,c,m=single_replay(box,(Q(record[2]),Q(record[3])),1);inner+=c
@@ -497,13 +498,15 @@ def main():
       w,c,m=shared_single(box,choices);inner+=c
       if w is not None:
        rec=['v',list(box),w[0],w[1]];z=m
+    if FAST_SEARCH and LAST_PROBE in choices:
+     choices=[LAST_PROBE]+[i for i in choices if i!=LAST_PROBE]
     for i in ([] if rec is not None else choices):
      # Third witnesses are costly. In fast search reserve them for
      # small boxes; replay uses the full search mode if needed.
      DO_THIRD=not FAST_SEARCH or width<=Q(3,1000)
-     ok,kind,c,m=check_probe(box,i);inner+=c
+     ok,kind,c,m=check_probe(box,i,joint_budget=1200 if FAST_SEARCH and width>Q(5,1000) else 5000);inner+=c
      if ok:
-      rec=['w',list(box),i,kind];z=m;break
+      LAST_PROBE=i;rec=['w',list(box),i,kind];z=m;break
      if inner+n>=a.budget:break
   if rec is None:
    sp=split(box)

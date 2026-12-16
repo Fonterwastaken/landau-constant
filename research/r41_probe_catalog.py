@@ -87,6 +87,7 @@ def candidates(H,box):
             # Deliberately vary both x and y, including same-side pairs.
             yield c(Q(7,10)*d,y),c(d,y)
             yield c(Q(55,100)*d,y),c(Q(115,100)*d,y)
+            yield c(Q(55,100)*d,y-Q(5,1000)),c(Q(115,100)*d,y+Q(5,1000))
             yield c(Q(7,10)*d,y-Q(5,1000)),c(d,y+Q(5,1000))
     yield c(Q(9,10)*d,Q(1,4)-h/2),c(Q(9,10)*d,-Q(1,4)-h/2)
 

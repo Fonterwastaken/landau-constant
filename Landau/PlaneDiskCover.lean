@@ -115,7 +115,15 @@ def cayley (h : UpperHalfPlane) : disk ≃ₘ⟮mℂ,mℂ⟯ UpperHalfPlane wher
       exact (phi_diff h w (by simpa [mem_ball,dist_zero_right] using hw)).differentiableWithinAt
     have hc := (UpperHalfPlane.contMDiffAt_ofComplex (n := ∞) (phi_im h z hz)).comp z
       (hd.contDiffAt.contMDiffAt.comp z ((contMDiff_subtype_val (U := disk) (n := ∞)) z))
-    simpa [Function.comp_def,UpperHalfPlane.ofComplex_apply_of_im_pos (phi_im h z hz)] using hc
+    have he : (fun x : disk => UpperHalfPlane.ofComplex (phi h (x:ℂ))) =
+        (fun x : disk => (⟨phi h x,phi_im h x
+          (by simpa [disk,mem_ball,dist_zero_right] using x.property)⟩ : UpperHalfPlane)) := by
+      funext x
+      have hx : ‖(x:ℂ)‖ < 1 := by simpa [disk,mem_ball,dist_zero_right] using x.property
+      exact UpperHalfPlane.ofComplex_apply_of_im_pos (phi_im h x hx)
+    change ContMDiffAt mℂ mℂ ∞ (fun x : disk => UpperHalfPlane.ofComplex (phi h (x:ℂ))) z at hc
+    rw [he] at hc
+    exact hc
   contMDiff_invFun := by
     apply (ContMDiff.subtypeVal_comp_iff disk _).mp
     intro v
@@ -193,7 +201,7 @@ theorem plane_cover (U : Opens ℂ) (hc : IsConnected (U:Set ℂ))
         contMDiff_toFun := D.contMDiff_toFun.of_le (by simp)
         contMDiff_invFun := D.contMDiff_invFun.of_le (by simp) }
     have hD : IsLocalDiffeomorphAt mℂ mℂ 1 D z := D1.isLocalDiffeomorph z
-    exact IsLocalDiffeomorphAt.comp mℂ mℂ mℂ hD (UniversalCover.isLocalDiffeomorph_proj c (D z))
+    exact IsLocalDiffeomorphAt.comp (K := mℂ) hD (UniversalCover.isLocalDiffeomorph_proj c (D z))
   · change UniversalCover.proj (e.symm (cayley (e (b:UniversalCover c)) ⟨0,_⟩)) = c
     rw [cayley_zero,e.symm_apply_apply]
     exact UniversalCover.proj_basepointLift c

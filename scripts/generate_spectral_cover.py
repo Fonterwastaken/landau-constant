@@ -18,6 +18,7 @@ def main():
     p.add_argument('--package',type=Path,required=True)
     p.add_argument('--slab',type=int,required=True)
     p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--integrated',action='store_true',help='Generate R89 importable module')
     a=p.parse_args()
     require(0<=a.slab<21,'slab')
     raw=(a.package/'GLOBAL.json').read_bytes()
@@ -60,6 +61,11 @@ def main():
     lines += [f'theorem slab_covered : Covers rects 0 927 {D} :=',
               f'  {balanced(0,len(cuts)-1)}','',
               '#print axioms slab_covered',f'end Landau.R83.Slab{a.slab}','']
+    if a.integrated:
+        lines.remove('')  # exact committed R89 header
+        lines=[line.replace('Landau.R83.', 'Landau.Archive0526.').replace('Exact archived terminal rectangle coordinates, reordered for the sweep.', 'Archived terminal rectangle coordinates, reordered for the exact sweep.') for line in lines]
+        j=lines.index('#print axioms slab_covered')
+        del lines[j-1:j+1]
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text('\n'.join(lines))
     print('R83 GENERATED',a.slab,len(bs),len(cuts)-1,D)

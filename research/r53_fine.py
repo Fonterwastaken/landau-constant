@@ -11,7 +11,7 @@ import importlib.util
 import r40_tail,r41_probe_catalog
 def req(c,m):
     if not c:raise ValueError(m)
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=1)
 def solver(i,j):
     spec=importlib.util.spec_from_file_location('r53_fine_instance',Path(__file__).with_name('r38_solver.py'))
     H=importlib.util.module_from_spec(spec);spec.loader.exec_module(H)
@@ -48,6 +48,8 @@ def proposals(H,i):
           ('10269/250000','208141/1000000','10269/250000','-251859/1000000'),
           ('10269/250000','208141/1000000','10269/250000','-251859/1000000')]),
       4:([28,29,40713,40759],[('18331/500000','218141/1000000','18331/500000','-261859/1000000')]*4),
+      3:([28,29,42070,42088],[('37871/1000000','218141/1000000','37871/1000000','-261859/1000000')]*4),
+      5:([42,43,36332,36349],[('16353/500000','207403/1000000','16353/500000','-272597/1000000')]*4),
       6:([42,43,35259,35290],[('31747/1000000','207403/1000000','31747/1000000','-272597/1000000')]*4)}
     if i not in data:return []
     b,pp=data[i];l,u,dl,du=b;rows=[]
@@ -58,7 +60,7 @@ def proposals(H,i):
 if __name__=='__main__':
     import argparse,json
     from r43_verify import load_solver
-    p=argparse.ArgumentParser();p.add_argument('--slab',type=int,choices=(1,4,6),required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--slab',type=int,choices=(1,3,4,5,6),required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     H=load_solver('r46',a.slab);rows=proposals(H,a.slab);ok=all(replay(H,r) for r in rows)
     d={'target':'263/500','slab':a.slab,'records':rows,'complete':ok}
     a.output.write_text(json.dumps(d,indent=2));print('R53 FINE REPLAY',d,flush=True)

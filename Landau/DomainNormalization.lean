@@ -4,7 +4,8 @@ import Landau.SpectralTerminal
 namespace Landau
 namespace DomainNormalization
 
-open Set Metric SpectralTerminal
+open Set Metric Filter SpectralTerminal
+open scoped Topology
 
 /-- The shrunk image of an admissible map is a bounded open connected
 plane domain. Nonconstancy follows from the actual normalization at zero. -/
@@ -35,6 +36,7 @@ theorem H_lt_one (d : ℝ) (hd : 0 < d) (hd1 : d < 1) : H d < 1 := by
   have hneq : d⁻¹ ≠ 1 := by
     intro he
     have hh := congrArg (fun t : ℝ => d*t) he
+    change d*d⁻¹ = d*1 at hh
     rw [mul_inv_cancel₀ (ne_of_gt hd),mul_one] at hh
     linarith
   have h := Real.log_lt_sub_one_of_pos (inv_pos.mpr hd) hneq
@@ -84,11 +86,13 @@ theorem disk_transfer (U : Set ℂ) (c : ℂ) (tau s R : ℝ)
   let z := (tau : ℂ)*(w-c)
   have he : c+z/(tau : ℂ) = w := by
     dsimp [z]
-    field_simp [htc] <;> ring
+    field_simp [htc]
+    ring
   have hz : z ∈ ball y R := by
     have hdelta : z-y = (tau : ℂ)*(w-(c+y/(tau : ℂ))) := by
       dsimp [z]
-      field_simp [htc] <;> ring
+      field_simp [htc]
+      ring
     rw [mem_ball,dist_eq_norm,hdelta,norm_mul,Complex.norm_real,Real.norm_eq_abs,
       abs_of_nonneg htau.le,← dist_eq_norm]
     have hh := mul_lt_mul_of_pos_left (mem_ball.mp hw) htau

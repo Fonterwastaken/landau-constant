@@ -19,17 +19,17 @@ noncomputable def Probe.point (z : PairData) : Probe → ℂ
     ((a:ℝ)*z.d : ℝ) + ((if side then (b:ℝ) else -(b:ℝ))-(c:ℝ)*z.h : ℝ)*Complex.I
 
 /-- The canonical archive coordinates put the nearest endpoint at
-pi+h. If p has positive argument, reflect before rotating. This
+pi+h. If p has negative argument, reflect before rotating. This
 is a Euclidean isometry; all witness radii and disk inclusions are
 preserved. -/
 noncomputable def rotation (z : PairData) : ℂ :=
   Complex.exp (((Real.pi+z.h : ℝ):ℂ)*Complex.I)
 
 noncomputable def toArchive {z : PairData} (M : PairModel z) (w : ℂ) : ℂ :=
-  rotation z * (if 0 ≤ M.p.arg then star w else w)
+  rotation z * (if M.p.arg < 0 then star w else w)
 
 noncomputable def fromArchive {z : PairData} (M : PairModel z) (w : ℂ) : ℂ :=
-  if 0 ≤ M.p.arg then star (star (rotation z)*w) else star (rotation z)*w
+  if M.p.arg < 0 then star (star (rotation z)*w) else star (rotation z)*w
 
 theorem rotation_norm (z : PairData) : ‖rotation z‖ = 1 := by
   simp [rotation,Complex.norm_exp,Complex.mul_re]

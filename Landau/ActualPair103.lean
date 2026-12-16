@@ -249,7 +249,7 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
             hLL hUU hval hV1 hc (hrho t).2
       have h := mul_le_mul he hw hW (energy_nonneg _ (hrho t).1 (hrho t).2)
       exact h
-    have hint := intervalIntegral.integral_mono_on hcut
+    have hint := intervalIntegral.integral_mono_on (μ := volume) hcut
       (continuous_const.intervalIntegrable (cut k) (cut (k+1)))
       (hF.intervalIntegrable _ _) hpoint
     rw [intervalIntegral.integral_const] at hint
@@ -266,7 +266,7 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
         have h := (le_div_iff₀ (by norm_num : (0:ℝ)<3/128)).mp
           (hpanel k (Finset.mem_range.mp hk))
         simpa [mul_comm,mul_left_comm,mul_assoc] using h
-      _ = _ := intervalIntegral.sum_integral_adjacent_intervals
+      _ = _ := intervalIntegral.sum_integral_adjacent_intervals (μ := volume)
         (fun k _ => hF.intervalIntegrable (cut k) (cut (k+1)))
   have h0 : cut 0 = -3/2 := by norm_num [cut]
   have h128 : cut 128 = 3/2 := by norm_num [cut]
@@ -277,7 +277,7 @@ theorem concrete_exclusion (rho : ℝ → ℝ) (bq bp tq tp : ℝ)
     intervalIntegral.integral_nonneg hleft (fun t _ => hF0 t)
   have hr : 0 ≤ ∫ t in (3/2)..Real.pi, F t :=
     intervalIntegral.integral_nonneg hright (fun t _ => hF0 t)
-  have ha := intervalIntegral.integral_add_adjacent_intervals
+  have ha := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     (hF.intervalIntegrable (-Real.pi) (-3/2)) (hF.intervalIntegrable (-3/2) (3/2))
   have hb := intervalIntegral.integral_add_adjacent_intervals
     (hF.intervalIntegrable (-Real.pi) (3/2)) (hF.intervalIntegrable (3/2) Real.pi)
@@ -300,8 +300,7 @@ theorem record_geometry (z : PairData) (hz : z.Geometry)
   have haU := hs.2
   norm_num [upper,radius] at haU
   have ha' : z.a ≤ 401/400 := by linarith
-  change (637:ℝ) ≤ 4096*z.h/(2*z.pi) ∧ 4096*z.h/(2*z.pi) ≤ 695 ∧
-    0 ≤ 1000000*z.d ∧ 1000000*z.d ≤ 53230 at hb
+  norm_num [PairData.InRect, record, Rect.Contains] at hb
   have hdU : z.d ≤ 53230/1000000 := by linarith [hb.2.2.2]
   have hp0 : 0 < 2*z.pi := by rw [hpi]; linarith [Real.pi_pos]
   have hL := (le_div_iff₀ hp0).1 hb.1

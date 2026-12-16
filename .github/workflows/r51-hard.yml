@@ -32,9 +32,9 @@ jobs:
       - run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install numpy==2.2.6
-          .venv/bin/python -B research/r51_hard.py --sub ${{ matrix.sub }} --output hard.json
+          .venv/bin/python -B research/r51_hard.py --slab 4 --sub ${{ matrix.sub }} --output hard.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r51-hard-${{ matrix.sub }}
+          name: r51-hard4-${{ matrix.sub }}
           path: hard.json

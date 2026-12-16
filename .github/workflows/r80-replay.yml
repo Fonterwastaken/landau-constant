@@ -1,0 +1,101 @@
+name: R80 exact full replay of slab 1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r80-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        slab: [1]
+        part: [0,1,2,3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49749886957
+          name: r51-slab-${{ matrix.slab }}
+          path: base
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r80_packed.py --slab ${{ matrix.slab }} --part ${{ matrix.part }} --source base/r51-cover.json --output part.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r80-part-${{ matrix.slab }}-${{ matrix.part }}
+          path: part.json
+  merge:
+    needs: replay
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [1]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49749886957
+          name: r51-slab-${{ matrix.slab }}
+          path: base
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r80-part-${{ matrix.slab }}-*
+          path: parts
+      - env:
+          SLAB: ${{ matrix.slab }}
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r80_packed.py --slab "$SLAB" --source base/r51-cover.json --output r51-cover.json
+          .venv/bin/python - <<'PY'
+          import json,os,shutil,hashlib
+          from pathlib import Path
+          i=int(os.environ['SLAB']);raw=Path('r51-cover.json').read_bytes();d=json.loads(raw);h=hashlib.sha256(raw).hexdigest();seen=set()
+          for j in range(4):
+              p=json.load(open(f'parts/r80-part-{i}-{j}/part.json'))
+              assert p['sha256']==h and p['slab']==i and p['part']==j
+              assert p['indices']==list(range(j,len(d['records']),4))
+              assert not seen.intersection(p['indices'])
+              seen.update(p['indices'])
+          assert seen==set(range(len(d['records']))) and len(seen)=={1:1109}[i]
+          assert d['complete'] is True and d['remaining']==[]
+          shutil.copyfile('r51-cover.json','r51-replay.json')
+          print('R80 FULL PRODUCTION REPLAY PASS',i,len(seen),h,flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r80-slab-${{ matrix.slab }}
+          path: r51-*.json

@@ -178,7 +178,7 @@ theorem continuous {U : Set ℂ} (C : Family U) (hU : IsOpen U) :
     filter_upwards [ball_mem_nhds w ha] with v hv
     exact hr v hv
   exact (((hc w (mem_ball_self ha)).continuousAt (ball_mem_nhds w ha)).congr_of_eventuallyEq
-    he.symm).continuousWithinAt
+    he).continuousWithinAt
 
 /-- Boundary divergence follows from the actual logarithmic lower
 bound, since d log(D/d) tends to zero from above. -/

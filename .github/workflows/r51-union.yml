@@ -1,0 +1,177 @@
+name: R51 exact union frontier completion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r51-union.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: r51-union-completion
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      slabs: ${{ steps.plan.outputs.slabs }}
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49736685558
+          pattern: r36-slab-*
+          path: sources/r36
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49737309314
+          pattern: r37-slab-*
+          path: sources/r37
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49740930868
+          pattern: r41-slab-*
+          path: sources/r41
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49743527471
+          pattern: r44-slab-*
+          path: sources/r44
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49744812945
+          pattern: r46-*
+          path: sources/r46
+      - id: plan
+        run: |
+          python3 research/r51_union.py
+          python3 -m py_compile research/r51_certify.py
+          PYTHONPATH=research python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          from r49_consolidate import scan,extent
+          from r51_union import check_cover
+          rows=[]
+          for p in Path('sources').rglob('*-cover.json'):
+              try:
+                  s=scan(p);d=json.loads(p.read_text())
+                  v=p.with_name(p.name.replace('-cover.json','-replay.json'))
+                  if d['complete'] and v.exists():
+                      e=json.loads(v.read_text())
+                      if e['complete'] and not e['open'] and not e['pending'] and all(d[k]==e[k] for k in d if k not in ('inner_evaluations','minimum_relative_margin')):
+                          rows.append(s)
+              except (ValueError,KeyError,IndexError,TypeError) as ex:print('Reject',str(p),str(ex))
+          done=[i for i in range(21) if check_cover([0,927,0,extent(i)],[s['root'] for s in rows if s['slab']==i])]
+          remaining=[i for i in range(21) if i not in done]
+          print('R51 verified source strata',done,'remaining',remaining)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('slabs='+json.dumps(remaining)+'\n')
+          Path('r51-plan.json').write_text(json.dumps({'complete_sources':done,'remaining':remaining},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r51-sources
+          path: sources
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r51-plan
+          path: r51-plan.json
+  repair:
+    needs: prepare
+    if: needs.prepare.outputs.slabs != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slab: ${{ fromJSON(needs.prepare.outputs.slabs) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r51-sources
+          path: sources
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r51_certify.py --sources sources --slab ${{ matrix.slab }} --output r51-cover.json --seconds 1800
+      - name: Exact union replay
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r51-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r51_certify.py --sources sources --slab ${{ matrix.slab }} --verify r51-cover.json --output r51-replay.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r51-slab-${{ matrix.slab }}
+          path: r51-*.json
+  report:
+    needs: [prepare,repair]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: r51-plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: r51-slab-*
+          path: results
+      - run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=json.load(open('plan/r51-plan.json'));rows=[]
+          for i in range(21):
+              row={'slab':i,'complete':i in p['complete_sources']}
+              if not row['complete']:
+                  d=Path('results')/f'r51-slab-{i}'/'r51-cover.json'
+                  v=d.with_name('r51-replay.json')
+                  if d.exists():
+                      a=json.loads(d.read_text())
+                      row.update(records=len(a['records']),remaining=len(a['remaining']),area=a['remaining_area'])
+                      if a['complete'] and not a['remaining'] and v.exists():
+                          assert a==json.loads(v.read_text())
+                          row.update(complete=True,cover_sha256=hashlib.sha256(d.read_bytes()).hexdigest())
+              rows.append(row)
+          print('R51 RECONCILE',sum(x['complete'] for x in rows),'/21',rows,flush=True)
+          Path('R51.json').write_text(json.dumps({'target':'263/500','complete':all(x['complete'] for x in rows),'slabs':rows},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r51-report
+          path: R51.json

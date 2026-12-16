@@ -17,7 +17,8 @@ theorem derivative_zero (A : ℂ → ℂ) (A' : ℂ)
   have axis (v : ℂ) (hv : ‖v‖ = 1) : (A'*v).re = 0 := by
     let B : ℂ → ℂ := fun z => A (v*z)
     have hB : HasDerivAt B (A'*v) 0 := by
-      have h := hA.comp 0 ((hasDerivAt_id (0:ℂ)).const_mul v)
+      have hA0 : HasDerivAt A A' (v*0) := by simpa using hA
+      have h := hA0.comp 0 ((hasDerivAt_id (0:ℂ)).const_mul v)
       simpa [B,Function.comp_def] using h
     let C : ℝ → ℝ := fun t => (1-t^2)*(B (t:ℂ)).re
     have hc0 : C 0 = 2 := by simp [C,B,h0]
@@ -34,8 +35,8 @@ theorem derivative_zero (A : ℂ → ℂ) (A' : ℂ)
         le_trans (le_abs_self _) (Complex.abs_re_le_norm _)
       have hh := hcap (v*(t:ℂ)) (by rwa [hvz])
       rw [hvz,sq_abs] at hh
-      unfold C
       rw [hc0]
+      change (1-t^2)*(B (t:ℂ)).re ≤ 2
       exact le_trans (mul_le_mul_of_nonneg_left hRe hp) hh
     have hBr : HasDerivAt (fun t : ℝ => (B (t:ℂ)).re) (A'*v).re 0 := by
       apply HasDerivAt.real_of_complex
@@ -50,7 +51,9 @@ theorem derivative_zero (A : ℂ → ℂ) (A' : ℂ)
     have h := axis Complex.I (by simp)
     simp [Complex.mul_re] at h
     exact h
-  exact Complex.ext hre him
+  apply Complex.ext
+  · simpa using hre
+  · simpa using him
 
 end CoverStationarity
 end Landau

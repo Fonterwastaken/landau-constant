@@ -28,6 +28,10 @@ jobs:
       - run: lake update
       - run: lake exe cache get
       - run: lake build Landau.FixedPointScore
+      - run: python3 -m pip install numpy==2.2.6
+      - run: python3 research/export_pair_scores.py --slab 0 --output pair_scores.json
+      - run: python3 scripts/generate_fixed_scores.py --input pair_scores.json --output GeneratedFixedScores.lean --limit 1
+      - run: lake env lean -DwarningAsError=true GeneratedFixedScores.lean
       - name: Audit checker and analytic reduction
         run: |
           set -euo pipefail

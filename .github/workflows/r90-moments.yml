@@ -1,0 +1,49 @@
+name: R90 exact moment certificates
+on:
+  push:
+    branches: [r90-exact-moment-certificates]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  moments:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - run: python3 scripts/check_moment_archive.py
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - run: lake exe cache get
+      - run: lake build Landau.ArchivedMoments
+      - name: Audit exact moment dependencies
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true scripts/AuditMoments.lean | tee axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('axioms.log').read()
+          names=[f'Landau.MomentLogBounds.neglog_{i}' for i in [500,675,775,825,850,875,900,925,950,975,990,995]]
+          names+=['Landau.ArchivedMoments.certificate_bound']
+          names += [f'Landau.ArchivedMoments.{kind}{n}' for n in [3,4,5] for kind in ['gap','cap']]
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",s)
+              if m:
+                  assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+              else:
+                  assert f"'{name}' does not depend on any axioms" in s, name
+          print('R90 EXACT MOMENT AXIOM AUDIT PASS')
+          PY

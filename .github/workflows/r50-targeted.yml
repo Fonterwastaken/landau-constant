@@ -1,0 +1,163 @@
+name: R50 targeted frontier repair
+on:
+  workflow_run:
+    workflows: ["R39 compositional completion of .526", "R41 exact asymmetric full hard strata", "R44 checkpoint guided asymmetric completion", "R46 mixed-method angular shard completion"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: r50-targeted
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      slabs: ${{ steps.plan.outputs.slabs }}
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - id: active
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request
+          ids=[49744705402,49740930868,49743527471,49744812945]
+          active=[]
+          for i in ids:
+              q=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+str(i),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+              with urllib.request.urlopen(q) as f:d=json.load(f)
+              if d['status']!='completed':active.append(i)
+          print('R50 older active runs',active)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('ready='+str(not active).lower()+'\n')
+          PY
+      - uses: actions/download-artifact@v4
+        if: steps.active.outputs.ready == 'true'
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49736685558
+          pattern: r36-slab-*
+          path: sources/r36
+      - uses: actions/download-artifact@v4
+        if: steps.active.outputs.ready == 'true'
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49737309314
+          pattern: r37-slab-*
+          path: sources/r37
+      - uses: actions/download-artifact@v4
+        if: steps.active.outputs.ready == 'true'
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49740930868
+          pattern: r41-slab-*
+          path: sources/r41
+      - uses: actions/download-artifact@v4
+        if: steps.active.outputs.ready == 'true'
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49743527471
+          pattern: r44-slab-*
+          path: sources/r44
+      - uses: actions/download-artifact@v4
+        if: steps.active.outputs.ready == 'true'
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49744812945
+          pattern: r46-*
+          path: sources/r46
+      - uses: actions/download-artifact@v4
+        if: steps.active.outputs.ready == 'true'
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49744705402
+          name: r39-global-certificate
+          path: composite
+      - id: plan
+        env:
+          READY: ${{ steps.active.outputs.ready }}
+        run: |
+          python3 -m py_compile research/r49_consolidate.py research/r50_repair.py
+          if [[ "$READY" == true ]]; then
+            python3 research/r49_consolidate.py --sources sources --output r49.json
+          fi
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          slabs=[]
+          if os.environ['READY']=='true':
+              d=json.load(open('r49.json'))
+              p=Path('composite/GLOBAL.json')
+              complete={r['slab'] for r in json.loads(p.read_text())['slabs'] if r['complete']} if p.exists() else set()
+              slabs=[r['slab'] for r in d['slabs'] if not r['complete'] and r['slab'] not in complete]
+          print('R50 actual remaining strata',slabs)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('slabs='+json.dumps(slabs)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: steps.active.outputs.ready == 'true'
+        with:
+          name: r50-sources
+          path: sources
+      - uses: actions/upload-artifact@v4
+        if: steps.active.outputs.ready == 'true'
+        with:
+          name: r49-manifest
+          path: r49.json
+  repair:
+    needs: prepare
+    if: needs.prepare.outputs.slabs != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slab: ${{ fromJSON(needs.prepare.outputs.slabs) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: r50-sources
+          path: sources
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -B research/r50_repair.py --sources sources --slab ${{ matrix.slab }} --output r50-cover.json --seconds 1800
+      - name: Exact full mixed replay
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r50-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r50_repair.py --sources sources --slab ${{ matrix.slab }} --verify r50-cover.json --output r50-replay.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r50-slab-${{ matrix.slab }}
+          path: r50-*.json

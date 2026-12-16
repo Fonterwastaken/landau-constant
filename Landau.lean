@@ -81,3 +81,6 @@ import Landau.PanelGeometry
 
 import Landau.RealFourier
 import Landau.TailSummation
+import Landau.RankOneMoments
+import Landau.ArchivedAnalyticCaps
+import Landau.CoverLogEnvelope

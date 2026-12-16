@@ -68,6 +68,10 @@ not the older attained-radius Target in Statement.lean. See
 
 | Infinite weighted Fourier tail | [R128](https://github.com/Fonterwastaken/landau-constant/actions/runs/49923440077) | Kernel and axiom audits PASS for reallocate, row_nonpositive and tail_nonpositive, conditional on summability and coefficient projection bounds. Low-to-high cross edges and actual Fourier integration still required. |
 
+| Actual rank-one moment constraints and cover logarithm coefficient caps | [R126](https://github.com/Fonterwastaken/landau-constant/actions/runs/49923584304) | Kernel and axiom audits PASS: rank-one rows, coarse22, cap3/4/5 and logarithmic envelope for a normalized covering with derivative cap. Coherent inverse jets and weighted energy remain. |
+
+| Actual disk covering and metric construction | [R124](https://github.com/Fonterwastaken/landau-constant/actions/runs/49923619696) | PASS on separate Lean 4.35 branch: plane_cover, familyConstruction and metricConstruction with standard axioms only. Main remains 4.34 until compatible integration. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

@@ -147,7 +147,8 @@ theorem tail_nonpositive (k j : ℕ) (M : ℝ) (x u : ℕ → ℝ)
       (by linarith) (by linarith) hM (hx n) (hx _) (hu n) hab
     unfold edge leftTerm rightTerm leftCoeff rightCoeff
     dsimp [a,b] at h
-    convert h using 1 <;> ring
+    convert h using 1
+    ring
   have h := reallocate j _ _ _ _ hD hE hL hR hed
   apply h.trans
   have hs := ((hD.add hL).add (backward_summable j _ hR))

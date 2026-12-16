@@ -22,9 +22,9 @@ theorem covering_coefficients (F L : ℂ → ℂ)
   have h0 : (0:ℂ) ∈ ball 0 1 := mem_ball_self (by norm_num)
   have hA := hF.deriv isOpen_ball
   have hAa : AnalyticAt ℂ A 0 :=
-    (hA.differentiableAt (isOpen_ball.mem_nhds h0)).analyticAt
+    hA.analyticAt (isOpen_ball.mem_nhds h0)
   have hLa : AnalyticAt ℂ (deriv L) 0 :=
-    ((hL.deriv isOpen_ball).differentiableAt (isOpen_ball.mem_nhds h0)).analyticAt
+    (hL.deriv isOpen_ball).analyticAt (isOpen_ball.mem_nhds h0)
   have hde : deriv A =ᶠ[𝓝 0] (deriv L)*A := by
     filter_upwards [isOpen_ball.mem_nhds h0] with z hz
     have hh : A =ᶠ[𝓝 z] (fun w => 2*Complex.exp (L w)) := by
@@ -96,8 +96,8 @@ theorem inverse_formula (F g L : ℂ → ℂ) (a : ℝ) (ha : 0 < a)
       64*c g 6 = 5*c L 2*c L 3/12-c L 5/6 := by
   have h0 : (0:ℂ) ∈ ball 0 1 := mem_ball_self (by norm_num)
   have h0a : (0:ℂ) ∈ ball 0 a := mem_ball_self ha
-  have hfA := (hF.differentiableAt (isOpen_ball.mem_nhds h0)).analyticAt
-  have hgA := (hg.differentiableAt (isOpen_ball.mem_nhds h0a)).analyticAt
+  have hfA := hF.analyticAt (isOpen_ball.mem_nhds h0)
+  have hgA := hg.analyticAt (isOpen_ball.mem_nhds h0a)
   have hInv : F ∘ g =ᶠ[𝓝 0] id := by
     filter_upwards [isOpen_ball.mem_nhds h0a] with w hw
     exact hi hw

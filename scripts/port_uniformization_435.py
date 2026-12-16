@@ -26,5 +26,7 @@ for name in ('disk','odisk','circ','posUnion','negUnion','raw','bcircles'):
     patch('Uniformization/Surface/Piece/Data.lean',f'def {name} : Set X',f'noncomputable def {name} : Set X')
 patch('Uniformization/Surface/Green.lean','(fun y hy ↦ hy.1)\n                (fun y hy ↦ hne0 y (hD_of y hy.1 hy.2.2.2.le) (hV₃ne y hy)) A',
       '(fun y (hy : y ∈ V₃) ↦ hy.1)\n                (fun y (hy : y ∈ V₃) ↦ hne0 y (hD_of y hy.1 hy.2.2.2.le) (hV₃ne y hy)) A')
+for name in ('ChartDisk.core','ChartDisk.ocore'):
+    patch('Uniformization/Surface/Piece/Cover.lean',f'def {name}',f'noncomputable def {name}')
 subprocess.run(['git','-C',str(root),'diff','--check'],check=True)
 subprocess.run(['git','-C',str(root),'diff'],check=True)

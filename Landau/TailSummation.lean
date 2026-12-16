@@ -49,12 +49,12 @@ theorem reallocate (j : ℕ) (D E L R : ℕ → ℝ)
 /-- Scalar weights on the two ends of the R40 edge. The first
 index is k+n, and the second is k+n+j. -/
 def leftCoeff (k j : ℕ) (M : ℝ) (n : ℕ) : ℝ :=
-  (((k+n:ℕ):ℝ)*((k+n+j:ℕ):ℝ)/M-1)/2 *
-    ((k+n:ℕ):ℝ)/((k+n+j:ℕ):ℝ)
+  (((k+n:ℕ):ℝ)*((k+n+j:ℕ):ℝ)/M-1) *
+    ((k+n:ℕ):ℝ)/(2*((k+n+j:ℕ):ℝ))
 
 def rightCoeff (k j : ℕ) (M : ℝ) (n : ℕ) : ℝ :=
-  (((k+n:ℕ):ℝ)*((k+n+j:ℕ):ℝ)/M-1)/2 *
-    ((k+n+j:ℕ):ℝ)/((k+n:ℕ):ℝ)
+  (((k+n:ℕ):ℝ)*((k+n+j:ℕ):ℝ)/M-1) *
+    ((k+n+j:ℕ):ℝ)/(2*((k+n:ℕ):ℝ))
 
 def diagonal (k : ℕ) (M : ℝ) (x : ℕ → ℝ) (n : ℕ) : ℝ :=
   (1-((k+n:ℕ):ℝ)^2/M)*(x n)^2
@@ -90,26 +90,33 @@ theorem row_nonpositive (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
     have h₂ : 0 ≤ a := by linarith
     have h₃ : 0 ≤ 2*(a-b) := by linarith
     exact div_nonneg (mul_nonneg h₁ h₂) h₃
+  have hsum : ((k+n+j:ℕ):ℝ) = a+b := by
+    dsimp [a,b]
+    push_cast
+    ring
   have hfull := mul_nonpos_of_nonpos_of_nonneg hrow (sq_nonneg (x n))
   by_cases hn : j ≤ n
   · have he : n-j+j=n := Nat.sub_add_cancel hn
     have hc : ((k+(n-j):ℕ):ℝ) = a-b := by
       dsimp [a,b]
-      push_cast [Nat.cast_sub hn]
+      rw [Nat.cast_add, Nat.cast_sub hn, Nat.cast_add]
       ring
     simp only [backward,if_pos hn,rightTerm,rightCoeff,leftTerm,leftCoeff,diagonal,
-      show k+(n-j)+j=k+n by omega,he,hc]
+      show k+(n-j)+j=k+n by omega,he,hc,hsum]
     change (1-a^2/M)*(x n)^2+
-      (((a*(a+b)/M-1)/2)*a/(a+b))*(x n)^2+
-      ((((a-b)*a/M-1)/2)*a/(a-b))*(x n)^2 ≤ 0
-    nlinarith only [hfull]
+      ((a*(a+b)/M-1)*a/(2*(a+b)))*(x n)^2+
+      (((a-b)*a/M-1)*a/(2*(a-b)))*(x n)^2 ≤ 0
+    rw [mul_comm (a-b) a]
+    rw [←add_mul,←add_mul]
+    exact hfull
   · have hpartial : 1-a^2/M+(a*(a+b)/M-1)*a/(2*(a+b)) ≤ 0 := by
       linarith only [hrow,hback]
     have h := mul_nonpos_of_nonpos_of_nonneg hpartial (sq_nonneg (x n))
-    simp only [backward,if_neg hn,add_zero,diagonal,leftTerm,leftCoeff]
+    simp only [backward,if_neg hn,add_zero,diagonal,leftTerm,leftCoeff,hsum]
     change (1-a^2/M)*(x n)^2+
-      (((a*(a+b)/M-1)/2)*a/(a+b))*(x n)^2 ≤ 0
-    nlinarith only [h]
+      ((a*(a+b)/M-1)*a/(2*(a+b)))*(x n)^2 ≤ 0
+    rw [←add_mul]
+    exact h
 
 /-- Every summable Fourier tail beginning at degree >= 7 has
 nonpositive total weighted energy, for every phase and every
@@ -127,8 +134,9 @@ theorem tail_nonpositive (k j : ℕ) (M : ℝ) (x u : ℕ → ℝ)
     have ha : 7 ≤ a := by exact_mod_cast (show 7 ≤ k+n by omega)
     have hb : a ≤ b := by exact_mod_cast (show k+n ≤ k+n+j by omega)
     have hab : M ≤ a*b := by
-      have hh := mul_le_mul ha hb (by norm_num : (0:ℝ) ≤ 7) (by linarith : 0 ≤ a)
-      nlinarith [mul_nonneg (show 0 ≤ a-7 by linarith) (show 0 ≤ b-7 by linarith)]
+      have hb7 : 7 ≤ b := ha.trans hb
+      have hh := mul_le_mul ha hb7 (by norm_num : (0:ℝ) ≤ 7) (by linarith : 0 ≤ a)
+      nlinarith only [hh,hM28]
     have h := HessianTail.tail_edge a b M (x n) (x (n+j)) (u n)
       (by linarith) (by linarith) hM (hx n) (hx _) (hu n) hab
     unfold edge leftTerm rightTerm leftCoeff rightCoeff

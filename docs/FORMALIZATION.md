@@ -29,6 +29,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Shrunk image, strict cusp radius and exact normalization transfer | [R97](https://github.com/Fonterwastaken/landau-constant/actions/runs/49885390541) | Actual bounded open connected image; strict cusp consequence and scale transfer conditional on density comparison and tau bound |
 
+| Panel integration and Fourier phase maximization | [R98](https://github.com/Fonterwastaken/landau-constant/actions/runs/49885725009) | Actual weighted integrals; conditional on pointwise lower profile and analytic cap |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using
@@ -40,7 +42,7 @@ not the older attained-radius Target in Statement.lean. See
   lemmas do not yet provide the analytic origin of the bounds.
 - C. Certify the rounding operations and trigonometric/log/cusp tables, then
   verify the numerical terminal records and the full conditional witness
-  quantifier tree in Lean. R89 integrates and proves the archived covers, not exclusions. R92 proves the radial pair caps given an open normalized domain and a nearest-radius lower bound. R86/R87 address
+  quantifier tree in Lean. R89 integrates and proves the archived covers, not exclusions. R92 proves the radial pair caps given an open normalized domain and a nearest-radius lower bound. R98 proves the panel integration and phase maximization bridge; R86/R87 address
   the shared scalar score and profile rules but not yet all their inputs.
 - D. For each of the 21 archived slabs link every actual terminal exclusion to
   the real configuration, compose with geometric coverage, then prove the

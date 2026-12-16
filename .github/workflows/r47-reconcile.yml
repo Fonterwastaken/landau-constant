@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/r47-reconcile.yml']
   workflow_run:
-    workflows: ["R39 compositional completion of .526", "R41 exact asymmetric full hard strata", "R44 checkpoint guided asymmetric completion", "R46 mixed-method angular shard completion", "R51 exact union frontier completion", "R51 targeted continuation to 21 of 21", "R73 merge verified slab 6 replay", "R77 exact full replay of slabs 4 and 5", "R78 exact full replay of slabs 2 and 3", "R79 exact full replay of slab 0"]
+    workflows: ["R39 compositional completion of .526", "R41 exact asymmetric full hard strata", "R44 checkpoint guided asymmetric completion", "R46 mixed-method angular shard completion", "R51 exact union frontier completion", "R51 targeted continuation to 21 of 21", "R73 merge verified slab 6 replay", "R77 exact full replay of slabs 4 and 5", "R78 exact full replay of slabs 2 and 3", "R79 exact full replay of slab 0", "R80 exact full replay of slab 1"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -155,6 +155,13 @@ jobs:
           run-id: 49776659784
           name: r79-slab-0
           path: r51/r51-slab-0
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49779706893
+          name: r80-slab-1
+          path: r51/r51-slab-1
       - run: python3 research/r46_merge.py --parts r46parts --output r46
       - run: python3 research/r39_aggregate.py --current current --prior prior --r41 r41 --r44 r44 --r46 r46 --r51 r51 --frontiers frontiers --repairs repairs --output package
       - id: gate

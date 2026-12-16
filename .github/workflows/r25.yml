@@ -1,0 +1,84 @@
+name: R25 nearest radius stratified cover
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/r25_nearest.py'
+      - 'research/r25_aggregate.py'
+      - '.github/workflows/r25.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {al: 1000000, ah: 1006000}
+          - {al: 1006000, ah: 1012000}
+          - {al: 1012000, ah: 1018000}
+          - {al: 1018000, ah: 1024000}
+          - {al: 1024000, ah: 1030000}
+          - {al: 1030000, ah: 1036000}
+          - {al: 1036000, ah: 1042000}
+          - {al: 1042000, ah: 1048000}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - run: .venv/bin/python -B research/r25_nearest.py --target .524 --al ${{ matrix.al }} --ah ${{ matrix.ah }} --channels 6 --output r25-cover.json
+      - name: Replay complete saved tree
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r25-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r25_nearest.py --target .524 --al ${{ matrix.al }} --ah ${{ matrix.ah }} --channels 6 --verify r25-cover.json --output r25-replay.json
+          else
+            echo "Target not closed; preserve unresolved boxes"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r25-${{ matrix.al }}
+          path: r25-*.json
+  aggregate:
+    if: always()
+    needs: cover
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r25-*
+          path: strata
+      - run: python3 -I -B research/r25_aggregate.py strata r25-global.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r25-global
+          path: r25-global.json

@@ -97,3 +97,6 @@ import Landau
 #print axioms Landau.SpectralAssembly.exists_archived_record
 #print axioms Landau.SpectralAssembly.radial_record_excludes
 #print axioms Landau.SpectralAssembly.lower_bound_of_terminal_exclusion
+
+#print axioms Landau.Archive0526.covers_all
+#print axioms Landau.Archive0526.lower_bound_of_semantics

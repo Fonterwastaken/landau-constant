@@ -1,0 +1,83 @@
+name: R26 moment-spectral hybrid at .525
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/r26_hybrid.py'
+      - 'research/r26_moment_caps.py'
+      - '.github/workflows/r26.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,1,2,3,4,5,6,7,8,9]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - run: .venv/bin/python -B research/r26_hybrid.py --slab ${{ matrix.slab }} --target .525 --channels 5 --budget 1200000 --output r26-cover.json
+      - name: Replay complete saved tree
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r26-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r26_hybrid.py --slab ${{ matrix.slab }} --target .525 --channels 5 --budget 1200000 --verify r26-cover.json --output r26-replay.json
+          else
+            echo "Target not closed; preserve unresolved boxes"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r26-slab-${{ matrix.slab }}
+          path: r26-*.json
+  aggregate:
+    needs: cover
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r26-slab-*
+          path: slabs
+      - name: Aggregate complete slabs only
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from fractions import Fraction as Q
+          rows=[]
+          for i in range(10):
+              p=Path('slabs')/f'r26-slab-{i}'
+              d=json.loads((p/'r26-cover.json').read_text())
+              assert d['slab']==i and Q(d['target'])==Q(21,40)
+              assert list(map(Q,d['nearest_interval']))==[1+Q(i,200),1+Q(i+1,200)]
+              if d['complete']:
+                  v=json.loads((p/'r26-replay.json').read_text())
+                  assert v['complete'] and d['tree']==v['tree'] and d['minimum_relative_margin']==v['minimum_relative_margin']
+              rows.append({'slab':i,'interval':d['nearest_interval'],'complete':d['complete'],'outer_nodes':d['outer_nodes'],'inner_evaluations':d['inner_evaluations'],'open':len(d['open']),'pending':len(d['pending'])})
+          out={'target':'21/40','complete':all(d['complete'] for d in rows),'slabs':rows,'scope':'conditional on Gu normalization and cusp comparison and R24 spectral proof'}
+          print('R26 AGGREGATE',out)
+          Path('r26-global.json').write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r26-global
+          path: r26-global.json

@@ -154,7 +154,7 @@ theorem cell_sound (c : Channel) (a : Cell)
   rcases hg.2 with hz | ⟨hD,hD1,hL,hU,hU1,hLL,hUU,hval,hvalTop⟩
   · have hzR : (a.v:ℝ)=0 := by exact_mod_cast hz
     rw [hzR]
-    have hr : 1 ≤ rho := (one_le_inv_H d (hm.trans_le hd)).trans hrho
+    have hr : 1 ≤ rho := (one_le_inv_H d (lt_of_lt_of_le hm hd)).trans hrho
     have h := energy_endpoint_min (c.K:ℝ) 1 c.top rho (by norm_num) hr htop
     have h1 : energy (c.K:ℝ) 1 = 0 := by simp [energy]
     rw [h1,min_eq_left hb] at h

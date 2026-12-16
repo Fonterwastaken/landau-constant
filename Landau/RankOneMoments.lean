@@ -24,7 +24,9 @@ theorem power_dot (z : ℂ) (hz : z * conj z = 1) (k l : ℕ) :
   have hle (a b : ℕ) (h : b ≤ a) :
       (z^a).re*(z^b).re+(z^a).im*(z^b).im = (z^(a-b)).re := by
     calc
-      _ = (z^a * conj (z^b)).re := by simp [Complex.mul_re]
+      _ = (z^a * conj (z^b)).re := by
+        simp only [Complex.mul_re,Complex.conj_re,Complex.conj_im]
+        ring
       _ = (z^(a-b+b) * conj (z^b)).re := by rw [Nat.sub_add_cancel h]
       _ = _ := by rw [pow_add,mul_assoc,hp,mul_one]
   rcases le_total l k with h | h
@@ -54,7 +56,8 @@ theorem rank_one_nonneg (v : ℕ → ℝ) (z : ℂ) (hz : z * conj z = 1) :
   have he : (∑ k ∈ Finset.range 17, ∑ l ∈ Finset.range 17,
         (v k*v l)*(z^(k-l+(l-k))).re) =
       energy v + 2 * ∑ j ∈ Finset.range 16, corr v (j+1) * (z^(j+1)).re := by
-    norm_num [energy,corr,Finset.sum_range_succ,Complex.one_re] <;> ring
+    norm_num [energy,corr,Finset.sum_range_succ,Complex.one_re]
+    ring
   rw [←he,←hsq]
   positivity
 
@@ -68,7 +71,7 @@ theorem weight_nonneg (n : ℕ) (v : ℕ → ℝ) (p : ℂ)
     (hp : ‖p‖ = 1) (t : ℝ) : 0 ≤ weight n v p t := by
   let z := p*RealFourier.mode n t
   have hnorm : ‖z‖ = 1 := by
-    simp [z,norm_mul,hp,RealFourier.mode_norm]
+    simp [z,hp,RealFourier.mode_norm]
   have hz : z * conj z = 1 := by
     rw [Complex.mul_conj',hnorm]
     norm_num
@@ -78,10 +81,7 @@ theorem weight_nonneg (n : ℕ) (v : ℕ → ℝ) (p : ℂ)
 
 theorem continuous_range_sum (f : ℕ → ℝ → ℝ) (hf : ∀ j, Continuous (f j))
     (N : ℕ) : Continuous (fun t => ∑ j ∈ Finset.range N, f j t) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    simpa only [Finset.sum_range_succ] using ih.add (hf N)
+  exact continuous_finsetSum _ (fun j _ => hf j)
 
 theorem integral_range_sum (f : ℕ → ℝ → ℝ) (hf : ∀ j, Continuous (f j))
     (N : ℕ) (a b : ℝ) :
@@ -156,7 +156,7 @@ theorem rank_one_row (F : ℂ → ℂ) (r B : ℝ) (hr : 0 < r)
     change corr v (j+1)*(∫ t in (0:ℝ)..2*Real.pi,
       (F (circleMap 0 r t)).re*(p^(j+1)*RealFourier.mode (n*(j+1)) t).re) = _
     rw [RealFourier.real_moment F r hr hF _ (Nat.mul_pos hn (Nat.succ_pos j)) (p^(j+1))]
-    ring
+    ac_rfl
   have hXW : (∫ t in (0:ℝ)..2*Real.pi, X t*W t) =
       2*Real.pi*(∑ j ∈ Finset.range 16, corr v (j+1)*r^(n*(j+1))*
         (conj (p^(j+1))*CauchyCoefficients.coefficient F (n*(j+1))).re) := by

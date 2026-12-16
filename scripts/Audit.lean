@@ -113,3 +113,10 @@ import Landau
 #print axioms Landau.ArchivedMoments.cap3
 #print axioms Landau.ArchivedMoments.cap4
 #print axioms Landau.ArchivedMoments.cap5
+
+#print axioms Landau.EnergySeries.density_energy_hasSum
+#print axioms Landau.EnergySeries.inverse_lift_energy
+#print axioms Landau.FourierPositive.weighted_integral_cap
+#print axioms Landau.FourierPositive.zero_mean_weight_cap
+#print axioms Landau.FourierPositive.coarse_cap22
+#print axioms Landau.NormalizedAngle.normalized_pair_data

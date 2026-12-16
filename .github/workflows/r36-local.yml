@@ -1,0 +1,80 @@
+name: R36 Hessian ablation on hard .526 cells
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r36-local.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2]
+        variant: [base,hessian]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.525-${{ matrix.slab }}
+          path: frontier
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          args=()
+          if [[ "${{ matrix.variant }}" == hessian ]]; then args=(--hessian); fi
+          .venv/bin/python -B research/r36_local.py --target .526 --cover frontier/r28-cover.json "${args[@]}" --output r36-local.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r36-local-${{ matrix.variant }}-${{ matrix.slab }}
+          path: r36-local.json
+  compare-results:
+    needs: compare
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r36-local-*
+          path: current
+      - run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          rows=[]
+          for slab in (0,2):
+              for variant in ('base','hessian'):
+                  p=Path('current')/f'r36-local-{variant}-{slab}'/'r36-local.json'
+                  if not p.exists():
+                      rows.append(dict(slab=slab,variant=variant,missing=True))
+                      continue
+                  a=json.loads(p.read_text())
+                  rows.append(dict(slab=slab,variant=variant,roots=a['roots'],closed=sum(x['complete'] for x in a['rows']),evaluations=sum(x['evaluations'] for x in a['rows']),seconds=sum(x['seconds'] for x in a['rows'])))
+          print('R36 ABLATION',rows)
+          Path('r36-local-summary.json').write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r36-local-summary
+          path: r36-local-summary.json

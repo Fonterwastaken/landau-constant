@@ -87,7 +87,8 @@ theorem spectral_weighted_tail_identity (n j M : ℝ)
         -(j^2)/((n+j)*(n-j)) := by
   have hp : 0 < n+j := by linarith
   have hm : 0 < n-j := by linarith
-  field_simp [ne_of_gt hM, ne_of_gt hp, ne_of_gt hm] <;> ring
+  field_simp [ne_of_gt hM, ne_of_gt hp, ne_of_gt hm]
+  ring
 
 /-- Consequently the full tail row is nonpositive. -/
 theorem spectral_weighted_tail_nonpos (n j M : ℝ)

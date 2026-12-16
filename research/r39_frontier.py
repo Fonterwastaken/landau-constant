@@ -32,15 +32,30 @@ def replay_leaf(H,box,rec):
     return False,None
 
 def coarse(a):
-    modules={'r36':'r36_geometry','r37':'r36_geometry'}
+    modules={'r36':'r36_geometry','r37':'r36_geometry','r41':'r41_solver'}
     H=importlib.import_module(modules[a.kind])
-    import r36_hessian
-    r36_hessian.install(H)
-    d=json.loads(a.source.read_text())
+    if a.kind=='r41':
+        import r40_tail,r41_probe_catalog
+        r40_tail.install(H);r41_probe_catalog.install(H)
+    else:
+        import r36_hessian
+        r36_hessian.install(H)
+    H.setup('.526',5,a.slab,400)
+    if not a.source.exists():
+        req(a.kind=='r36','missing source method')
+        # An absent coarse artifact is not a proof. Preserve the entire
+        # stratum as pending, so fine search can still complete it.
+        d={'target':'263/500','R':'263/250','slab':a.slab,'channels':5,
+           'nearest_interval':[str(H.A0),str(H.A1)],'step_denom':400,
+           'h_parts':1,'h_part':0,'grid':4096,'hessian':True,
+           'root':[0,927,0,H.D],'energy_bounds':[[str(c[0]),c[1],[str(z) for z in c[3]]] for c in H.CHANNELS],
+           'tree':[],'open':[],'pending':[[0,927,0,H.D]],'complete':False,'outer_nodes':0}
+        save(a.source,d)
+    else:d=json.loads(a.source.read_text())
     req(Q(d['target'])==Q(263,500) and d['slab']==a.slab and d['channels']==5,'identity')
     req(list(map(Q,d['nearest_interval']))==[1+Q(a.slab,400),min(Q(263,250),1+Q(a.slab+1,400))],'coarse radial interval')
-    req(d['step_denom']==400 and d['h_parts']==1 and d['h_part']==0 and d['grid']==4096 and d['hessian'] is True,'coarse partition')
-    H.setup('.526',5,a.slab,400)
+    req(d['step_denom']==400 and d['h_parts']==1 and d['h_part']==0 and d['grid']==4096 and d['hessian'] is (a.kind!='r41'),'coarse partition')
+    if a.kind=='r41':req(d.get('method')=='R41','source method')
     H.FAST_SEARCH=False;H.DO_THIRD=True
     root=(0,927,0,H.D);req(d['root']==list(root),'coarse root')
     req(d['energy_bounds']==[[str(c[0]),c[1],[str(z) for z in c[3]]] for c in H.CHANNELS],'energy identity')
@@ -51,7 +66,8 @@ def coarse(a):
         if rec[0]=='s':
             l,u=H.children(box,rec[2],rec[3]);stack.extend([u,l]);continue
         if rec[0]=='o':stored_open.append(list(box));unresolved.append(list(box));continue
-        req(rec[0] in ('i','p','w','v','c'),'unknown leaf')
+        req(rec[0] in ('i','p','w','v','c','z'),'unknown leaf')
+        if rec[0]=='z':req(a.kind=='r41','asymmetric source method')
         ok,z=replay_leaf(H,box,rec)
         if ok:
             req(z is None or z>0,'nonpositive accepted margin')
@@ -76,9 +92,8 @@ def fine(a):
         and d['slab']==a.slab and 0<=a.sub<4,'frontier identity')
     H.T=H.B['T']=8192;H.DS=H.B['DS']=131072
     H.B['cosp'].cache_clear()
-    import r38_disks,r40_tail,r41_probe_catalog
+    import r40_tail,r41_probe_catalog,r42_probe_catalog
     r40_tail.install(H)
-    r38_disks.install(H)
     r41_probe_catalog.install(H)
     H.setup('.526',5,4*a.slab+a.sub,1600)
     hh=H.ceil(Q(((H.PI/2-H.SEP/2)/H.TAU*H.T).h,H.S));req(hh==1853,'fine angular extent')
@@ -89,7 +104,7 @@ def fine(a):
     start=time.monotonic();rows=[];total=0
     out={'target':'263/500','slab':a.slab,'sub':a.sub,
          'nearest_interval':[str(H.A0),str(H.A1)],
-         'angular_grid':H.T,'distance_grid':H.DS,'method':'R41','radial_extent':H.D,
+         'angular_grid':H.T,'distance_grid':H.DS,'method':'R42','radial_extent':H.D,
          'source_sha256':d['source_sha256'],'frontier_sha256':sha(a.frontier),
          'expected_roots':[[i,list(b)] for i,b in roots],'complete':False,'rows':rows}
     save(a.output,out)
@@ -110,13 +125,13 @@ def fine(a):
                         for p,s in [(12,1),(13,1),(14,1)]:
                             ok,c,m=H.single_replay(b,p,s,budget=1500);n+=c
                             if ok:rec=['v',list(b),p,s];z=m;break
-                        if rec is None and width<=Q(1,100):
-                            center,c,m=H.adaptive_center(b);n+=c
-                            if center is not None:rec=['c',list(b),str(center[0]),str(center[1])];z=m
-                        if rec is None and width<=Q(1,100):
-                            pp,c,m=r41_probe_catalog.search(H,b,budget=4000 if width>Q(3,1000) else 12000,preferred=last_pair);n+=c
+                        if rec is None and width<=Q(15,1000):
+                            pp,c,m=r42_probe_catalog.search(H,b,budget=2500 if width>Q(5,1000) else 7000,preferred=last_pair);n+=c
                             if pp is not None:
                                 rec=r41_probe_catalog.record(b,pp);z=m;last_pair=pp
+                        if rec is None and width<=Q(5,1000):
+                            center,c,m=H.adaptive_center(b);n+=c
+                            if center is not None:rec=['c',list(b),str(center[0]),str(center[1])];z=m
                         if rec is None:
                             probes=[0,1,2,12,13,14,15,16,17,3,4,5,6,7,8,9,10,11,18,19,20,21,22,23]
                             if width>Q(1,100):probes=probes[:3]
@@ -158,7 +173,7 @@ def main():
     p.add_argument('--mode',choices=('coarse','fine'),required=True)
     p.add_argument('--slab',type=int,required=True)
     p.add_argument('--sub',type=int,default=0)
-    p.add_argument('--kind',choices=('r36','r37'),default='r36')
+    p.add_argument('--kind',choices=('r36','r37','r41'),default='r36')
     p.add_argument('--source',type=Path)
     p.add_argument('--frontier',type=Path)
     p.add_argument('--output',type=Path,required=True)

@@ -48,7 +48,9 @@ theorem conj_mul_self_norm (a : ℂ) : conj a*a = (‖a‖^2 : ℝ) := by
   · rw [← Complex.normSq_eq_norm_sq]
     simp [Complex.normSq_apply,Complex.mul_re]
     <;> ring
-  · simp [Complex.mul_im, Complex.conj_re, Complex.conj_im]
+  · change (conj a*a).im = ((‖a‖^2 : ℝ) : ℂ).im
+    simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
+    ring
 
 theorem mobius_deriv (a z : ℂ) (hden : 1+conj a*z ≠ 0) :
     HasDerivAt (mobius a) ((1-conj a*a)/(1+conj a*z)^2) z := by
@@ -187,7 +189,6 @@ theorem inverse_density_upper (g : ℂ → ℂ) (a : ℝ) (w : ℂ)
   have he : ‖deriv g w‖*a*(1-(‖w‖/a)^2) =
       ‖deriv g w‖*(a^2-‖w‖^2)/a := by
     field_simp [ha.ne']
-    ring
   rw [he] at h
   have h' := (div_le_iff₀ ha).mp h
   apply (div_le_div_iff₀ hp ha2).2

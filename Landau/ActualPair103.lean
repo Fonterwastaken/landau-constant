@@ -327,5 +327,45 @@ theorem archived_record_exclusion (z : PairData) (rho : ℝ → ℝ)
   exact concrete_exclusion rho z.a (z.m+z.d) (-(Real.pi/2-z.h)) (Real.pi/2-z.h)
     hq hp ⟨by linarith,by linarith⟩ ⟨hl,hu⟩ hE hrho hcq hcp hcap
 
+/-- Exact degree-three through degree-six inverse coefficient
+majorants from the archived moment certificate. -/
+def c3 : ℝ := 1/24
+def c4 : ℝ := (2893/1000)/64
+def c5 : ℝ := (7/30+(3966/1000)/5)/32
+def c6 : ℝ := ((5/12)*(2893/1000)+(4721/1000)/6)/64
+
+/-- Equal-Young row bound for j=1, with the absent backward
+edge at the first remainder index. -/
+def oldRow (n k : ℕ) : ℝ :=
+  max 0 (1-(n:ℝ)^2/22+
+    (|22-(n:ℝ)*(n+1)|+
+      if k+2 < n then |22-(n:ℝ)*((n:ℝ)-1)| else 0)/44)
+
+def oldRem : ℝ :=
+  oldRow 3 1*(r^3*c3)^2 + oldRow 4 1*(r^4*c4)^2 +
+  oldRow 5 1*(r^5*c5)^2 + oldRow 6 1*(r^6*c6)^2 +
+  (oldRow 4 2*(r^4*c3)^2 + oldRow 5 2*(r^5*c4)^2 +
+    oldRow 6 2*(r^6*(c5+c3^2))^2)/2 +
+  (oldRow 5 3*(r^5*(3/4)*c3)^2 + oldRow 6 3*(r^6*(3/4)*c4)^2)/3 +
+  oldRow 6 4*(r^6*(1/2)*c3)^2/4
+
+def analyticCap : ℝ :=
+  2*Real.pi*(-Real.log (319/400)-K*(((319/400:ℝ)⁻¹)^2-1)+oldRem)
+
+/-- The slightly relaxed 7/5 cap is rigorously above the exact
+old equal-Young expression. No optimized quadratic box maximum
+or stored numerical cap is needed for this actual record. -/
+theorem analytic_cap_upper : analyticCap ≤ 7/5 := by
+  have h := (log_bounds (319/400) (by norm_num) (by norm_num)).2
+  have hn : logHi (319/400)-K*(((319/400:ℝ)⁻¹)^2-1)+oldRem ≤ 49/220 := by
+    norm_num [logHi,logLo,zeta,Finset.sum_range_succ,K,oldRem,oldRow,r,c3,c4,c5,c6]
+  have hbase : -Real.log (319/400)-K*(((319/400:ℝ)⁻¹)^2-1)+oldRem ≤ 49/220 := by linarith
+  have hp : Real.pi ≤ 22/7 := by
+    first | exact Real.pi_lt_22_div_7.le | linarith [Real.pi_lt_d4]
+  unfold analyticCap
+  calc
+    _ ≤ 2*Real.pi*(49/220) := mul_le_mul_of_nonneg_left hbase (by positivity)
+    _ ≤ 7/5 := by linarith
+
 end
 end Landau.PairTerminal103

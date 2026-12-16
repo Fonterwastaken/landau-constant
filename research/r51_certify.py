@@ -52,7 +52,7 @@ def main():
         except (ValueError,KeyError,IndexError,TypeError) as e:print('R51 rejected source',str(f),str(e),flush=True)
     base=next(s for s in sources if s['slab']==i and s['method']=='R36' and Path(s['path']).name=='r36-cover.json')
     local=[]
-    for fname in ('r50-handoff.json.gz.b64','r51-local-proposals.json'):
+    for fname in ('r50-handoff.json.gz.b64','r51-local-proposals.json','r54-pair-proposals.json.gz.b64'):
         raw=Path(__file__).with_name(fname).read_text()
         d=json.loads(gzip.decompress(base64.b64decode(raw)) if fname.endswith('.b64') else raw)
         req(Q(d['target'])==Q(263,500),'proposal target')
@@ -86,7 +86,14 @@ def main():
         if check(r):
             accepted.append(r);refresh();return True
         bad+=1;return False
-    same=[r for s in sources if s['slab']==i for r in s['leaves']]+local+r53_fine.proposals(H,i)
+    prior=[]
+    for f in a.sources.rglob('r51-cover.json'):
+        d=json.loads(f.read_text())
+        if d.get('slab')!=i:continue
+        identity(d,i,H)
+        req(complement(root,[r[1] for r in d['records']])==[tuple(b) for b in d['remaining']],'prior union identity')
+        prior.extend(d['records'])
+    same=[r for s in sources if s['slab']==i for r in s['leaves']]+prior+local+r53_fine.proposals(H,i)
     same.sort(key=lambda r:area(r[1]),reverse=True)
     for k,r in enumerate(same):
         if not gaps:break

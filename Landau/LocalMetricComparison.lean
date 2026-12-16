@@ -49,7 +49,7 @@ theorem impossible_min (g h : ℂ → ℂ) (z : ℂ) (a : ℝ)
   have hlt : ‖deriv g z‖ < ‖deriv h z‖ := by
     rw [ha] at ha1
     have hhpos : 0 < ‖deriv h z‖ := norm_pos_iff.mpr hhn
-    exact (div_lt_iff₀ hhpos).mp (by simpa using ha1)
+    simpa only [one_mul] using (div_lt_iff₀ hhpos).mp ha1
   let A : ℂ → ℂ := fun w => deriv g w/deriv h w
   have hAz : ‖A z‖ = a := by rw [ha]; exact norm_div _ _
   have hstrict : ∀ᶠ w in 𝓝[≠] z, ‖A z‖ < ‖A w‖ := by
@@ -83,9 +83,11 @@ theorem impossible_min (g h : ℂ → ℂ) (z : ℂ) (a : ℝ)
   have hconst := (Complex.eventually_eq_or_eq_zero_of_isLocalMin_norm hhol hlocal).resolve_right hAn
   have he : ∀ᶠ w in 𝓝[≠] z, False := by
     filter_upwards [hstrict,hconst.filter_mono nhdsWithin_le_nhds] with w hw hcw
+    change A w = A z at hcw
     rw [hcw] at hw
     exact (lt_irrefl _) hw
-  exact he.false
+  obtain ⟨_,hf⟩ := he.exists
+  exact hf
 
 /-- Local normalized disk pullback, using actual holomorphic functions. -/
 def ChartAt (rho : ℂ → ℝ) (z : ℂ) : Prop :=

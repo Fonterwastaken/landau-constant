@@ -39,7 +39,8 @@ theorem exists_archived_record (rects : Fin 21 → List Rect)
   obtain ⟨i, hi, hi', hx, hx', hy, hy'⟩ :=
     root_of_geometry z.a z.m z.d z.h z.pi ha haR ham hd hm hp hpi hh hhR
   have hx0 : ((0 : ℕ) : ℝ) ≤ 4096*z.h/(2*z.pi) := by simpa using hx
-  obtain ⟨b, hb, hxy⟩ := hcover i _ _ hx0 hx' hy hy'
+  have hx1 : 4096*z.h/(2*z.pi) ≤ ((927 : ℕ) : ℝ) := by simpa using hx'
+  obtain ⟨b, hb, hxy⟩ := hcover i _ _ hx0 hx1 hy hy'
   exact ⟨i, b, hb, ⟨hi, hi'⟩, hxy⟩
 
 /-- The six checked scalar records can be discharged without the
@@ -71,7 +72,8 @@ theorem lower_bound_of_terminal_exclusion
     obtain ⟨z, hz, hv⟩ := hreduce f hf s hs hs' hn
     obtain ⟨i, b, hb, hi, hrect⟩ := exists_archived_record rects hcover z hz
     exact hterminal z i b hv hz hb hi hrect
-  simpa [radius] using ht
+  rw [target_eq] at ht
+  exact ht
 
 end
 end SpectralAssembly

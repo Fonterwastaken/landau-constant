@@ -30,6 +30,8 @@ for name in ('ChartDisk.core','ChartDisk.ocore'):
     patch('Uniformization/Surface/Piece/Cover.lean',f'def {name}',f'noncomputable def {name}')
 patch('Uniformization/Surface/Piece/Round.lean','def posCross','noncomputable def posCross')
 patch('Uniformization/Surface/Fill/BoundaryEntry.lean','rw [← Set.InjOn.image_inter hinj (fun u hu => hu.1) (fun u hu => hu.1), hMeq]','rw [← Set.InjOn.image_inter hinj (fun u (hu : u ∈ Mm) => hu.1) (fun u (hu : u ∈ Mp) => hu.1), hMeq]')
-patch('Uniformization/Surface/Fill/PolyRay.lean','⟨l, by omega, rfl⟩) ?_','⟨l, show l < min i (Acc m).L.length from lt_min hl (hl.trans hi), rfl⟩) ?_')
+patch('Uniformization/Surface/Fill/PolyRay.lean',
+      'refine Set.mem_biUnion (List.mem_take_iff_getElem.mpr\n        ⟨l, by omega, rfl⟩) ?_\n      rw [hf_at l m hml (by omega)]; exact hyl',
+      'have hli : l < (Acc m).L.length := hl.trans hi\n      have hmemb : (Acc m).L[l] ∈ List.take i (Acc m).L :=\n        List.mem_take_iff_getElem.mpr ⟨l, lt_min hl hli, rfl⟩\n      have hymem : y ∈ (Acc m).L[l].img := by rw [hf_at l m hml hli]; exact hyl\n      exact Set.mem_iUnion₂.mpr ⟨(Acc m).L[l], hmemb, hymem⟩')
 subprocess.run(['git','-C',str(root),'diff','--check'],check=True)
 subprocess.run(['git','-C',str(root),'diff'],check=True)

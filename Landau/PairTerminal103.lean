@@ -33,7 +33,8 @@ theorem log_bounds (x : ℝ) (hx : 0 < x) (hx1 : x ≤ 1) :
   have hl := Real.sum_range_le_log_div hz hz1 12
   have hu := Real.log_div_le_sum_range_add hz hz1 12
   rw [he, Real.log_inv] at hl hu
-  unfold logLo logHi
+  norm_num only [show 2 * 12 + 1 = (25 : ℕ) by decide] at hu
+  unfold logHi logLo
   constructor <;> linarith
 
 theorem top_energy : 1 ≤ energy K top := by
@@ -81,7 +82,7 @@ theorem distance_bounds (b B theta t A D : ℝ)
   have hdist : (distance b theta t)^2 = sqDist r b (Real.cos (t-theta)) := Real.sq_sqrt hsq
   have hd0 : 0 ≤ distance b theta t := Real.sqrt_nonneg _
   have hab : (t-theta)^2 ≤ A^2 := by
-    have hh := mul_nonneg (sub_nonneg.mpr hangle) (add_nonneg hA (abs_nonneg _))
+    have hh := mul_nonneg (sub_nonneg.mpr hangle) (add_nonneg hA (abs_nonneg (t-theta)))
     nlinarith [sq_abs (t-theta)]
   have hcos : 1-A^2/2 ≤ Real.cos (t-theta) := by
     nlinarith [Real.one_sub_sq_div_two_le_cos (x := t-theta)]

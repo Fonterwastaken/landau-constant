@@ -149,7 +149,7 @@ theorem normalized_pair_data (U : Set ℂ)
   have hh' : h ≤ Real.pi/2-3/20 := by dsimp [h]; linarith
   let z : PairData := ⟨a,m,d,h,Real.pi⟩
   have hpi : Real.pi ≤ 22/7 := by
-    first | exact Real.pi_lt_22_div_7.le | linarith [Real.pi_lt_d4] | linarith [Real.pi_lt_d6]
+    first | exact Real.pi_lt_22_div_7.le | linarith [Real.pi_lt_d4]
   have hz : z.Geometry := ⟨ha,haR,ham,hd,hlin,Real.pi_pos,hpi,hh,hh'⟩
   exact ⟨V,p,z,hV,hVno,hVunit,hVa,hp,hVmin,hpc,hpmin,by dsimp [z,m,d];ring,
     rfl,rfl,hz,hsharp⟩

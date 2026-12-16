@@ -23,14 +23,17 @@ not the older attained-radius Target in Statement.lean. See
 
 | Archived rank-one moment certificates and log caps | [R90](https://github.com/Fonterwastaken/landau-constant/actions/runs/49882276583) | All 48 original rows and 12 real log bounds; three exact rational margins and real transfer, conditional on analytic moment premises |
 
+| Inverse-lift pointwise energy expansion | [R93](https://github.com/Fonterwastaken/landau-constant/actions/runs/49884244114) | Convergent logarithm and geometric series; actual derivatives of powers; no integral interchange yet |
+| Positive weighted integrals and coarse Fourier cap | [R94](https://github.com/Fonterwastaken/landau-constant/actions/runs/49884383727) | Weighted domination and zero-mean inequality; exact cap 22 conditional on Fourier coefficient identity |
+| Normalized angular pair geometry | [R95](https://github.com/Fonterwastaken/landau-constant/actions/runs/49884294298) | Rotation, actual nearest and outside-cone points, exact archived root parameters |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using
   the pinned uniformization dependency; transport Schwarz--Pick and curvature
   normalization. Prove density blow-up, minimum and cusp comparison. The
   R84 independent build does not prove these transfers.
-- B. Derive the inverse Taylor and Fourier moment bounds and weighted energy
-  identity from the actual analytic hypotheses. R90 proves the actual rational moment certificates and conditional transfer; derive their analytic row constraints and coarse cap from holomorphic data. Integrate
+- B. Derive the inverse Taylor and Fourier coefficient identities from actual analytic hypotheses. R93 proves the pointwise energy series; the interchange with integration and coefficient expansion remain. R90 proves the actual rational moment certificates and conditional transfer; derive their analytic row constraints and coarse cap from holomorphic data. Integrate
   tail absorption, and directional Hessian inequalities. The scalar supporting
   lemmas do not yet provide the analytic origin of the bounds.
 - C. Certify the rounding operations and trigonometric/log/cusp tables, then

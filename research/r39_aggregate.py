@@ -3,6 +3,7 @@
 from pathlib import Path
 from fractions import Fraction as Q
 import argparse,hashlib,json,shutil
+from r51_union import check_cover
 
 def req(c,m):
     if not c:raise ValueError(m)
@@ -50,6 +51,7 @@ def main():
         p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--r44',type=Path,default=Path('r44'))
     p.add_argument('--r46',type=Path,default=Path('r46'))
+    p.add_argument('--r51',type=Path,default=Path('r51'))
     a=p.parse_args();a.output.mkdir(exist_ok=True,parents=True);rows=[]
     for i in range(21):
         row={'slab':i,'complete':False}
@@ -73,6 +75,18 @@ def main():
                 dest=a.output/f'slab-{i}';dest.mkdir(exist_ok=True)
                 shutil.copy2(dpath,dest/'cover.json');shutil.copy2(vpath,dest/'replay.json')
                 row.update(complete=True,method='r41' if pre=='r44' else pre,source_workflow=pre,cover_sha256=sha(dpath),replay_sha256=sha(vpath))
+            elif (a.r51/f'r51-slab-{i}'/'r51-replay.json').exists():
+                p=a.r51/f'r51-slab-{i}'
+                dpath=p/'r51-cover.json';vpath=p/'r51-replay.json'
+                d,v=read(dpath),read(vpath)
+                req(d==v and d['method']=='R51' and d['complete'] is True and not d['remaining'],'union identity')
+                req(Q(d['target'])==Q(263,500) and Q(d['R'])==Q(263,250) and d['slab']==i,'union target')
+                req(d['grid']==4096 and d['channels']==5 and d['root']==[0,927,0,extent(1+Q(i,400))],'union root')
+                req(list(map(Q,d['nearest_interval']))==[1+Q(i,400),min(Q(263,250),1+Q(i+1,400))],'union radial range')
+                req(check_cover(d['root'],[r[1] for r in d['records']]),'union coverage')
+                dest=a.output/f'slab-{i}';dest.mkdir(exist_ok=True)
+                shutil.copy2(dpath,dest/'cover.json');shutil.copy2(vpath,dest/'replay.json')
+                row.update(complete=True,method='r51',cover_sha256=sha(dpath),replay_sha256=sha(vpath))
             else:
                 front=a.frontiers/f'frontier-{i}';fpath=front/'frontier.json';spath=front/'source.json'
                 req(fpath.exists() and spath.exists(),'missing coarse frontier')

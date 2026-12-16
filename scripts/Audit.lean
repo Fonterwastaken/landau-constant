@@ -139,3 +139,8 @@ import Landau
 #print axioms Landau.HessianTail.tail_edge
 #print axioms Landau.HessianTail.directional_bound
 #print axioms Landau.CoverStationarity.derivative_zero
+
+#print axioms Landau.ReflectiveScore.panel_score_sound
+#print axioms Landau.WitnessChecker.excludes
+#print axioms Landau.AnalyticBridge.reduce_counterexample
+#print axioms Landau.ReflectiveAssembly.conditional_lower_bound

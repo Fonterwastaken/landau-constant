@@ -41,11 +41,11 @@ theorem odd_term (x : ℝ) (k : ℕ) :
   push_cast
   ring
 
-def partial (x : ℝ) : ℂ :=
+def expPoly (x : ℝ) : ℂ :=
   ∑ m ∈ Finset.range 24, ((x:ℂ)*Complex.I)^m/(Nat.factorial m:ℂ)
 
-theorem partial_re (q : ℚ) : (partial q).re = (cosQ q:ℝ) := by
-  unfold partial cosQ
+theorem partial_re (q : ℚ) : (expPoly q).re = (cosQ q:ℝ) := by
+  unfold expPoly cosQ
   rw [show (24:ℕ)=2*12 by decide,sum_pairs]
   simp_rw [even_term,odd_term]
   change Complex.reCLM (∑ k ∈ Finset.range 12, _) = _
@@ -55,8 +55,8 @@ theorem partial_re (q : ℚ) : (partial q).re = (cosQ q:ℝ) := by
   intro k _
   simp [Complex.reCLM_apply,Complex.mul_re]
 
-theorem partial_im (q : ℚ) : (partial q).im = (sinQ q:ℝ) := by
-  unfold partial sinQ
+theorem partial_im (q : ℚ) : (expPoly q).im = (sinQ q:ℝ) := by
+  unfold expPoly sinQ
   rw [show (24:ℕ)=2*12 by decide,sum_pairs]
   simp_rw [even_term,odd_term]
   change Complex.imCLM (∑ k ∈ Finset.range 12, _) = _
@@ -69,12 +69,12 @@ theorem partial_im (q : ℚ) : (partial q).im = (sinQ q:ℝ) := by
 /-- A common exact error bound on both trigonometric polynomials over
 [-2,2]. It follows from exp_bound', not a floating-point approximation. -/
 theorem partial_error (x : ℝ) (hx : |x| ≤ 2) :
-    ‖Complex.exp ((x:ℂ)*Complex.I)-partial x‖ ≤ 1/10000000000000000 := by
+    ‖Complex.exp ((x:ℂ)*Complex.I)-expPoly x‖ ≤ 1/10000000000000000 := by
   have hn : ‖(x:ℂ)*Complex.I‖ = |x| := by
     rw [norm_mul,Complex.norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs]
   have hc := Complex.exp_bound' (x := (x:ℂ)*Complex.I) (n := 24)
     (by rw [hn]; norm_num; linarith)
-  change ‖Complex.exp ((x:ℂ)*Complex.I)-partial x‖ ≤ _ at hc
+  change ‖Complex.exp ((x:ℂ)*Complex.I)-expPoly x‖ ≤ _ at hc
   rw [hn] at hc
   refine hc.trans ?_
   have hp : |x|^24 ≤ (2:ℝ)^24 := pow_le_pow_left₀ (abs_nonneg x) hx 24
@@ -88,9 +88,9 @@ theorem rational_error (q : ℚ) (hq : |q| ≤ 2) :
   have hqR : |(q:ℝ)| ≤ 2 := by exact_mod_cast hq
   have h := partial_error (q:ℝ) hqR
   constructor
-  · have hh := (Complex.abs_re_le_norm (Complex.exp ((q:ℂ)*Complex.I)-partial q)).trans h
+  · have hh := (Complex.abs_re_le_norm (Complex.exp ((q:ℂ)*Complex.I)-expPoly q)).trans h
     simpa [Complex.exp_ofReal_mul_I_re,partial_re] using hh
-  · have hh := (Complex.abs_im_le_norm (Complex.exp ((q:ℂ)*Complex.I)-partial q)).trans h
+  · have hh := (Complex.abs_im_le_norm (Complex.exp ((q:ℂ)*Complex.I)-expPoly q)).trans h
     simpa [Complex.exp_ofReal_mul_I_im,partial_im] using hh
 
 /-- Reuse Mathlib's kernel-checked twenty-decimal pi enclosure.
@@ -107,7 +107,9 @@ theorem piQ_error : |Real.pi-(piQ:ℝ)| ≤ 1/100000000000000000000 := by
 
 theorem grid_arg_error (a : ℚ) (ha : |a| ≤ 1/2) :
     |Real.pi*(a:ℝ)-(piQ*a:ℚ)| ≤ 1/100000000000000000000 := by
-  have haR : |(a:ℝ)| ≤ 1/2 := by exact_mod_cast ha
+  have haR : |(a:ℝ)| ≤ 1/2 := by
+    have hh : ((|a|:ℚ):ℝ) ≤ ((1/2:ℚ):ℝ) := by exact_mod_cast ha
+    simpa using hh
   push_cast
   rw [←sub_mul,abs_mul]
   have h := mul_le_mul piQ_error haR (abs_nonneg _) (by norm_num)
@@ -136,14 +138,16 @@ theorem grid_error (a : ℚ) (ha : |a| ≤ 1/2) :
           simpa only [sub_add_sub_cancel] using
             (abs_add_le (Real.cos (Real.pi*(a:ℝ))-Real.cos (piQ*a:ℚ))
               (Real.cos (piQ*a:ℚ)-(cosQ (piQ*a):ℝ)))
-      _ ≤ _ := by norm_num [eps]; linarith
+      _ ≤ 1/100000000000000000000 + 1/10000000000000000 := add_le_add hcos hc
+      _ ≤ _ := by norm_num [eps]
   · calc
       _ ≤ |Real.sin (Real.pi*(a:ℝ))-Real.sin (piQ*a:ℚ)|+
         |Real.sin (piQ*a:ℚ)-(sinQ (piQ*a):ℝ)| := by
           simpa only [sub_add_sub_cancel] using
             (abs_add_le (Real.sin (Real.pi*(a:ℝ))-Real.sin (piQ*a:ℚ))
               (Real.sin (piQ*a:ℚ)-(sinQ (piQ*a):ℝ)))
-      _ ≤ _ := by norm_num [eps]; linarith
+      _ ≤ 1/100000000000000000000 + 1/10000000000000000 := add_le_add hsin hs
+      _ ≤ _ := by norm_num [eps]
 
 /-- Any proposed outward rational intervals can be checked in the
 kernel. The checker uses only the rational Taylor polynomials and

@@ -94,6 +94,14 @@ jobs:
           run-id: 49740930868
           name: r41-slab-${{ matrix.slab }}
           path: prior41
+      - uses: actions/download-artifact@v4
+        if: contains(fromJSON('[1,4,9,13]'), matrix.slab)
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49743527471
+          name: r44-slab-${{ matrix.slab }}
+          path: prior44
       - run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install numpy==2.2.6
@@ -107,6 +115,11 @@ jobs:
           if [[ -f prior41/r41-cover.json ]]; then
             if [[ ! -f "$source" ]] || python3 -c 'import json,sys;a,b=map(lambda p:json.load(open(p)),sys.argv[1:]);sys.exit(not (b["complete"] or b["outer_nodes"]>a["outer_nodes"]))' "$source" prior41/r41-cover.json; then
               kind=r41; source=prior41/r41-cover.json
+            fi
+          fi
+          if [[ -f prior44/r44-cover.json ]]; then
+            if [[ ! -f "$source" ]] || python3 -c 'import json,sys;a,b=map(lambda p:json.load(open(p)),sys.argv[1:]);sys.exit(not (b["complete"] or b["outer_nodes"]>a["outer_nodes"]))' "$source" prior44/r44-cover.json; then
+              kind=r41; source=prior44/r44-cover.json
             fi
           fi
           if [[ -f "$source" ]]; then cp "$source" result/source.json; fi
@@ -192,6 +205,13 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
+          github-token: ${{ github.token }}
+          run-id: 49743527471
+          pattern: r44-slab-*
+          path: r44
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
           pattern: frontier-*
           path: frontiers
       - uses: actions/download-artifact@v4
@@ -200,7 +220,7 @@ jobs:
           pattern: fine-*
           path: repairs
       - name: Independently check compositional coverage
-        run: python3 research/r39_aggregate.py --current current --prior prior --r41 r41 --frontiers frontiers --repairs repairs --output r39-package
+        run: python3 research/r39_aggregate.py --current current --prior prior --r41 r41 --r44 r44 --frontiers frontiers --repairs repairs --output r39-package
       - uses: actions/upload-artifact@v4
         if: always()
         with:

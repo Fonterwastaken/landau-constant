@@ -12,3 +12,5 @@ import Landau.Circular
 import Landau.Solver
 import Landau.Turning
 import Landau.SourceWindow
+
+import Landau.SpectralGeometry

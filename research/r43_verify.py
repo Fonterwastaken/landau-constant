@@ -94,6 +94,16 @@ def coarse_identity(d,i,H,kind):
 def unit(package,i,sub=None):
     m=read(package/'GLOBAL.json');row=m['slabs'][i];p=package/f'slab-{i}'
     req(row['slab']==i and row['complete'] is True,'manifest row')
+    if row['method']=='r51':
+        req(sub is None,'union unit')
+        d=read(p/'cover.json')
+        req(sha(p/'cover.json')==row['cover_sha256'] and sha(p/'replay.json')==row['replay_sha256'],'union hash')
+        req(d==read(p/'replay.json'),'union replay identity')
+        H=load_solver('r46',i)
+        import r51_certify
+        count=r51_certify.verify(d,i,H)
+        print('R43 EXACT UNION REPLAY PASS',i,count,flush=True)
+        return
     if row['method']!='composite':
         req(sub is None,'direct unit');d=read(p/'cover.json')
         req(sha(p/'cover.json')==row['cover_sha256'] and sha(p/'replay.json')==row['replay_sha256'],'direct hash')

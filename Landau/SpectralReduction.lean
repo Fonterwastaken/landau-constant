@@ -4,6 +4,8 @@ import Landau.SpectralCover
 namespace Landau
 namespace SpectralReduction
 
+noncomputable section
+
 /-- The exact target and the normalized geometric radius are different
 by the factor two from curvature-minus-one normalization. -/
 def target : ℝ := 263 / 500
@@ -105,6 +107,8 @@ theorem limit_transfer (R : ℝ) (hR : 0 < R)
     Metric.mem_ball.mpr (lt_trans (Metric.mem_ball.mp hz) htr)
   obtain ⟨w, hw, rfl⟩ := hc hz'
   exact ⟨w, Metric.mem_ball.mpr (lt_trans (Metric.mem_ball.mp hw) hs1), rfl⟩
+
+end
 
 end SpectralReduction
 end Landau

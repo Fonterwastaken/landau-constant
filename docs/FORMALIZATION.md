@@ -54,6 +54,9 @@ not the older attained-radius Target in Statement.lean. See
 | Local cusp lift and metric comparison without curvature | [R117](https://github.com/Fonterwastaken/landau-constant/actions/runs/49903330023) | Kernel PASS and local lemma axiom audit PASS. Comparison now needs actual normalized disk lifts, boundary escape and logarithmic lower bound, but no curvature equation. |
 | Slab 20 arithmetic | [R118](https://github.com/Fonterwastaken/landau-constant/actions/runs/49902885035) | All four batches (20 actual pair scores) kernel PASS. Panel and energy semantics not implied; remaining 59 probe records still open. |
 
+| Holomorphic log and logarithmic puncture estimate | [R119](https://github.com/Fonterwastaken/landau-constant/actions/runs/49904595009), [R120](https://github.com/Fonterwastaken/landau-constant/actions/runs/49904730331) | Kernel and axiom audits PASS. Density lower bound conditional on actual covering representation; no branch-cut or curvature premise. |
+| Actual affine probe coordinate isometry | [R116](https://github.com/Fonterwastaken/landau-constant/actions/runs/49904379152) | Kernel and axiom audit PASS; actual omitted witnesses exist for each affine or constant probe. Archive-wide radius and panel semantics remain open. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

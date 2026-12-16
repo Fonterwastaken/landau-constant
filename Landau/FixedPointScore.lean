@@ -10,11 +10,19 @@ weights are integers. The common rational denominators are applied
 once, after the exact integer accumulation. -/
 structure Row where
   v : ℕ
-  w cl cu sl su : ℤ
+  w : ℤ
+  cl : ℤ
+  cu : ℤ
+  sl : ℤ
+  su : ℤ
   deriving Repr
 
 structure Totals where
-  z cl cu sl su : ℤ
+  z : ℤ
+  cl : ℤ
+  cu : ℤ
+  sl : ℤ
+  su : ℤ
   deriving Repr, DecidableEq
 
 def zero : Totals := ⟨0,0,0,0,0⟩
@@ -44,8 +52,11 @@ theorem totals_append (a b : List Row) :
   | cons x l ih => simp only [List.cons_append,totals,ih,add_assoc]
 
 structure Scale where
-  v w trig : ℕ
-  root cap : ℚ
+  v : ℕ
+  w : ℕ
+  trig : ℕ
+  root : ℚ
+  cap : ℚ
 
 def Row.panel (a : Row) (s : Scale) : Panel :=
   ⟨(a.v:ℚ)/s.v,(a.w:ℚ)/s.w,(a.cl:ℚ)/s.trig,(a.cu:ℚ)/s.trig,

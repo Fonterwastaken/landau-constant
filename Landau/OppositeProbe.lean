@@ -41,7 +41,7 @@ theorem witness_radius (R a t b u : ℝ)
   nlinarith
 
 /-- The linear opposite-probe choice clears the near cone. -/
-theorem linear_clear (R a c : ℝ) (ha : 0 ≤ a) (haR : a ≤ R)
+theorem linear_clear (R a c : ℝ) (_ha : 0 ≤ a) (haR : a ≤ R)
     (hc : 0 < c) (hc1 : c ≤ 1) :
     let t := (R-a)/c
     0 ≤ t ∧ R^2 ≤ a^2+2*a*t*c+t^2 := by
@@ -123,7 +123,8 @@ theorem sharp_pair (a m d c : ℝ)
   have hc0 : 0 ≤ c := by linarith
   have hlin := linear_pair a m d c ha haR ham hd hc hc1 hprobe hmin
   have hdR : d ≤ radius := by
-    unfold radius kappa at hlin ⊢
+    unfold radius kappa at hlin
+    unfold radius
     linarith
   have hdprod : 0 ≤ d*(radius-d) := mul_nonneg hd (sub_nonneg.mpr hdR)
   have hk : 0 ≤ kappa := by norm_num [kappa]

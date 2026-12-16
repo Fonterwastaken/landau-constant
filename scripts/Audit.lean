@@ -128,3 +128,7 @@ import Landau
 
 #print axioms Landau.TerminalPanels.panel_lower
 #print axioms Landau.TerminalPanels.panel_fourier_cap
+
+#print axioms Landau.MetricComparison.minimum_attained
+#print axioms Landau.MetricComparison.laplace_nonneg_at_min
+#print axioms Landau.MetricComparison.compare

@@ -54,3 +54,20 @@ def replay(H,b,r):
  H.req(r[0]=='a' and r[1]==list(b) and len(r)==3,'conditional record')
  cs=tuple(tuple(map(Q,c)) for c in r[2]);H.req(2<=len(cs)<=9 and all(len(c)==2 for c in cs),'center dimension')
  return verify(H,b,cs[0],cs[1:],budget=30000)[0]
+
+def centers(H,b):
+ h=Q(b[0]+b[1],2*H.T)*Q(314159,50000);d=Q(b[2]+b[3],2*H.RS)
+ def q(x):return Q(round(x*10**6),10**6)
+ def c(a,v):return q(a*d),q(v-h/2)
+ first=c(Q(9,10),Q(24,100))
+ seconds=[c(Q(9,10),-Q(24,100)),c(Q(55,100),Q(24,100)),
+          c(Q(115,100),Q(24,100)),c(Q(9,10),Q(21,100)),c(Q(9,10),Q(27,100))]
+ return first,list(dict.fromkeys(x for x in seconds if x!=first))
+def proposals(H,i):
+ # Maximal rectangles retained from 34 successful local conditional tests.
+ boxes={
+  0:[[120,124,22615,30615],[207,211,35922,43922],[48,50,37922,41922]],
+  2:[[105,109,20056,28056],[186,190,32084,40084],[39,41,32084,40084],[38,42,34084,38084]],
+  4:[[94,98,17497,25497],[165,169,28245,36245],[150,154,18168,26168]],
+  6:[[78,82,14937,22937],[104,108,14937,22937],[53,55,24406,32406]]}
+ return [record(b,*centers(H,b)) for b in boxes.get(i,[])]

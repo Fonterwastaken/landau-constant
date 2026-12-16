@@ -35,7 +35,7 @@ theorem cusp_mono (x y : ℝ) (hx : 0 < x)
   rw [Real.log_div (ne_of_gt hy0) (ne_of_gt hx)] at hlog
   have hmul := mul_le_mul_of_nonneg_left hlog hx.le
   have hdiv : x * (y / x - 1) = y - x := by
-    field_simp [ne_of_gt hx] <;> ring
+    field_simp [ne_of_gt hx]
   rw [hdiv] at hmul
   have hly : Real.log y ≤ 0 := by
     simpa using Real.log_le_log hy0 hy
@@ -61,15 +61,12 @@ theorem H_le_one (t : ℝ) (ht : 0 < t) : H t ≤ 1 := by
 
 theorem H_mono (x y : ℝ) (hx : 0 < x) (hxy : x ≤ y) :
     H x ≤ H y := by
-  unfold H
   by_cases hy : y < 1
   · have hx1 : x < 1 := lt_of_le_of_lt hxy hy
-    simp only [if_pos hx1, if_pos hy]
-    exact cusp_mono x y hx hxy hy.le
-  · rw [if_neg hy]
-    split
-    next _ => exact cusp_le_one x hx
-    next _ => norm_num
+    simpa [H, hx1, hy] using cusp_mono x y hx hxy hy.le
+  · have hy' : H y = 1 := by simp [H, hy]
+    rw [hy']
+    exact H_le_one x hx
 
 /-- The exact absolute-value minorant used in score() for the real
 and imaginary Fourier sums. -/
@@ -87,7 +84,7 @@ theorem absMinorant_sound (lo hi x : ℝ)
 /-- An outward square-root lower bound is sound using only an exact
 squared comparison. This avoids trusting an implementation of isqrt. -/
 theorem norm_minorant (a b s x y : ℝ)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : 0 ≤ s)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (_hs : 0 ≤ s)
     (hax : a ≤ |x|) (hby : b ≤ |y|)
     (hss : s^2 ≤ a^2 + b^2) :
     s ≤ Real.sqrt (x^2 + y^2) := by

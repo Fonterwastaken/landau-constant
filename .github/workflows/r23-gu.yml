@@ -1,0 +1,50 @@
+name: R23 adaptive probe angular cover
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/r23_adaptive_gu.py'
+      - '.github/workflows/r23-gu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['.519', '.5195', '.520']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - run: .venv/bin/python -B research/r23_adaptive_gu.py --target ${{ matrix.target }} --output r23-cover.json
+      - name: Replay saved full tree if complete
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r23-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r23_adaptive_gu.py --target ${{ matrix.target }} --verify r23-cover.json --output r23-replay.json
+          else
+            echo "Target not closed; preserve explicit pending/open boxes."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r23-cover-${{ matrix.target }}
+          path: r23-*.json

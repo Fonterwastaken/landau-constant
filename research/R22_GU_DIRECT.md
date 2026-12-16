@@ -95,3 +95,6 @@ This is not proof; exact cover and saved-tree replay must complete.
 The proof of Gu's universal upper inequalities, not his nine-region
 geometric certificate, is the analytic dependency. A new complete
 proof still requires independent review and no full Lean claim.
+
+## Confirmed result
+Actions 49681805951 completed full cover and replay: R=259/250, L=259/500=.518, 34057 nodes, 15539 certified and 1490 infeasible terminals, no open or pending boxes. Minimum relative margin 53549312521/225400000000000000. Conditional on Gu's weighted-integral and cusp lemmas. R23 replaces the pair reduction with a direct two-point filter and adaptive probe selection.

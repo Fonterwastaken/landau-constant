@@ -77,11 +77,12 @@ def angle_min(lo,hi):
 @lru_cache(maxsize=64)
 def thresholds(lim):
  return tuple((v*BS*FS).numerator//(v*BS*FS).denominator for v in lim)
-def setup(target,count,slab):
+def setup(target,count,slab,denom=400):
  global R,D,CHANNELS,IX,CL,FOUR,WEIGHTS,A0,A1
  R=2*Q(target);req(Q(104,100)<=R<=Q(105,100),'target range')
  c=1-SEP**2/2;req((1-c)/(1+c)<KAP,'cosine pair cap')
- A0=1+Q(slab,400);A1=min(R,A0+Q(1,400))
+ req(type(denom) is int and denom in (200,400,800,1600),'stratum denominator')
+ A0=1+Q(slab,denom);A1=min(R,A0+Q(1,denom))
  radial_terms.cache_clear();angle_min.cache_clear();thresholds.cache_clear();cached_prof.cache_clear()
  req(1<=A0<A1<=R,'nearest-point slab')
  D=ceil((R-A0)/(1-KAP)*RS)
@@ -318,13 +319,15 @@ def split(box):
  j=2*max(axes,key=lambda i:widths[i]);m=(box[j]+box[j+1])//2
  return j,m,*children(box,j,m)
 def main():
- p=argparse.ArgumentParser();p.add_argument('--target',default='.525');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');p.add_argument('--seconds',type=int,default=0);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--target',default='.525');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');p.add_argument('--seconds',type=int,default=0);p.add_argument('--step-denom',type=int,default=400);p.add_argument('--shared',action='store_true');p.add_argument('--h-parts',type=int,default=1);p.add_argument('--h-part',type=int,default=0);a=p.parse_args()
  req(__debug__ and 1<=a.channels<=len(SPECS),'setup')
- setup(a.target,a.channels,a.slab);start=time.time()
- hh=ceil(Q(((PI/2-SEP/2)/TAU*T).h,S));root=(0,hh,0,D)
+ setup(a.target,a.channels,a.slab,a.step_denom);start=time.time()
+ hh=ceil(Q(((PI/2-SEP/2)/TAU*T).h,S))
+ req(1<=a.h_parts<=hh and 0<=a.h_part<a.h_parts,'angular partition')
+ root=(hh*a.h_part//a.h_parts,hh*(a.h_part+1)//a.h_parts,0,D)
  stack=[root];tree=[];n=inner=0;stats={};margin=None;openb=[]
  old=json.loads(Path(a.verify).read_text()) if a.verify else None
- if old:req(old['complete'] and old['root']==list(root) and old['target']==str(Q(a.target)) and old['channels']==a.channels and old['slab']==a.slab,'prior')
+ if old:req(old['complete'] and old['root']==list(root) and old['target']==str(Q(a.target)) and old['channels']==a.channels and old['slab']==a.slab and old['step_denom']==a.step_denom and old['h_parts']==a.h_parts and old['h_part']==a.h_part,'prior')
  while stack and inner+n<a.budget and (not a.seconds or time.time()-start<a.seconds):
   box=stack.pop()
   if old:
@@ -348,7 +351,7 @@ def main():
      ok,c,m=single_replay(box,record[2],record[3]);inner+=c
      req(ok,'single probe replay')
      rec=record;z=m
-    elif not old and choices:
+    elif not old and choices and a.shared:
      w,c,m=shared_single(box,choices);inner+=c
      if w is not None:
       rec=['v',list(box),w[0],w[1]];z=m
@@ -371,9 +374,9 @@ def main():
  complete=not stack and not openb
  req(not complete or n==2*sum(stats.values())-1,'complete tree count')
  if old:req(len(old['tree'])==n and complete,'replay complete')
- out={'slab':a.slab,'nearest_interval':[str(A0),str(A1)],'target':str(Q(a.target)),'R':str(R),'channels':a.channels,'energy_bounds':[[str(ch[0]),ch[1],[str(x) for x in ch[3]]] for ch in CHANNELS],'root':list(root),'complete':complete,'outer_nodes':n,'inner_evaluations':inner,'terminal_types':stats,'open':openb,'pending':[list(b) for b in stack],'minimum_relative_margin':str(margin),'scope':'analytic metric reduction, R27 moments and spectral bounds, R28 integer tables and shared existential probes','tree':tree}
+ out={'slab':a.slab,'step_denom':a.step_denom,'h_parts':a.h_parts,'h_part':a.h_part,'nearest_interval':[str(A0),str(A1)],'target':str(Q(a.target)),'R':str(R),'channels':a.channels,'energy_bounds':[[str(ch[0]),ch[1],[str(x) for x in ch[3]]] for ch in CHANNELS],'root':list(root),'complete':complete,'outer_nodes':n,'inner_evaluations':inner,'terminal_types':stats,'open':openb,'pending':[list(b) for b in stack],'minimum_relative_margin':str(margin),'scope':'analytic metric reduction, R27 moments and spectral bounds, R28 integer tables and shared existential probes','tree':tree}
  if old:
-  for key in ('slab','nearest_interval','target','R','channels','energy_bounds','root','complete','outer_nodes','terminal_types','open','pending','minimum_relative_margin','tree'):
+  for key in ('slab','step_denom','h_parts','h_part','nearest_interval','target','R','channels','energy_bounds','root','complete','outer_nodes','terminal_types','open','pending','minimum_relative_margin','tree'):
    req(old[key]==out[key],'replay mismatch '+key)
  Path(a.output).write_text(json.dumps(out,separators=(',',':')))
  print('R28 SLAB COVER',{k:v for k,v in out.items() if k not in ('tree','open','pending')},'seconds',time.time()-start,flush=True)

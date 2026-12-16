@@ -66,6 +66,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Real-part Fourier moments and coefficient magnitude bound | [R125](https://github.com/Fonterwastaken/landau-constant/actions/runs/49921053835) | Kernel and axiom audits PASS for mode_moments, real_moment and coefficient_cap. The rank-one archived row inequalities and energy cap remain separate. |
 
+| Infinite weighted Fourier tail | [R128](https://github.com/Fonterwastaken/landau-constant/actions/runs/49923440077) | Kernel and axiom audits PASS for reallocate, row_nonpositive and tail_nonpositive, conditional on summability and coefficient projection bounds. Low-to-high cross edges and actual Fourier integration still required. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

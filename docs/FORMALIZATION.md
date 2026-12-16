@@ -44,6 +44,8 @@ not the older attained-radius Target in Statement.lean. See
 
 | Generic rational cusp profile checker | [R110](https://github.com/Fonterwastaken/landau-constant/actions/runs/49895027714) | Kernel and axiom audit PASS; arbitrary rational log enclosures and cell values imply an actual energy lower bound given checked channel conditions, distance upper bound and actual density bounds. Actual archive-wide data instantiation remains open. |
 
+| Cauchy inverse Taylor coefficient bound | [R111](https://github.com/Fonterwastaken/landau-constant/actions/runs/49898199530) | Kernel and axiom audit PASS; for any holomorphic map of unit disk into itself the actual Taylor coefficients defined by iterated derivatives have norm at most one. Applied to the same local inverse in a pair model; existence of that model remains a premise. |
+
 ## Remaining dependencies of the final theorem
 
 - A. Build the covering disk and local inverse for a bounded plane domain using

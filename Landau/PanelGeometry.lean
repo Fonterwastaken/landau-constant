@@ -18,7 +18,7 @@ theorem pCap_mono (d u : ℝ) (hd : 0 ≤ d) (hdu : d ≤ u) (hu : u ≤ radius/
     have hsum : d+u ≤ radius := by linarith
     have h := (div_le_one hR).2 hsum
     have hm := mul_le_mul_of_nonneg_left h hk
-    rw [mul_one, mul_div_assoc] at hm
+    rw [mul_one, ← mul_div_assoc] at hm
     linarith
   have he : pCap u-pCap d = (u-d)*(1+kappa-kappa*(d+u)/radius) := by
     unfold pCap

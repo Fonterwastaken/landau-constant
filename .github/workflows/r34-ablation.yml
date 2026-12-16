@@ -1,0 +1,86 @@
+name: R34 harmonic ablation on actual .525 frontier
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r34-ablation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,2]
+        variant: [base,fifth]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49690661987
+          name: r28-.525-${{ matrix.slab }}
+          path: frontier
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          args=()
+          if [[ "${{ matrix.variant }}" == fifth ]]; then args=(--fifth); fi
+          .venv/bin/python -B research/r31_repair.py --cover frontier/r28-cover.json --sub 0 --coarse "${args[@]}" --output r34.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r34-${{ matrix.variant }}-${{ matrix.slab }}
+          path: r34.json
+  compare-results:
+    needs: compare
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r34-*
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49731357398
+          pattern: r32-fourth-*
+          path: prior
+      - run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          rows=[]
+          for slab in (0,2):
+              for variant in ('base','fourth','fifth'):
+                  p=Path('prior')/f'r32-fourth-{slab}'/'r32-fourth.json' if variant=='fourth' else Path('current')/f'r34-{variant}-{slab}'/'r34.json'
+                  if not p.exists():
+                      rows.append(dict(slab=slab,variant=variant,missing=True))
+                      continue
+                  a=json.loads(p.read_text()); rs=a['rows']
+                  rows.append(dict(slab=slab,variant=variant,complete=a['complete'],roots=a['roots'],closed=sum(x['complete'] for x in rs),nodes=sum(x['nodes'] for x in rs),evaluations=sum(x['evaluations'] for x in rs)))
+          print('R34 ABLATION',rows)
+          Path('r34-summary.json').write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r34-summary
+          path: r34-summary.json

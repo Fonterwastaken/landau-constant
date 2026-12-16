@@ -91,6 +91,20 @@ jobs:
           run-id: 49770237613
           name: r77-slab-5
           path: sources/r51/r51-slab-5
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49773827956
+          name: r78-slab-2
+          path: sources/r51/r51-slab-2
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49773827956
+          name: r78-slab-3
+          path: sources/r51/r51-slab-3
       - id: plan
         run: |
           python3 research/r51_union.py

@@ -423,7 +423,7 @@ def split(box):
  return j,m,*children(box,j,m)
 def main():
  global FAST_SEARCH,DO_THIRD,T,DS,LAST_PROBE
- p=argparse.ArgumentParser();p.add_argument('--target',default='.525');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');p.add_argument('--seconds',type=int,default=0);p.add_argument('--step-denom',type=int,default=400);p.add_argument('--shared',action='store_true');p.add_argument('--h-parts',type=int,default=1);p.add_argument('--h-part',type=int,default=0);p.add_argument('--hint');p.add_argument('--fast-search',action='store_true');p.add_argument('--grid',type=int,choices=(4096,8192),default=4096);p.add_argument('--hessian',action='store_true');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--target',default='.525');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');p.add_argument('--seconds',type=int,default=0);p.add_argument('--step-denom',type=int,default=400);p.add_argument('--shared',action='store_true');p.add_argument('--h-parts',type=int,default=1);p.add_argument('--h-part',type=int,default=0);p.add_argument('--hint');p.add_argument('--seed');p.add_argument('--fast-search',action='store_true');p.add_argument('--grid',type=int,choices=(4096,8192),default=4096);p.add_argument('--hessian',action='store_true');a=p.parse_args()
  req(__debug__ and 1<=a.channels<=len(SPECS),'setup')
  FAST_SEARCH=a.fast_search and not a.verify
  FAIL_ANGLES.clear();LAST_PROBE=None
@@ -440,6 +440,29 @@ def main():
  stack=[root];tree=[];n=inner=0;stats={};margin=None;openb=[]
  old=json.loads(Path(a.verify).read_text()) if a.verify else None
  hints={}
+ if a.seed:
+  req(not a.hint and not old and a.grid==4096 and a.h_parts==1,'seed mode')
+  prior=json.loads(Path(a.seed).read_text())
+  req(Q(prior['target'])<Q(a.target) and prior['slab']==a.slab and
+      list(map(Q,prior['nearest_interval']))==[A0,A1],'seed stratum')
+  sr=tuple(prior['root'])
+  req(sr[:3]==root[:3] and 0<sr[3]<=root[3],'seed root containment')
+  req(prior.get('grid',4096)==4096 and prior.get('h_parts',1)==1 and
+      prior.get('h_part',0)==0,'seed grid')
+  # Validate the old tree's structure only. NONE of its leaf claims
+  # are inherited. Every seed split is checked by children() again.
+  todo=[sr]
+  for rec in prior['tree']:
+   req(bool(todo),'seed tree overrun')
+   b=todo.pop();req(list(b)==rec[1],'seed tree order')
+   req(rec[0] in ('s','p','i','w','v','c','o'),'seed terminal')
+   if rec[0]=='s':
+    l,u=children(b,rec[2],rec[3]);todo.extend([u,l])
+   hints[b]=rec
+  req([list(b) for b in todo]==prior['pending'],'seed frontier')
+  if sr[3]<root[3]:
+   hints[root]=['s',list(root),2,sr[3]]
+  print('R36 SEED',str(Q(prior['target'])),len(prior['tree']),sr,root,flush=True)
  if a.hint:
   prior=json.loads(Path(a.hint).read_text())
   req(Q(prior['target'])==Q(a.target) and prior['slab']==a.slab and prior['root']==list(root),'hint identity')
@@ -475,13 +498,21 @@ def main():
      ok,c,m=single_replay(box,record[2],record[3]);inner+=c
      req(ok,'single probe replay')
      rec=record;z=m
-    elif not old and choices:
+    elif not old and (choices or hint):
+     if hint and hint[0]=='c':
+      ok,c,m=single_replay(box,(Q(hint[2]),Q(hint[3])),1);inner+=c
+      if ok:rec=hint;z=m
      if hint and hint[0]=='v':
       ok,c,m=single_replay(box,hint[2],hint[3]);inner+=c
       if ok:rec=hint;z=m
      if hint and hint[0]=='w' and rec is None:
+      # Old chosen probe is a cheap exact proposal at the NEW target.
+      # Disable search-only failure hints; first try two witnesses.
+      fast,third=FAST_SEARCH,DO_THIRD
+      FAST_SEARCH=False;DO_THIRD=False
       ok,kind,c,m=check_probe(box,hint[2]);inner+=c
-      if ok:rec=['w',list(box),hint[2],kind];z=m
+      FAST_SEARCH,DO_THIRD=fast,third
+      if ok:LAST_PROBE=hint[2];rec=['w',list(box),hint[2],kind];z=m
      # First try a small, close-to-centre existential probe; the
      # expensive two-witness joint search is only a fallback.
      for i in [12,13,14]:
@@ -490,11 +521,11 @@ def main():
       ok,c,m=single_replay(box,i,1,budget=700);inner+=c
       if ok:
        rec=['v',list(box),i,1];z=m;break
-     if rec is None and width<=Q(1,100):
+     if rec is None and choices and width<=Q(1,100):
       center,c,m=adaptive_center(box);inner+=c
       if center is not None:
        rec=['c',list(box),str(center[0]),str(center[1])];z=m
-     if rec is None and a.shared:
+     if rec is None and choices and a.shared:
       w,c,m=shared_single(box,choices);inner+=c
       if w is not None:
        rec=['v',list(box),w[0],w[1]];z=m

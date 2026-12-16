@@ -36,8 +36,8 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('axioms.log').read()
-          for n in ('tail_edge','directional_bound'):
-              m=re.search(r"'Landau\.TerminalPanels\."+n+r"' depends on axioms: \[([^\]]*)\]",s)
+          for n in ('HessianTail.tail_edge','HessianTail.directional_bound','CoverStationarity.derivative_zero'):
+              m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m is not None, n
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
           PY

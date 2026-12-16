@@ -69,3 +69,14 @@ import Landau
 #print axioms Landau.SpectralEnergy.energy_endpoint_min
 #print axioms Landau.SpectralEnergy.clipped_cusp_sound
 #print axioms Landau.SpectralEnergy.clipped_cusp_mono
+
+#print axioms Landau.SpectralTerminal.cusp_pos
+#print axioms Landau.SpectralTerminal.cusp_le_one
+#print axioms Landau.SpectralTerminal.cusp_mono
+#print axioms Landau.SpectralTerminal.H_pos
+#print axioms Landau.SpectralTerminal.H_le_one
+#print axioms Landau.SpectralTerminal.H_mono
+#print axioms Landau.SpectralTerminal.absMinorant_sound
+#print axioms Landau.SpectralTerminal.norm_minorant
+#print axioms Landau.SpectralTerminal.score_contradiction
+#print axioms Landau.SpectralTerminal.witness_family_exclusion

@@ -29,8 +29,7 @@ theorem log_bounds (x : ℝ) (hx : 0 < x) (hx1 : x ≤ 1) :
   have hz1 : zeta x < 1 := (div_lt_iff₀ hp).2 (by linarith)
   have he : (1+zeta x)/(1-zeta x) = x⁻¹ := by
     unfold zeta
-    field_simp [hx.ne',hp.ne']
-    <;> ring
+    field_simp [hx.ne',hp.ne'] <;> ring
   have hl := Real.sum_range_le_log_div hz hz1 12
   have hu := Real.log_div_le_sum_range_add hz hz1 12
   rw [he, Real.log_inv] at hl hu
@@ -51,7 +50,7 @@ theorem threshold : 2*K*((H (1/10))⁻¹)^2 ≤ 1 := by
   have hH : H (1/10) = (1/10)*(1-Real.log (1/10)) := by norm_num [H,cusp]
   have hl : (19/100 : ℝ) ≤ H (1/10) := by rw [hH]; linarith
   have hi : (H (1/10))⁻¹ ≤ (19/100 : ℝ)⁻¹ :=
-    (inv_le_inv₀ (by linarith : 0 < H (1/10)) (by norm_num : (0:ℝ)<19/100)).2 hl
+    by simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0:ℝ)<19/100) hl
   have hp : 0 ≤ (H (1/10))⁻¹ := inv_nonneg.mpr (by linarith)
   have hn : ((H (1/10))⁻¹)^2 ≤ ((19/100 : ℝ)⁻¹)^2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hi) (show 0 ≤ (19/100 : ℝ)⁻¹+(H (1/10))⁻¹ by linarith)]

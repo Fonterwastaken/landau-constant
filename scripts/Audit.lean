@@ -125,3 +125,6 @@ import Landau
 #print axioms Landau.DomainNormalization.normalized_unit_ball
 #print axioms Landau.DomainNormalization.disk_transfer
 #print axioms Landau.DomainNormalization.no_disk_transfer
+
+#print axioms Landau.TerminalPanels.panel_lower
+#print axioms Landau.TerminalPanels.panel_fourier_cap

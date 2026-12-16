@@ -39,7 +39,7 @@ jobs:
       - name: Download Mathlib cache
         run: lake exe cache get
       - name: Explicit build (warnings are errors)
-        run: lake build Landau.ActualPairPanels
+        run: lake build Landau.ActualPairPanels Landau.ActualPair103Bridge
       - name: Report theorem dependencies
         run: |
           set -euo pipefail
@@ -54,3 +54,16 @@ jobs:
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
           PY
 
+      - name: Audit the actual archived rectangle
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'import Landau.ActualPair103Bridge' '#print axioms Landau.PairTerminal103.actual_record_exclusion' '#print axioms Landau.ActualPairPanels.witness_radius' '#print axioms Landau.ActualPairPanels.outside_from_archive' > AuditActualPair.lean
+          lake env lean -DwarningAsError=true AuditActualPair.lean | tee actual-pair.log
+          python3 - <<'PY'
+          import re
+          s=open('actual-pair.log').read()
+          for n in ('Landau.PairTerminal103.actual_record_exclusion','Landau.ActualPairPanels.witness_radius','Landau.ActualPairPanels.outside_from_archive'):
+              m=re.search("'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None, n
+              assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY

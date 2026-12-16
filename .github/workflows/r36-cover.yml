@@ -1,0 +1,98 @@
+name: R36 exact higher-target cover (.526)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r36-cover.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      max-parallel: 21
+      matrix:
+        slab: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+          .venv/bin/python -m py_compile research/r36_geometry.py research/r36_hessian.py
+          .venv/bin/python -B research/r27_moment_caps.py
+      - name: Exact higher-target search
+        run: |
+          .venv/bin/python -B research/r36_geometry.py --target .526 --step-denom 400 --slab ${{ matrix.slab }} --channels 5 --hessian --fast-search --budget 9000000 --seconds 2400 --output r36-cover.json
+      - name: Replay without search shortcuts
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r36-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r36_geometry.py --target .526 --step-denom 400 --slab ${{ matrix.slab }} --channels 5 --hessian --budget 12000000 --seconds 2400 --verify r36-cover.json --output r36-replay.json
+          else
+            echo "Preserve exact frontier; no full bound claimed."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r36-slab-${{ matrix.slab }}
+          path: r36-*.json
+  aggregate:
+    if: always()
+    needs: cover
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r36-slab-*
+          path: results
+      - name: Global certificate gate
+        run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from fractions import Fraction as Q
+          R=Q(263,250);rows=[]
+          for i in range(21):
+              p=Path('results')/f'r36-slab-{i}';d=p/'r36-cover.json';v=p/'r36-replay.json'
+              row={'slab':i,'complete':False}
+              if d.exists():
+                  a=json.loads(d.read_text());lo=1+Q(i,400);hi=min(R,lo+Q(1,400))
+                  D=(R-lo)/(1-Q(231,10000))*10**6;D=-(-D.numerator//D.denominator)
+                  assert Q(a['target'])==Q(263,500) and Q(a['R'])==R and a['slab']==i
+                  assert list(map(Q,a['nearest_interval']))==[lo,hi]
+                  assert a['root']==[0,927,0,D] and a['grid']==4096 and a['hessian'] is True
+                  assert a['step_denom']==400 and a['h_parts']==1 and a['h_part']==0
+                  row.update(nodes=a['outer_nodes'],evaluations=a['inner_evaluations'],open=len(a['open']),pending=len(a['pending']))
+                  if a['complete'] and v.exists():
+                      b=json.loads(v.read_text())
+                      assert all(a[k]==b[k] for k in a if k not in ('inner_evaluations','minimum_relative_margin'))
+                      assert b['complete'] is True and not b['open'] and not b['pending']
+                      assert Q(b['minimum_relative_margin'])>0
+                      row.update(complete=True,cover_sha256=hashlib.sha256(d.read_bytes()).hexdigest(),replay_sha256=hashlib.sha256(v.read_bytes()).hexdigest())
+              rows.append(row)
+          out={'target':'263/500','complete':all(x['complete'] for x in rows),'scope':'author-side computational certificate; analytic reduction and R36 Hessian lemma, no complete Lean transfer','slabs':rows}
+          print('R36 GLOBAL',out)
+          Path('r36-global.json').write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r36-global
+          path: r36-global.json
+      - run: python3 -c 'import json,sys;sys.exit(not json.load(open("r36-global.json"))["complete"])'

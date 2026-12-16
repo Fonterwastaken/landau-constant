@@ -54,7 +54,7 @@ theorem inverse_coefficients (F G : ℂ⟦X⟧) (l2 l3 l4 l5 : ℂ)
   have p2_2 : coeff 2 (G^2) = coeff 1 G * coeff 1 G := by
     rw [show G^2 = G*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (2 : ℕ) = {(0,2),(1,1),(2,0)} by decide]
     norm_num [g0]
-    all_goals ring
+
   have p2_3 : coeff 3 (G^2) = 2 * coeff 1 G * coeff 2 G := by
     rw [show G^2 = G*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (3 : ℕ) = {(0,3),(1,2),(2,1),(3,0)} by decide]
     norm_num [g0]
@@ -83,7 +83,7 @@ theorem inverse_coefficients (F G : ℂ⟦X⟧) (l2 l3 l4 l5 : ℂ)
   have p3_3 : coeff 3 (G^3) = coeff 1 G * coeff 1 G * coeff 1 G := by
     rw [show G^3 = G^2*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (3 : ℕ) = {(0,3),(1,2),(2,1),(3,0)} by decide]
     norm_num [g0, p2_0, p2_1, p2_2, p2_3]
-    all_goals ring
+
   have p3_4 : coeff 4 (G^3) = 3 * coeff 1 G * coeff 1 G * coeff 2 G := by
     rw [show G^3 = G^2*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (4 : ℕ) = {(0,4),(1,3),(2,2),(3,1),(4,0)} by decide]
     norm_num [g0, p2_0, p2_1, p2_2, p2_3, p2_4]
@@ -111,7 +111,7 @@ theorem inverse_coefficients (F G : ℂ⟦X⟧) (l2 l3 l4 l5 : ℂ)
   have p4_4 : coeff 4 (G^4) = coeff 1 G * coeff 1 G * coeff 1 G * coeff 1 G := by
     rw [show G^4 = G^3*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (4 : ℕ) = {(0,4),(1,3),(2,2),(3,1),(4,0)} by decide]
     norm_num [g0, p3_0, p3_1, p3_2, p3_3, p3_4]
-    all_goals ring
+
   have p4_5 : coeff 5 (G^4) = 4 * coeff 1 G * coeff 1 G * coeff 1 G * coeff 2 G := by
     rw [show G^4 = G^3*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (5 : ℕ) = {(0,5),(1,4),(2,3),(3,2),(4,1),(5,0)} by decide]
     norm_num [g0, p3_0, p3_1, p3_2, p3_3, p3_4, p3_5]
@@ -138,7 +138,7 @@ theorem inverse_coefficients (F G : ℂ⟦X⟧) (l2 l3 l4 l5 : ℂ)
   have p5_5 : coeff 5 (G^5) = coeff 1 G * coeff 1 G * coeff 1 G * coeff 1 G * coeff 1 G := by
     rw [show G^5 = G^4*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (5 : ℕ) = {(0,5),(1,4),(2,3),(3,2),(4,1),(5,0)} by decide]
     norm_num [g0, p4_0, p4_1, p4_2, p4_3, p4_4, p4_5]
-    all_goals ring
+
   have p5_6 : coeff 6 (G^5) = 5 * coeff 1 G * coeff 1 G * coeff 1 G * coeff 1 G * coeff 2 G := by
     rw [show G^5 = G^4*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (6 : ℕ) = {(0,6),(1,5),(2,4),(3,3),(4,2),(5,1),(6,0)} by decide]
     norm_num [g0, p4_0, p4_1, p4_2, p4_3, p4_4, p4_5, p4_6]
@@ -164,7 +164,7 @@ theorem inverse_coefficients (F G : ℂ⟦X⟧) (l2 l3 l4 l5 : ℂ)
   have p6_6 : coeff 6 (G^6) = coeff 1 G * coeff 1 G * coeff 1 G * coeff 1 G * coeff 1 G * coeff 1 G := by
     rw [show G^6 = G^5*G by ring, coeff_mul, show Finset.HasAntidiagonal.antidiagonal (6 : ℕ) = {(0,6),(1,5),(2,4),(3,3),(4,2),(5,1),(6,0)} by decide]
     norm_num [g0, p5_0, p5_1, p5_2, p5_3, p5_4, p5_5, p5_6]
-    all_goals ring
+
   have hX2 : coeff 2 (X : ℂ⟦X⟧) = 0 := by simp [PowerSeries.coeff_X]
   have hX3 : coeff 3 (X : ℂ⟦X⟧) = 0 := by simp [PowerSeries.coeff_X]
   have hX4 : coeff 4 (X : ℂ⟦X⟧) = 0 := by simp [PowerSeries.coeff_X]

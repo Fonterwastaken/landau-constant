@@ -100,3 +100,9 @@ import Landau
 
 #print axioms Landau.Archive0526.covers_all
 #print axioms Landau.Archive0526.lower_bound_of_semantics
+
+#print axioms Landau.OppositeProbe.linear_pair
+#print axioms Landau.OppositeProbe.sharp_pair
+#print axioms Landau.OmittedGeometry.witness_of_no_disk
+#print axioms Landau.OmittedGeometry.exists_nearest
+#print axioms Landau.OmittedGeometry.actual_pair_caps

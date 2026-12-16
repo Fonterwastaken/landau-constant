@@ -67,6 +67,7 @@ def two_disks_excluded(a,b):
     return (B*x-A*u)**2+(B*y-A*v)**2>(B*r+A*s)**2
 
 def install(H):
+    base_score=H.score
     import r36_hessian
     r36_hessian.install(H)
     orig_setup=H.setup;orig_score=H.score;orig_profiles=H.profiles
@@ -153,17 +154,25 @@ def install(H):
         current[0]=box
         yield from orig_profiles(box,p,q,v)
     def test_profiles(vs):
-        out=[];disks=[]
+        # Cheap ordinary spectral caps first, lazily over the channels.
+        # Only if ALL standard tests fail, construct the coupled disks.
+        out=[]
         for ch,v in zip(H.CHANNELS,vs):
-            z=orig_score(ch,v)
+            z=base_score(ch,v)
             if z>0:return z,None
             out.append(v)
-            if current[0] is not None:
+        H.req(len(out)==len(H.CHANNELS),'complete profile vector')
+        if current[0] is not None:
+            ls=lines(current[0]);disks=[]
+            for ch,v in zip(H.CHANNELS,out):
                 ds=disk(ch,v)
-                gap=exclusion(disks+[ds],lines(current[0]))
+                gap=exclusion(disks+[ds],ls)
                 if gap>0:return gap,None
                 disks.append(ds)
-        H.req(len(out)==len(H.CHANNELS),'complete profile vector')
+            # Preserve the older phase-specific inequalities as a fallback.
+            for ch,v in zip(H.CHANNELS,out):
+                z=orig_score(ch,v)
+                if z>0:return z,None
         return Q(0),out
     def filt(box,p,q,w):
         hl,hh,_,_=box

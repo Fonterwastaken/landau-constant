@@ -1,0 +1,199 @@
+{
+  ".522": {
+    "complete": true,
+    "slabs": [
+      {
+        "slab": 0,
+        "complete": true,
+        "outer_nodes": 919,
+        "inner_evaluations": 1858626,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "56290cc82d1097f5bad93440ac9c8207202147cafe9852cd994e7336b806b186",
+        "replay_sha256": "35d679bafb54b55bbe0cb24d33f268120372462b5e4fbdb81cd23363eb66e092"
+      },
+      {
+        "slab": 1,
+        "complete": true,
+        "outer_nodes": 621,
+        "inner_evaluations": 1566717,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "e243f6a53097e571a30b22cc8b0488f15b62cb4c46a8ed611e3b47b117a6b3f8",
+        "replay_sha256": "37652322245618b8248dc8be259f3725bb5204573cc2725fa3a045c6915ed01a"
+      },
+      {
+        "slab": 2,
+        "complete": true,
+        "outer_nodes": 485,
+        "inner_evaluations": 1128508,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "331b7282a1c93eac502289bf30dd94d026953e5759e66860a6fd9540a0be70af",
+        "replay_sha256": "54d3b5f1ec6687b70a26c93fd79b720693173ff36eb0c2a1d106c869f7bb317f"
+      },
+      {
+        "slab": 3,
+        "complete": true,
+        "outer_nodes": 373,
+        "inner_evaluations": 791504,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "1c6386edbfe06cdeec8739c43dbed576207abef0d5fb76caa573918256f1cfac",
+        "replay_sha256": "406c6b13ff1004cc56af94993ceafcd77681ad063d7f96f9aded35e951d65627"
+      },
+      {
+        "slab": 4,
+        "complete": true,
+        "outer_nodes": 267,
+        "inner_evaluations": 455611,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "fa64d281e122da4e476e8c25185badd64fa6e7973a241728e377b7d220317f66",
+        "replay_sha256": "178fd89377d8720e99ee3a68046544488f19570ac36d85b8316dcf440917e1db"
+      },
+      {
+        "slab": 5,
+        "complete": true,
+        "outer_nodes": 251,
+        "inner_evaluations": 495042,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "52d38ba11a77385e21519f8c1894bc06f16d5cc5eb64ee326c6cf463d3f1b317",
+        "replay_sha256": "0e7888d0ec1dfae7725f80742cc8e6ba08ec9d620df2d9317d8bbc55cb92d469"
+      },
+      {
+        "slab": 6,
+        "complete": true,
+        "outer_nodes": 141,
+        "inner_evaluations": 218949,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "d9f39f60fdfbff1c384e03d5c71515224206a0b2d3f01ecfd90929ecede95121",
+        "replay_sha256": "2af2afb4f979153fc2ae176a01cc9a73ce15b61e66a161b8c1f8cd9d49980569"
+      },
+      {
+        "slab": 7,
+        "complete": true,
+        "outer_nodes": 115,
+        "inner_evaluations": 156540,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "ff8885a727ba7857f8b8fdca0dcf4fbd276c65223b93e4d3426b1baca1131f2f",
+        "replay_sha256": "c353bfa95af0ea2b8e1647e7ddb3145f47066c6925602cc01b0ea382eb64caa9"
+      },
+      {
+        "slab": 8,
+        "complete": true,
+        "outer_nodes": 77,
+        "inner_evaluations": 80917,
+        "open": 0,
+        "pending": 0,
+        "cover_sha256": "1d63cfdff5164cb42d0c39ef11ddcb1cde921f21186c79255efeeb5dbd644e01",
+        "replay_sha256": "f2d7cb137108086e96b769b08bd15fc04013b4ef8bc9065d495438e31796ed6a"
+      }
+    ]
+  },
+  ".525": {
+    "complete": false,
+    "slabs": [
+      {
+        "slab": 0,
+        "complete": false,
+        "outer_nodes": 848,
+        "inner_evaluations": 3655261,
+        "open": 10,
+        "pending": 13
+      },
+      {
+        "slab": 1,
+        "complete": false,
+        "outer_nodes": 676,
+        "inner_evaluations": 3050211,
+        "open": 0,
+        "pending": 11
+      },
+      {
+        "slab": 2,
+        "complete": false,
+        "outer_nodes": 763,
+        "inner_evaluations": 3866516,
+        "open": 16,
+        "pending": 12
+      },
+      {
+        "slab": 3,
+        "complete": false
+      },
+      {
+        "slab": 4,
+        "complete": false
+      },
+      {
+        "slab": 5,
+        "complete": false
+      },
+      {
+        "slab": 6,
+        "complete": false
+      },
+      {
+        "slab": 7,
+        "complete": false
+      },
+      {
+        "slab": 8,
+        "complete": false
+      },
+      {
+        "slab": 9,
+        "complete": false
+      },
+      {
+        "slab": 10,
+        "complete": false,
+        "outer_nodes": 457,
+        "inner_evaluations": 3168756,
+        "open": 0,
+        "pending": 8
+      },
+      {
+        "slab": 11,
+        "complete": false
+      },
+      {
+        "slab": 12,
+        "complete": false
+      },
+      {
+        "slab": 13,
+        "complete": false
+      },
+      {
+        "slab": 14,
+        "complete": false
+      },
+      {
+        "slab": 15,
+        "complete": false
+      },
+      {
+        "slab": 16,
+        "complete": false
+      },
+      {
+        "slab": 17,
+        "complete": false
+      },
+      {
+        "slab": 18,
+        "complete": false
+      },
+      {
+        "slab": 19,
+        "complete": false
+      }
+    ]
+  },
+  "scope": "analytic metric reduction and R27 energy bounds; no Lean transfer"
+}

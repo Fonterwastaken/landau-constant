@@ -1,0 +1,12 @@
+{
+  "slab": 2,
+  "target": "261/500",
+  "complete": true,
+  "nodes": 485,
+  "leaves": 243,
+  "scalar_table_entries": 327685,
+  "maximum_table_gap_ticks": 7,
+  "minimum_relative_margin": "36736773689/1144361012457805301",
+  "cover_sha256": "331b7282a1c93eac502289bf30dd94d026953e5759e66860a6fd9540a0be70af",
+  "replay_sha256": "54d3b5f1ec6687b70a26c93fd79b720693173ff36eb0c2a1d106c869f7bb317f"
+}

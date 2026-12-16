@@ -1,0 +1,118 @@
+{
+  "target": "261/500",
+  "complete": true,
+  "source_commit": "1d43fe66cb219e3e761f4affe8d21fa69ab0a54a004f9e74bc145a49c0da3028",
+  "source_run": 49690661987,
+  "nodes": 3249,
+  "scalar_entries": 2949165,
+  "slabs": [
+    {
+      "slab": 0,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 919,
+      "leaves": 460,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "13038973398/693666783279324407",
+      "cover_sha256": "56290cc82d1097f5bad93440ac9c8207202147cafe9852cd994e7336b806b186",
+      "replay_sha256": "35d679bafb54b55bbe0cb24d33f268120372462b5e4fbdb81cd23363eb66e092"
+    },
+    {
+      "slab": 1,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 621,
+      "leaves": 311,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "13096470143/280515089980356011",
+      "cover_sha256": "e243f6a53097e571a30b22cc8b0488f15b62cb4c46a8ed611e3b47b117a6b3f8",
+      "replay_sha256": "37652322245618b8248dc8be259f3725bb5204573cc2725fa3a045c6915ed01a"
+    },
+    {
+      "slab": 2,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 485,
+      "leaves": 243,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "36736773689/1144361012457805301",
+      "cover_sha256": "331b7282a1c93eac502289bf30dd94d026953e5759e66860a6fd9540a0be70af",
+      "replay_sha256": "54d3b5f1ec6687b70a26c93fd79b720693173ff36eb0c2a1d106c869f7bb317f"
+    },
+    {
+      "slab": 3,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 373,
+      "leaves": 187,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "37741810879/1569080248979721621",
+      "cover_sha256": "1c6386edbfe06cdeec8739c43dbed576207abef0d5fb76caa573918256f1cfac",
+      "replay_sha256": "406c6b13ff1004cc56af94993ceafcd77681ad063d7f96f9aded35e951d65627"
+    },
+    {
+      "slab": 4,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 267,
+      "leaves": 134,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "59547688521/384834464854540829",
+      "cover_sha256": "fa64d281e122da4e476e8c25185badd64fa6e7973a241728e377b7d220317f66",
+      "replay_sha256": "178fd89377d8720e99ee3a68046544488f19570ac36d85b8316dcf440917e1db"
+    },
+    {
+      "slab": 5,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 251,
+      "leaves": 126,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "30914270413/780647037889415652",
+      "cover_sha256": "52d38ba11a77385e21519f8c1894bc06f16d5cc5eb64ee326c6cf463d3f1b317",
+      "replay_sha256": "0e7888d0ec1dfae7725f80742cc8e6ba08ec9d620df2d9317d8bbc55cb92d469"
+    },
+    {
+      "slab": 6,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 141,
+      "leaves": 71,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "6232742573/30358579603119227",
+      "cover_sha256": "d9f39f60fdfbff1c384e03d5c71515224206a0b2d3f01ecfd90929ecede95121",
+      "replay_sha256": "2af2afb4f979153fc2ae176a01cc9a73ce15b61e66a161b8c1f8cd9d49980569"
+    },
+    {
+      "slab": 7,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 115,
+      "leaves": 58,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "87345589181/532045015969584189",
+      "cover_sha256": "ff8885a727ba7857f8b8fdca0dcf4fbd276c65223b93e4d3426b1baca1131f2f",
+      "replay_sha256": "c353bfa95af0ea2b8e1647e7ddb3145f47066c6925602cc01b0ea382eb64caa9"
+    },
+    {
+      "slab": 8,
+      "target": "261/500",
+      "complete": true,
+      "nodes": 77,
+      "leaves": 39,
+      "scalar_table_entries": 327685,
+      "maximum_table_gap_ticks": 7,
+      "minimum_relative_margin": "71050716587/1512273768750227333",
+      "cover_sha256": "1d63cfdff5164cb42d0c39ef11ddcb1cde921f21186c79255efeeb5dbd644e01",
+      "replay_sha256": "f2d7cb137108086e96b769b08bd15fc04013b4ef8bc9065d495438e31796ed6a"
+    }
+  ]
+}

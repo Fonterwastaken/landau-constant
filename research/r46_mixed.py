@@ -13,6 +13,7 @@ import r36_geometry as O
 import r36_hessian,r45_multi
 import r40_tail,r41_probe_catalog as A,r42_probe_catalog as B
 from r43_verify import terminal,structure
+from r39_frontier import replay_leaf
 
 def save(path,data):
     tmp=path.with_suffix('.tmp')
@@ -116,7 +117,8 @@ def main():
             # Reuse the old exact terminal without changing its analytic
             # bounds. The source rectangle may have been clipped to the
             # angular shard; check the resulting closed cell directly.
-            if mixed_terminal(['q',list(b),hint]):
+            ok,z=replay_leaf(O,b,hint)
+            if ok:
                 rec=['q',list(b),hint]
                 if hint[0]=='w':last_probe=hint[2]
             else:z=None

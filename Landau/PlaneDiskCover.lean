@@ -201,7 +201,7 @@ theorem plane_cover (U : Opens ℂ) (hc : IsConnected (U:Set ℂ))
         contMDiff_toFun := D.contMDiff_toFun.of_le (by simp)
         contMDiff_invFun := D.contMDiff_invFun.of_le (by simp) }
     have hD : IsLocalDiffeomorphAt mℂ mℂ 1 D z := D1.isLocalDiffeomorph z
-    exact IsLocalDiffeomorphAt.comp (K := mℂ) hD (UniversalCover.isLocalDiffeomorph_proj c (D z))
+    exact IsLocalDiffeomorphAt.comp (K := mℂ) (P := U) hD (UniversalCover.isLocalDiffeomorph_proj c (D z))
   · change UniversalCover.proj (e.symm (cayley (e (b:UniversalCover c)) ⟨0,_⟩)) = c
     rw [cayley_zero,e.symm_apply_apply]
     exact UniversalCover.proj_basepointLift c

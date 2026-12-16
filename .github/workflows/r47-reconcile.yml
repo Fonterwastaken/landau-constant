@@ -86,6 +86,14 @@ jobs:
           run-id: 49749886957
           pattern: r51-slab-*
           path: r51
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49744812945
+          pattern: r46-*
+          path: r46parts
+      - run: python3 research/r46_merge.py --parts r46parts --output r46
       - run: python3 research/r39_aggregate.py --current current --prior prior --r41 r41 --r44 r44 --r46 r46 --r51 r51 --frontiers frontiers --repairs repairs --output package
       - id: gate
         run: |

@@ -1,0 +1,95 @@
+name: R27 exact hybrid at .525
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/r27_hybrid.py'
+      - 'research/r27_moment_caps.py'
+      - '.github/workflows/r27.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cover:
+    strategy:
+      fail-fast: false
+      matrix:
+        slab: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONOPTIMIZE: "0"
+    steps:
+      - name: Fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install numpy==2.2.6
+      - run: .venv/bin/python -B research/r27_moment_caps.py
+      - run: .venv/bin/python -B research/r27_hybrid.py --slab ${{ matrix.slab }} --target .525 --channels 5 --budget 4000000 --seconds 1150 --output r27-cover.json
+      - name: Exact replay of completed cover
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not json.load(open("r27-cover.json"))["complete"])'; then
+            .venv/bin/python -B research/r27_hybrid.py --slab ${{ matrix.slab }} --target .525 --channels 5 --budget 5000000 --seconds 1500 --verify r27-cover.json --output r27-replay.json
+          else
+            echo "Target not closed; preserve unresolved boxes"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r27-slab-${{ matrix.slab }}
+          path: r27-*.json
+  aggregate:
+    if: always()
+    needs: cover
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r27-slab-*
+          path: slabs
+      - name: Strict full-cover gate
+        run: |
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from fractions import Fraction as Q
+          rows=[]
+          for i in range(20):
+              p=Path('slabs')/f'r27-slab-{i}'
+              dpath=p/'r27-cover.json'; vpath=p/'r27-replay.json'
+              row={'slab':i,'complete':False}
+              if dpath.exists():
+                  d=json.loads(dpath.read_text())
+                  assert d['slab']==i and Q(d['target'])==Q(21,40)
+                  assert list(map(Q,d['nearest_interval']))==[1+Q(i,400),1+Q(i+1,400)]
+                  row.update(outer_nodes=d['outer_nodes'],inner_evaluations=d['inner_evaluations'],open=len(d['open']),pending=len(d['pending']))
+                  if d['complete'] and vpath.exists():
+                      v=json.loads(vpath.read_text())
+                      assert d==v or all(d[k]==v[k] for k in d if k!='inner_evaluations')
+                      assert v['complete'] is True and not v['open'] and not v['pending']
+                      assert Q(v['minimum_relative_margin'])>0
+                      row.update(complete=True,cover_sha256=hashlib.sha256(dpath.read_bytes()).hexdigest(),replay_sha256=hashlib.sha256(vpath.read_bytes()).hexdigest())
+              rows.append(row)
+          out={'target':'21/40','complete':all(d['complete'] for d in rows),'slabs':rows,'scope':'conditional on audited analytic lemmas and R27 spectral proof'}
+          print('R27 AGGREGATE',out)
+          Path('r27-global.json').write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r27-global
+          path: r27-global.json
+      - name: Fail if any part is uncertified
+        run: python3 -c 'import json,sys;sys.exit(not json.load(open("r27-global.json"))["complete"])'

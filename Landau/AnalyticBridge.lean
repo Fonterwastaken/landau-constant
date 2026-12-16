@@ -33,7 +33,7 @@ theorem unit_ball {U : Set ℂ} (M : MetricData U) : ball (0 : ℂ) 1 ⊆ U := b
 
 /-- Transport the entire metric/lift structure under the actual rotation
 used by the geometric pair construction. -/
-def rotate {U : Set ℂ} (M : MetricData U) (v : ℂ) (hv : ‖v‖ = 1) :
+noncomputable def rotate {U : Set ℂ} (M : MetricData U) (v : ℂ) (hv : ‖v‖ = 1) :
     MetricData {w : ℂ | v*w ∈ U} where
   rho w := M.rho (v*w)
   continuous := M.continuous.comp (continuous_const.mul continuous_id).continuousOn
@@ -99,7 +99,9 @@ theorem reduce_normalized {U : Set ℂ} (hU : IsOpen U) (M : MetricData U)
     ∃ z : PairData, Nonempty (PairModel z) := by
   obtain ⟨V,p,z,hV,hnoV,_hunit,hqa,hp,hmin,hcone,hpmin,hb,hpi,hh,hgeom,hsharp,
     v,hv,hrot⟩ := NormalizedAngle.normalized_pair_data_with_rotation U hU (unit_ball M) hno
-  have MV : MetricData V := hrot ▸ rotate M v hv
+  have MV : MetricData V := by
+    rw [hrot]
+    exact rotate M v hv
   exact ⟨z,⟨⟨V,p,MV,hV,hnoV,hqa,hp,hmin,hcone,hpmin,hb,hpi,hh,hgeom,hsharp⟩⟩⟩
 
 theorem nearest_ball {z : PairData} (M : PairModel z) : ball (0 : ℂ) z.a ⊆ M.U := by

@@ -275,14 +275,14 @@ def split(box):
  j=2*max(axes,key=lambda i:widths[i]);m=(box[j]+box[j+1])//2
  return j,m,*children(box,j,m)
 def main():
- p=argparse.ArgumentParser();p.add_argument('--target',default='.525');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--target',default='.525');p.add_argument('--slab',type=int,required=True);p.add_argument('--channels',type=int,default=3);p.add_argument('--budget',type=int,default=3000000);p.add_argument('--output',required=True);p.add_argument('--verify');p.add_argument('--seconds',type=int,default=0);a=p.parse_args()
  req(__debug__ and 1<=a.channels<=len(SPECS),'setup')
  setup(a.target,a.channels,a.slab);start=time.time()
  hh=ceil(Q(((PI/2-SEP/2)/TAU*T).h,S));root=(0,hh,0,D)
  stack=[root];tree=[];n=inner=0;stats={};margin=None;openb=[]
  old=json.loads(Path(a.verify).read_text()) if a.verify else None
  if old:req(old['complete'] and old['root']==list(root) and old['target']==str(Q(a.target)) and old['channels']==a.channels and old['slab']==a.slab,'prior')
- while stack and inner+n<a.budget:
+ while stack and inner+n<a.budget and (not a.seconds or time.time()-start<a.seconds):
   box=stack.pop()
   if old:
    req(n<len(old['tree']),'short tree');record=old['tree'][n];req(record[1]==list(box),'old box')

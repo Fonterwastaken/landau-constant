@@ -26,7 +26,7 @@ theorem absolute (F : ℂ → ℂ) (a r : ℝ)
     (hF.continuousOn.mono hsub).norm
   have hne : (closedBall (0:ℂ) s).Nonempty :=
     ⟨0,mem_closedBall_self hs.le⟩
-  obtain ⟨w,_,hw⟩ := isCompact_closedBall.exists_isMaxOn hne hcont
+  obtain ⟨w,_,hw⟩ := (isCompact_closedBall (0:ℂ) s).exists_isMaxOn hne hcont
   let B := ‖F w‖
   have hcl : closure (ball (0:ℂ) s) ⊆ closedBall 0 s :=
     closure_minimal ball_subset_closedBall isClosed_closedBall
@@ -77,7 +77,8 @@ theorem negative_moment (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
   | succ n =>
     have h := (mode_moments F r hr hF (n+1) (by omega)).2
     rw [X]
-    convert h using 1 <;> ring
+    convert h using 1
+    ring
 
 /-- The j-th autocorrelation of a holomorphic function. Expand only
 one factor, apply dominated convergence once, and evaluate the
@@ -111,7 +112,8 @@ theorem correlation (F : ℂ → ℂ) (a r : ℝ)
       exact ae_of_all _ (fun t ht => by
         rw [uIoc_of_le hpi] at ht
         have htc : t ∈ Icc 0 (2*Real.pi) := ⟨ht.1.le,ht.2⟩
-        rw [f,norm_mul,norm_mul,mode_norm,mul_one,norm_star]
+        dsimp only [f]
+        rw [norm_mul,norm_mul,mode_norm,mul_one,norm_star]
         exact mul_le_mul_of_nonneg_left (hw htc) (norm_nonneg _))
     · exact ae_of_all _ (fun _ _ => hS.mul_right B)
     · exact continuous_const.intervalIntegrable _ _
@@ -119,20 +121,22 @@ theorem correlation (F : ℂ → ℂ) (a r : ℝ)
         have h := (series F a r hr hra hF t).mul_right (conj (A t)*mode j t)
         convert h using 1
         · funext n
-          rw [f,mode_add]
+          dsimp only [f]
+          rw [mode_add]
           ring
         · ring)
   have hterm (n : ℕ) : (∫ t in (0:ℝ)..2*Real.pi, f n t) =
       ((2*Real.pi:ℝ):ℂ)*X F r n*conj (X F r (n+j)) := by
     have he : f n = fun t => X F r n*conj (A t*conj (mode (n+j) t)) := by
       funext t
-      simp only [f,map_mul,star_star]
+      dsimp only [f]
+      rw [map_mul,Complex.conj_conj]
       ring
     rw [he,intervalIntegral.integral_const_mul]
     have hc : (∫ t in (0:ℝ)..2*Real.pi, conj (A t*conj (mode (n+j) t))) =
         conj (∫ t in (0:ℝ)..2*Real.pi, A t*conj (mode (n+j) t)) := by
       rw [intervalIntegral.integral_of_le hpi,intervalIntegral.integral_of_le hpi]
-      exact MeasureTheory.integral_conj
+      exact integral_conj
     rw [hc]
     change X F r n*conj (∫ t in (0:ℝ)..2*Real.pi,
       F (circleMap 0 r t)*conj (mode (n+j) t)) = _

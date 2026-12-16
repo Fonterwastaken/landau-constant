@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/r47-reconcile.yml']
   workflow_run:
-    workflows: ["R39 compositional completion of .526", "R41 exact asymmetric full hard strata", "R44 checkpoint guided asymmetric completion", "R46 mixed-method angular shard completion", "R51 exact union frontier completion", "R51 targeted continuation to 19 of 21"]
+    workflows: ["R39 compositional completion of .526", "R41 exact asymmetric full hard strata", "R44 checkpoint guided asymmetric completion", "R46 mixed-method angular shard completion", "R51 exact union frontier completion", "R51 targeted continuation to 21 of 21"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -94,7 +94,7 @@ jobs:
           pattern: r46-*
           path: r46parts
       - uses: actions/download-artifact@v4
-        if: github.event.workflow_run.name == 'R51 targeted continuation to 19 of 21'
+        if: github.event.workflow_run.name == 'R51 targeted continuation to 21 of 21'
         continue-on-error: true
         with:
           github-token: ${{ github.token }}

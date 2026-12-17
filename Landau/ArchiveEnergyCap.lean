@@ -47,7 +47,7 @@ theorem residual (g : ℂ → ℂ) (a r M : ℝ)
       (∑' m : ℕ, (2*Real.pi/((k:ℝ)+1))*InversePowerEnergy.modeTerm g r M j v k m) ≤
         2*Real.pi*(ArchiveLeading.lead g r M j v k/((k:ℝ)+1)+R k/((k:ℝ)+1)) := by
     rw [tsum_mul_left,ArchiveLeading.power_split g a r M hr hra hM hg hg0 hg1 hg2 k j hj v]
-    have h := mul_le_mul_of_nonneg_left (add_le_add_left (hTail k) (ArchiveLeading.lead g r M j v k))
+    have h := mul_le_mul_of_nonneg_left (add_le_add (le_refl (ArchiveLeading.lead g r M j v k)) (hTail k))
       (show 0 ≤ 2*Real.pi/((k:ℝ)+1) by positivity)
     calc
       _ ≤ (2*Real.pi/((k:ℝ)+1))*(ArchiveLeading.lead g r M j v k+R k) := h

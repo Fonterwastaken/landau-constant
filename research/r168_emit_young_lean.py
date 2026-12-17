@@ -55,7 +55,7 @@ def generate(slab,rows,data,out):
                 f"  b := {vec(b)}",
                 f"  v := {vec(v)}",
                 f"  cap := {rat(upper)}",
-                f"theorem {name}_checked : PositiveYoung.check {name} = true := by decide",
+                f"theorem {name}_checked : PositiveYoung.check {name} = true := by decide +kernel",
                 f"theorem {name}_actual (g : ℂ → ℂ) (a : ℝ)",
                 f"    (ha : ({rat(r)} : ℝ) < a)",
                 "    (hg : DifferentiableOn ℂ g (ball 0 a))",

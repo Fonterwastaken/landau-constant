@@ -126,5 +126,13 @@ R144 and R145 remain experimental branches: actual polar panel and witness seman
 - Final theorem remains open; NO-GO.
 - R136: analytic multiplication, composition and formal inverse substitution, kernel and standard axioms PASS (49979974867).
 - R141: holomorphic inverse logarithm and exact signed energy moments, kernel and standard axioms PASS (49979989330).
-- R145 export logs contain only ordinary Fourier score receipts (8922 attempts) and simple below-nearest-radius receipts (685 attempts); no directional Hessian or half-circle scores. The independent final-tree arithmetic audit remains pending.
+- R145 export logs contain only ordinary Fourier score receipts (8922 attempts) and simple below-nearest-radius receipts (685 attempts); no directional Hessian or half-circle scores. The independent final-tree arithmetic audit subsequently passed in R145 (49980705273); see R146 below.
 - R144: actual polar panel, witness-radius and cone semantics, and actual slab-0 record reduction to the explicit integral cap 7/5, kernel and standard axioms PASS (49980004446). The integral cap itself remains an unproved premise of the record exclusion.
+
+### R146 dependency triage — 17 December 2026
+
+- [R140 exact actual Fourier autocorrelation](https://github.com/Fonterwastaken/landau-constant/actions/runs/49980897518), revision `947abdd7a77c7545b584b5039bb6c8d8721b1fd71886e79e1e888438e17a3fcb`: kernel and standard axioms PASS for `QuadraticFourier.absolute`, `series`, `correlation`. Weighted derivative energy and its summation/cap are not implied.
+- [R145 independent final transcript arithmetic and structure](https://github.com/Fonterwastaken/landau-constant/actions/runs/49980705273), revision `1379f9c6ea472342595f8833412bd4281f01f93787f2e339b430beada043fd5a`: all five jobs PASS; 79/79 archived records, 8922 ordinary score receipts, 685 radius-below-nearest receipts. Exact numerical caps 20/20 PASS. This is a separate standard-library audit, not a proof of real panel/profile/radius semantics or analytic energy caps.
+- R137, R139, R140 weighted and R143 had actual compilation failures. Candidate repairs were committed to their respective experimental branches, without changing theorem statements or weakening axiom checks. They remain unverified until the new jobs finish.
+- Next semantic target: Slab 20 only needs the ordinary score and radius-below-nearest leaf classes on the audited final trees. Check outward trig arcs, common cap theorem, and actual profile/radius bounds before generating Lean leaf certificates. Preserve the same omitted-point assignment through every split/product/third-probe choice.
+- Integrate passing modules with R132 on the pinned Lean 4.35 release basis; do not identify separate branch successes with a combined build. No unconditional terminal obligation or final theorem yet. Release remains HOLD.

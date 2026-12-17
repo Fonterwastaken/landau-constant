@@ -12,7 +12,7 @@ noncomputable section
 def remCap (k : ℕ) : ℝ :=
   if k=0 then 14121462410430787557/11264000000000000000000
   else if k=1 then 95958140481312317937/358400000000000000000000
-  else if k=2 then 63149152286511/4505600000000000000000
+  else if k=2 then 63149152286511/4505600000000000000
   else 0
 
 /-- All positive remainder rows for the j=1 channel of the first

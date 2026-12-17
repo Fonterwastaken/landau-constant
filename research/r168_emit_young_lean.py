@@ -26,7 +26,8 @@ def mat(xs):
 
 def generate(slab,rows,data,out):
     replay(rows,data)
-    lines=["import Landau.ArchiveEnergyCap",
+    lines=["import Landau.ModelEnergyCap",
+           "import Mathlib.Analysis.Real.Pi.Bounds",
            "import Landau.ReflectiveProfile",
            f"namespace Landau.GeneratedYoung.Slab{slab:02}",
            "open Set Metric TaylorAlgebra MeasureTheory intervalIntegral",
@@ -115,6 +116,12 @@ def generate(slab,rows,data,out):
                 f"      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpi (by norm_num)) (by norm_num)",
                 "    _ ≤ _ := by norm_num",
                 f"#print axioms {name}",
+                f"theorem {name}_metric {{U : Set ℂ}} {{D : AnalyticBridge.MetricData U}}",
+                "    (G : CoherentCover.GlobalData D) (v : ℂ) (hv : ‖v‖ ≤ 1) :",
+                f"    (∫ t in (0:ℝ)..2*Real.pi, ModelEnergyCap.metricEnergy D {rat(r)} {M} t * WeightedQuadratic.W {j} v t) ≤",
+                f"      ({rat(cap)} : ℝ) :=",
+                f"  ModelEnergyCap.actual_circle G {rat(r)} {M} (by norm_num) (by norm_num) {j} {rat(cap)} {name} v hv",
+                f"#print axioms {name}_metric",
                 ""]
             cap_count+=1
     require(cap_count==20,"all 20 ordinary caps per slab")

@@ -130,3 +130,5 @@ import Landau.LeadingCross
 
 import Landau.ArchiveLeading
 import Landau.ArchiveEnergyCap
+
+import Landau.ModelEnergyCap

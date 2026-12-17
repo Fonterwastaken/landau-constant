@@ -19,7 +19,7 @@ theorem gap (g : ℂ → ℂ) (hg : AnalyticAt ℂ g 0)
   induction k with
   | zero =>
     rw [PowerMajorants.power_zero]
-    simpa [Nat.add_comm]
+    simp [Nat.add_comm]
   | succ k ih =>
     obtain ⟨hl,hn⟩ := PowerMajorants.leading g hg hg0 hg1 hg2 k
     rw [PowerMajorants.power_step g hg]

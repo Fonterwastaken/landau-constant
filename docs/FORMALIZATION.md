@@ -124,3 +124,6 @@ R144 and R145 remain experimental branches: actual polar panel and witness seman
 - R142: infinite leading diagonal, cross and total sums, kernel and standard axioms PASS (49931454157).
 - R145: all five export jobs PASS, 79/79 terminal transcripts, zero unresolved (49933681941). This is untrusted proof data, not a kernel exclusion.
 - Final theorem remains open; NO-GO.
+- R136: analytic multiplication, composition and formal inverse substitution, kernel and standard axioms PASS (49979974867).
+- R141: holomorphic inverse logarithm and exact signed energy moments, kernel and standard axioms PASS (49979989330).
+- R145 export logs contain only ordinary Fourier score receipts (8922 attempts) and simple below-nearest-radius receipts (685 attempts); no directional Hessian or half-circle scores. The independent final-tree arithmetic audit remains pending.

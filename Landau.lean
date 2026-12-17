@@ -94,3 +94,5 @@ import Landau.TrigReflection
 import Landau.TaylorAlgebra
 import Landau.CoverPhase
 import Landau.LeadingEnergy
+import Landau.TaylorSubstitution
+import Landau.InverseLogEnergy

@@ -56,7 +56,7 @@ theorem derivative_Q (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
   have he : n+j+1=n+1+j := by omega
   unfold Q
   rw [derivative_X F r hr n,derivative_X F r hr (n+j),he]
-  have h1 : (((n:ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1)/r:ℝ):ℂ) := by push_cast <;> ring
+  have h1 : (((n:ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1)/r:ℝ):ℂ) := by push_cast
   have h2 : ((((n+j:ℕ):ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1+j)/r:ℝ):ℂ) := by
     push_cast
     ring
@@ -68,7 +68,7 @@ theorem numerator (F : ℂ → ℂ) (a r M : ℝ)
     (hr : 0 < r) (hra : r < a) (hM : 0 < M)
     (hF : DifferentiableOn ℂ F (ball 0 a)) (h0 : F 0 = 0)
     (j : ℕ) (v : ℂ) :
-    HasSum (fun n => 2*Real.pi*((1-((n:ℝ)+1)^2/M)*‖X F r (n+1)‖^2 +
+    HasSum (fun n : ℕ => 2*Real.pi*((1-((n:ℝ)+1)^2/M)*‖X F r (n+1)‖^2 +
       (1-((n:ℝ)+1)*((n:ℝ)+1+j)/M)*
         crossTerm j v (X F r (n+1)) (X F r (n+1+j))))
       (∫ t in (0:ℝ)..2*Real.pi,
@@ -79,9 +79,11 @@ theorem numerator (F : ℂ → ℂ) (a r M : ℝ)
       (∫ t in (0:ℝ)..2*Real.pi, ‖deriv F (circleMap 0 r t)‖^2*W j v t) :=
     weighted (deriv F) a r hr hra hD j v
   have hW : Continuous (W j v) := by
+    change Continuous (fun t => if j = 0 then (1:ℝ) else 1+(v*mode j t).re)
     by_cases hj : j=0
-    · simpa [W,hj] using (continuous_const : Continuous (fun _ : ℝ => (1:ℝ)))
-    · simp only [W,hj,ite_false]
+    · simp only [hj,ite_true]
+      exact continuous_const
+    · simp only [hj,ite_false]
       exact continuous_const.add (Complex.continuous_re.comp
         (continuous_const.mul (mode_continuous j)))
   have hc := (circle_continuous F r hr (hF.mono (closedBall_subset_ball hra))).norm.pow 2
@@ -98,8 +100,10 @@ theorem numerator (F : ℂ → ℂ) (a r M : ℝ)
         funext t
         ring
       _ = _ := by
-        rw [intervalIntegral.integral_sub ((hc.mul hW).intervalIntegrable _ _)
-          ((continuous_const.mul (hcD.mul hW)).intervalIntegrable _ _),
+        have ha : Continuous (fun t => ‖F (circleMap 0 r t)‖^2*W j v t) := hc.mul hW
+        have hb : Continuous (fun t => r^2/M*(‖deriv F (circleMap 0 r t)‖^2*W j v t)) :=
+          continuous_const.mul (hcD.mul hW)
+        rw [intervalIntegral.integral_sub (ha.intervalIntegrable _ _) (hb.intervalIntegrable _ _),
           intervalIntegral.integral_const_mul]
   rw [hi]
   convert h using 1

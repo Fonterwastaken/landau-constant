@@ -157,5 +157,80 @@ theorem residual_integral_cap (g : ℂ → ℂ) (a : ℝ)
   rw [he] at hc
   linarith only [ht,hc]
 
+/-- The nonconstant Fourier weight has exact integral 2*pi. -/
+theorem weight_integral (v : ℂ) :
+    (∫ t in (0:ℝ)..2*Real.pi, WeightedQuadratic.W 1 v t) = 2*Real.pi := by
+  have hF : DifferentiableOn ℂ (fun _ : ℂ => (1:ℂ)) (closedBall 0 (9/10)) :=
+    differentiableOn_const
+  have hm := RealFourier.real_moment (fun _ : ℂ => (1:ℂ)) (9/10)
+    (by norm_num) hF 1 (by norm_num) v
+  have hz : (∫ t in (0:ℝ)..2*Real.pi, (v*RealFourier.mode 1 t).re) = 0 := by
+    simpa [CauchyCoefficients.coefficient,iteratedDeriv_succ] using hm
+  have hc : Continuous (fun t => (v*RealFourier.mode 1 t).re) :=
+    Complex.continuous_re.comp (continuous_const.mul (RealFourier.mode_continuous 1))
+  simp only [WeightedQuadratic.W,one_ne_zero,if_false]
+  rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable _ _)
+    (hc.intervalIntegrable _ _),hz]
+  simp
+
+/-- Recombine the actual logarithmic and constant terms. Continuity
+of the energy is supplied by the actual model's continuous metric.
+This is the full-circle analytic cap for arbitrary unit phase j=1. -/
+theorem integral_cap (g : ℂ → ℂ) (a : ℝ)
+    (ha : (9/10:ℝ) < a) (hg : DifferentiableOn ℂ g (ball 0 a))
+    (hm : MapsTo g (ball 0 a) (ball 0 1)) (hg0 : g 0 = 0)
+    (hn : ∀ w ∈ ball (0:ℂ) a, deriv g w ≠ 0)
+    (hg1 : c g 1 = 1/2) (hg2 : c g 2 = 0)
+    (hp : ∀ i ≤ 6, ‖c g i‖ ≤ PowerMajorants.archiveP i)
+    (v : ℂ) (hv : ‖v‖ ≤ 1)
+    (hE : Continuous (fun t => SpectralEnergy.energy ((9/10)^2/(4*22))
+      (2*‖deriv g (circleMap 0 (9/10) t)‖/(1-‖g (circleMap 0 (9/10) t)‖^2)))) :
+    (∫ t in (0:ℝ)..2*Real.pi, SpectralEnergy.energy ((9/10)^2/(4*22))
+      (2*‖deriv g (circleMap 0 (9/10) t)‖/(1-‖g (circleMap 0 (9/10) t)‖^2))*
+        WeightedQuadratic.W 1 v t) < 7/5 := by
+  let K : ℝ := (9/10)^2/(4*22)
+  let e : ℝ → ℝ := fun t => SpectralEnergy.energy K
+    (2*‖deriv g (circleMap 0 (9/10) t)‖/(1-‖g (circleMap 0 (9/10) t)‖^2))
+  let l : ℝ → ℝ := fun t => Real.log (2*‖deriv g (circleMap 0 (9/10) t)‖)
+  let w := WeightedQuadratic.W 1 v
+  have hw : Continuous w := InverseLogEnergy.W_continuous 1 v
+  obtain ⟨L,hL,_,hre,_⟩ := InverseLogEnergy.logarithm g a
+    (by linarith) hg hn hg1 hg2
+  have hl : Continuous l := by
+    have heq : l = fun t => (L (circleMap 0 (9/10) t)).re := by
+      funext t
+      exact (hre _ (closedBall_subset_ball ha
+        (circleMap_mem_closedBall 0 (by norm_num) t))).symm
+    rw [heq]
+    exact Complex.continuous_re.comp (RealFourier.circle_continuous L (9/10)
+      (by norm_num) (hL.mono (closedBall_subset_ball ha)))
+  have he : Continuous e := hE
+  have hlog : (∫ t in (0:ℝ)..2*Real.pi, l t*w t) = 0 :=
+    (InverseLogEnergy.signed_moments g a (9/10) (by norm_num) ha hg hn hg1 hg2 v).2.1
+  have hconst : (∫ t in (0:ℝ)..2*Real.pi, w t) = 2*Real.pi := weight_integral v
+  have hr := residual_integral_cap g a ha hg hm hg0 hn hg1 hg2 hp v hv
+  have hK : (81/400/22:ℝ) = K := by norm_num [K]
+  rw [hK] at hr
+  change 2*Real.pi*K+(∫ t in (0:ℝ)..2*Real.pi, (e t-l t-K)*w t) < _ at hr
+  have heq : (∫ t in (0:ℝ)..2*Real.pi, (e t-l t-K)*w t) =
+      (∫ t in (0:ℝ)..2*Real.pi, e t*w t)-2*Real.pi*K := by
+    calc
+      _ = ∫ t in (0:ℝ)..2*Real.pi, e t*w t-l t*w t-K*w t := by
+        congr 1
+        funext t
+        ring
+      _ = _ := by
+        have h1 := he.mul hw
+        have h2 := hl.mul hw
+        have h3 := continuous_const.mul hw
+        rw [intervalIntegral.integral_sub ((h1.sub h2).intervalIntegrable _ _)
+          (h3.intervalIntegrable _ _),intervalIntegral.integral_sub
+          (h1.intervalIntegrable _ _) (h2.intervalIntegrable _ _),
+          intervalIntegral.integral_const_mul,hlog,hconst]
+        ring
+  rw [heq] at hr
+  change (∫ t in (0:ℝ)..2*Real.pi, e t*w t) < 7/5
+  linarith only [hr]
+
 end
 end Landau.Pair103Sum

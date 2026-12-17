@@ -25,7 +25,7 @@ theorem quadratic_cap (L : ℂ → ℂ) (h : ArchivedAnalyticCaps.Envelope L)
       Nat.factorial_one,Nat.cast_one,pow_zero,div_one,pow_one,h0,mul_zero,
       add_zero,h1]
     unfold c CauchyCoefficients.coefficient
-    norm_num
+    norm_num [iteratedDeriv_succ]
     ring
   let a := c L 2
   let v : ℂ := Complex.exp (((-a.arg/2:ℝ):ℂ)*Complex.I)
@@ -52,8 +52,10 @@ theorem quadratic_cap (L : ℂ → ℂ) (h : ArchivedAnalyticCaps.Envelope L)
       Complex.continuous_ofReal.continuousAt.mul continuousAt_const
     have hr : ContinuousAt R ((fun t : ℝ => (t:ℂ)*v) 0) := by
       simpa using hR.continuousAt
+    have hcomp : ContinuousAt (fun t : ℝ => R ((t:ℂ)*v)) 0 :=
+      ContinuousAt.comp (f := fun t : ℝ => (t:ℂ)*v) hr hc
     exact Complex.continuous_re.continuousAt.comp
-      (continuousAt_const.mul (hr.comp hc))
+      (continuousAt_const.mul hcomp)
   have hbound : ∀ t : ℝ, 0 < t → t < 1 →
       ‖a‖+t*B t ≤ 1/(1-t^2) := by
     intro t ht ht1
@@ -81,12 +83,12 @@ theorem quadratic_cap (L : ℂ → ℂ) (h : ArchivedAnalyticCaps.Envelope L)
       field_simp [hd.ne']
       ring
     rw [hfrac] at hl
-    exact (mul_le_mul_left₀ (sq_pos_of_pos ht)).mp (hcap.trans hl)
+    exact (mul_le_mul_iff_left₀ (sq_pos_of_pos ht)).mp (hcap.trans hl)
   have hlim1 : Tendsto (fun t : ℝ => ‖a‖+t*B t) (𝓝[>] 0) (𝓝 ‖a‖) := by
     have hc := (continuousAt_const.add (continuousAt_id.mul hB)).tendsto
     simpa using hc.mono_left nhdsWithin_le_nhds
   have hlim2 : Tendsto (fun t : ℝ => 1/(1-t^2)) (𝓝[>] 0) (𝓝 (1:ℝ)) := by
-    have hc : ContinuousAt (fun t : ℝ => 1/(1-t^2)) 0 := by fun_prop
+    have hc : ContinuousAt (fun t : ℝ => 1/(1-t^2)) 0 := by fun_prop (disch := norm_num)
     simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
   apply le_of_tendsto_of_tendsto hlim1 hlim2
   filter_upwards [self_mem_nhdsWithin,

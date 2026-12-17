@@ -136,3 +136,16 @@ R144 and R145 remain experimental branches: actual polar panel and witness seman
 - R137, R139, R140 weighted and R143 had actual compilation failures. Candidate repairs were committed to their respective experimental branches, without changing theorem statements or weakening axiom checks. They remain unverified until the new jobs finish.
 - Next semantic target: Slab 20 only needs the ordinary score and radius-below-nearest leaf classes on the audited final trees. Check outward trig arcs, common cap theorem, and actual profile/radius bounds before generating Lean leaf certificates. Preserve the same omitted-point assignment through every split/product/third-probe choice.
 - Integrate passing modules with R132 on the pinned Lean 4.35 release basis; do not identify separate branch successes with a combined build. No unconditional terminal obligation or final theorem yet. Release remains HOLD.
+
+### R153–R158 — first actual pair energy cap (17 December 2026)
+
+- Integrated run 50104074833 failed on the unreachable final tactic in WeightedEnergyForm.derivative_Q, line 65. R153 removed only that tactic (commit f032fc1242262b981c32aa91201e3b4ee4399c656a3d4c459940e5995e186fb3). No linter or axiom check was weakened.
+- R152 scalar certificate was independently recalculated with exact Fraction arithmetic. Its upper bound is 54010551799451789564068699941125279384638816232889/38636118763529830400000000000000000000000000000000, approximately 1.3979290241346525 < 699/500 < 7/5. This is conditional on the actual analytic energy reduction; it is not a terminal exclusion in Lean.
+- R154 PowerMajorants: candidate analytic convolution majorants for every inverse power, zero lower prefix and exact leading coefficients.
+- R155 Pair103Scalar: candidate kernel proof of all four finite remainders and an exact outward log bound using 14 rational square-root comparisons.
+- R156 Pair103Energy: candidate transport of actual Fourier tails to those finite remainders.
+- R157–R158 Pair103Sum: candidate leading-mode separation, finite outer remainder sum and actual j=1 residual integral cap. The logarithmic term and constant have to be recombined with the actual weighted circle integral and the archive rotation/reflection.
+- All new Lean modules are imported by Landau.lean on this experimental branch. The integrated CI requires the R152 Python replay and axiom checks for the new declarations. The latest candidate is not kernel-verified yet. Run 50122065879 was queued when this entry was written.
+- Remaining first-record obligations: integrated kernel/axiom PASS; recombine the signed logarithmic moment, exact constant integral and coordinate change; apply PairTerminal103.actual_record_exclusion. Then generalize the caps and actual semantic checkers to all 11,257 records, including directional, half-profile, multi-probe and fine-grid records; instantiate CoherentCover.TerminalObligation. Do not equate complete numerical coverage or separate module builds with this theorem.
+
+Release status: HOLD. No unconditional terminal obligation or final theorem claimed.

@@ -102,7 +102,9 @@ theorem remainder3 (x5 x6 u5 : ℝ)
           norm_num at h
           linarith only [h]
         _ = _ := by ring
-    _ ≤ _ := by linarith only [R5,hnonpos]
+    _ ≤ _ := by
+      norm_num at R5 hnonpos ⊢
+      linarith only [R5,hnonpos]
 
 /-- Exact finite remainder bound for inverse power 4, at r=9/10,
 M=22, j=1. The input magnitudes are the archive polynomial coefficients. -/

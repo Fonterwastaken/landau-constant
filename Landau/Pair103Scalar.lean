@@ -103,8 +103,12 @@ theorem remainder3 (x5 x6 u5 : ℝ)
           linarith only [h]
         _ = _ := by ring
     _ ≤ _ := by
-      norm_num at R5 hnonpos ⊢
-      linarith only [R5,hnonpos]
+      have hR : (18111/440000:ℝ)*x5^2 ≤ 63149152286511/4505600000000000000000 := by
+        norm_num at R5
+        exact R5
+      calc
+        _ ≤ 63149152286511/4505600000000000000000 + 0 := add_le_add hR hnonpos
+        _ = _ := add_zero _
 
 /-- Exact finite remainder bound for inverse power 4, at r=9/10,
 M=22, j=1. The input magnitudes are the archive polynomial coefficients. -/

@@ -169,3 +169,16 @@ Release status: HOLD. No unconditional terminal obligation or final theorem clai
 - Remaining analytic work: unify the actual leading and signed cross contributions for j=0,1,2,3, instantiate the finite real-box theorem on the actual mixed-tail remainder and derive the cap inequalities. Then link all panel and witness leaf semantics for the 79 Slab 20 records, the other slab methods, and the final TerminalObligation. The new arithmetic approach has NOT been verified on the R51 composite archives, directional or half-profile constraints.
 
 Release status remains HOLD. No unconditional first terminal kernel proof or final Landau theorem is claimed.
+
+### R167–R176 — ordinary analytic cap integration
+
+Verified CI receipts (not a release PASS):
+- R166 run 50124932988 passed the source audit, R152 arithmetic, R161 20-cap replay, R163 280-cap generation and separate 1120-form data-only replay, and uploaded the rational witnesses. The subsequent full kernel build was cancelled by a newer revision; do not report the whole run as successful.
+- Run 50123587423 built WeightedEnergyForm, InversePowerEnergy, ActualInverseJets, PowerMajorants and SecondMoment on Lean 4.35. FourierTailInputs still reported three technical errors (unused binder and two changes in addition lemma orientation). R170 repairs those errors; integrated acceptance remains open.
+- R174 run 50127562736 successfully ran the generator after the independent replay, emitting 1120 actual-tail and 280 ordinary-cap declarations in 14 modules. Its full Lean verification was cancelled before it began. The source generator is research/r168_emit_young_lean.py.
+- R167 ArchiveEnergyTail: candidate generic bridge from the actual mixed Fourier remainder to the same finite matrix and coefficient box as the rational witness; exact checks of both matrix and box are required. The j=0 edge vanishes. R173 explicitly handles the infinitely many powers above the four finite forms via nonpositive remainders.
+- R169–R172: candidate exact coefficient gaps two and three, signed leading series, common ordinary energy cap including logarithmic moment and constant integral. R174 instantiates the 280 frozen caps for slabs 7--20. R175 repairs reported PositiveYoung sum/cast elaboration errors, without turning off linters.
+- R176 ModelEnergyCap: candidate bridge from each ordinary cap to the coherent actual metric; generated declarations now also include 280 metric-cap instances. The integrated CI requires 1120 actual-tail, 280 ordinary-cap and 280 metric-cap declarations to build and pass the standard axiom allowlist. No new kernel PASS for these candidates is known.
+- Remaining: accept all these declarations in one kernel run, extend the actual-circle cap through the archive rotation/reflection for every phase and connect it to all checked panel profiles and fixed witness assignments. Complete Slab 20 (79 records), then all other ordinary/directional/half-profile/fine-grid/R51 composite records. Only then prove CoherentCover.TerminalObligation and pass the unchanged final release gate.
+
+Release status: HOLD. No unconditional first terminal kernel proof, full Slab 20 semantic proof, or new final Landau theorem is claimed.

@@ -182,3 +182,15 @@ Verified CI receipts (not a release PASS):
 - Remaining: accept all these declarations in one kernel run, extend the actual-circle cap through the archive rotation/reflection for every phase and connect it to all checked panel profiles and fixed witness assignments. Complete Slab 20 (79 records), then all other ordinary/directional/half-profile/fine-grid/R51 composite records. Only then prove CoherentCover.TerminalObligation and pass the unchanged final release gate.
 
 Release status: HOLD. No unconditional first terminal kernel proof, full Slab 20 semantic proof, or new final Landau theorem is claimed.
+
+### R177–R180 — isolated archive geometry and panel semantics
+
+- Branch r177-archive-phase was created at R176 commit 1bcbe3a87210751b072cc9d713da494ae49eac3ec4c67fc2ef2682e43f79233f. Do not cancel the R176 full integration build merely to add new experimental geometry code.
+- R177 ArchivePhase.lean is a candidate generic full-period change of variables for rotations and reflections, preserving the norm of the complex phase for every frequency. It converts the maximizing real cosine/sine phase using c-i*s.
+- R178 ArchiveOrdinaryLeaf.lean connects the original-circle cap and actual observation continuity to the ordinary Fourier/constant leaf exclusion, with exact rational panel-arc receipts. Its remaining lower-profile premise is explicit.
+- R179: independent local Python Fraction recalculation using the original fixed-point cosine formula and the TrigReflection rational Taylor formula. Exact axes plus Taylor: 4096/4096 cosine endpoints, 12288/12288 full trig arcs, 4096/4096 geometry cosine bounds, panel length lower bound PASS. Taylor only failed endpoint containment at 0 and pi, but all 12288 arc enclosures passed even with Taylor only. Rounded direct cos/sin Taylor endpoint enclosures at 10^15 also passed all 12288 arcs. The repository script research/r179_grid_arc_receipts.py uses the original solver's exact endpoint routine and produces reusable rational receipts; its CI execution remains to be verified.
+- R180 ArchiveCellReceipt.lean is a candidate universal real-angle interval and rounded-distance checker for a single fixed omitted point, then the actual endpoint pair. Zero profile values use the zero_panel theorem, not an unsound bound on the saturated distance index.
+- Slab 20 has 20 pair-only records and 59 witness-dependent records (34 w, 11 c, 14 v). These counts were checked against the frozen cover.json. The next local target is a pair-only record with all checked panel receipts, before composing the 59 witness trees. No complete slab-20 leaf semantic proof is claimed.
+- Targeted geometry CI is separate from R176 and audits the named theorems with the same standard axiom allowlist. It must pass before any merge into the integration branch. Remaining concrete obligations include generating/checking the radius, cosine, cusp-cell and score receipts against each actual record, then fixed witness assignments and family minima/maxima.
+
+Release status: HOLD. No unconditional first terminal kernel proof or final Landau theorem claimed.

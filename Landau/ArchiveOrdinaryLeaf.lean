@@ -57,10 +57,15 @@ theorem arc_sound (j : ℕ) (hj : 0 < j) (a b : ℚ) (p : Panel)
     of_decide_eq_true hc
   obtain ⟨cl,cu,sl,su⟩ := GridPanels.arc j hj a b e.left e.right hl hr
   have hpi : (314159265358979323846/100000000000000000000:ℝ) ≤ Real.pi :=
-    Real.pi_gt_d20.le
+    calc
+      _ = (3.14159265358979323846 : ℝ) := by norm_num
+      _ ≤ Real.pi := Real.pi_gt_d20.le
   have habR : (a:ℝ) ≤ (b:ℝ) := by exact_mod_cast hab
   have hwR : (p.w:ℝ) ≤ (314159265358979323846/100000000000000000000:ℝ)*
-      ((b:ℝ)-(a:ℝ)) := by exact_mod_cast hw
+      ((b:ℝ)-(a:ℝ)) := by
+    have h := (Rat.cast_mono (K := ℝ)) hw
+    push_cast at h
+    exact h
   have hlength := hwR.trans (mul_le_mul_of_nonneg_right hpi (sub_nonneg.mpr habR))
   refine ⟨?_,?_,?_,?_,?_⟩
   · linarith only [hlength, show Real.pi*((b:ℝ)-(a:ℝ))=

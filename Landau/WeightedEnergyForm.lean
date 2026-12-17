@@ -62,7 +62,7 @@ theorem derivative_Q (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
   have h2 : ((((n+j:ℕ):ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1+j)/r:ℝ):ℂ) := by
     push_cast
     ring
-  rw [h1,h2,cross_scale,norm_mul,Complex.norm_real,Real.norm_eq_abs,mul_pow,sq_abs] <;> ring
+  rw [h1,h2,cross_scale,norm_mul,Complex.norm_real,Real.norm_eq_abs,mul_pow,sq_abs]
 
 /-- Exact weighted quadratic numerator in the energy expansion,
 with all modes aligned and no positivity or truncation assumption. -/

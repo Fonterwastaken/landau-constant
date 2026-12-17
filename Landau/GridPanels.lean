@@ -82,8 +82,9 @@ theorem integral_cos_freq (j : ℝ) (hj : 0 < j) (a b : ℝ) :
   · exact (Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable _ _
   intro t _
   have h := (((Real.hasDerivAt_sin (j*t)).comp t ((hasDerivAt_id t).const_mul j)).div_const j)
-  convert h using 1
-  field_simp [hj.ne']
+  change HasDerivAt (fun x : ℝ => Real.sin (j*x)/j) (Real.cos (j*t)*(j*1)/j) t at h
+  have he : Real.cos (j*t)*(j*1)/j = Real.cos (j*t) := by field_simp [hj.ne']
+  rwa [he] at h
 
 theorem integral_sin_freq (j : ℝ) (hj : 0 < j) (a b : ℝ) :
     (∫ t in a..b, Real.sin (j*t)) =
@@ -96,11 +97,9 @@ theorem integral_sin_freq (j : ℝ) (hj : 0 < j) (a b : ℝ) :
   · exact (Real.continuous_sin.comp (continuous_const.mul continuous_id)).intervalIntegrable _ _
   intro t _
   have h := ((((Real.hasDerivAt_cos (j*t)).comp t ((hasDerivAt_id t).const_mul j)).neg).div_const j)
-  convert h using 1
-  · funext x
-    simp only [Function.comp_apply,div_eq_mul_inv]
-    ring
-  · field_simp [hj.ne']
+  change HasDerivAt (fun x : ℝ => -Real.cos (j*x)/j) (-(-Real.sin (j*t)*(j*1))/j) t at h
+  have hd : -(-Real.sin (j*t)*(j*1))/j = Real.sin (j*t) := by field_simp [hj.ne']; ring
+  rwa [hd] at h
 
 /-- The panel's exact trigonometric integrals are bounded using two
 checked endpoints. This is shared by all score transcripts. -/

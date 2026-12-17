@@ -1,0 +1,62 @@
+name: R189 compact actual pair canary
+on:
+  push:
+    branches: [r188-coarse-pair]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r189-pair-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  uniformization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - run: python3 -m pip install numpy
+      - run: python3 research/r188_coarse_pair_receipts.py --output /tmp/r188-pair.json
+      - run: python3 research/r189_emit_pair_canary.py /tmp/r188-pair.json /tmp/Pair72.lean
+      - name: Retain concrete pair proof data
+        uses: actions/upload-artifact@v4
+        with:
+          name: r189-pair72
+          path: |
+            /tmp/r188-pair.json
+            /tmp/Pair72.lean
+          if-no-files-found: error
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - name: Verify actual dependency revisions
+        run: |
+          test "$(git -C .lake/packages/jordan_pick rev-parse HEAD)" = 7905cd4c75038b823a8204e5474996905dd50800
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 074063781836922cb02701cd12943c9f51731afa
+          test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
+      - run: lake exe cache get
+      - run: python3 scripts/port_uniformization_435.py
+      - run: lake build Landau.ArchivePairLeaf Landau.Archive0526.Slab20
+      - name: Verify concrete pair exclusion, conditional only on analytic cap
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true /tmp/Pair72.lean | tee /tmp/r189-axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r189-axioms.log').read()
+          m=re.search(r"'Landau\.R189\.Pair72\.conditional_exclusion' depends on axioms: \[([^\]]*)\]",s)
+          assert m is not None, s
+          assert set(x.strip() for x in m[1].split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          print('R189 conditional pair72 exclusion kernel PASS (analytic cap still required)')
+          PY

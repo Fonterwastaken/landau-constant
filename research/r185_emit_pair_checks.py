@@ -30,10 +30,10 @@ def main():
         x=row(c,["K","top","dmin","hmin","eTop","precision"])
         # The last field is a Nat; do not emit a rational division in it.
         x=x[:x.rfind(",")+1]+str(c["precision"])+"⟩"
-        defs.append(f"def channel{i} : Channel := {x}")
+        defs.append(f"abbrev channel{i} : Channel := {x}")
     lines=header("Channels")+defs
     for i in range(5):
-        lines += [f"theorem channel{i}_checked : checkChannel channel{i} = true := by decide",
+        lines += [f"theorem channel{i}_checked : checkChannel channel{i} = true := by decide +kernel",
                   f"#print axioms channel{i}_checked"]
     write(a.out,"Channels",lines)
     cells=list(sorted(d["cells"].items()));req(len(cells)==2669,"frozen distinct cell count")
@@ -41,8 +41,8 @@ def main():
         name=f"Cells{start:04}";lines=header(name)+defs
         for key,c in cells[start:start+64]:
             ch,idx=key.split(":");n=f"cell_{ch}_{idx}"
-            lines += [f"def {n} : Cell := "+row(c,["D","hlo","hhi","v"]),
-                      f"theorem {n}_checked : checkCell channel{ch} {n} = true := by decide",
+            lines += [f"abbrev {n} : Cell := "+row(c,["D","hlo","hhi","v"]),
+                      f"theorem {n}_checked : checkCell channel{ch} {n} = true := by decide +kernel",
                       f"#print axioms {n}_checked"]
         write(a.out,name,lines)
     g=d["grid"];T=g["T"];BS=g["BS"];FS=g["FS"];req(T==4096,"grid")
@@ -59,8 +59,8 @@ def main():
                   f"def score : Score {T} where",
                   "  panels := fun i => (rows[i.val]?).getD ⟨0,0,0,0,0,0⟩",
                   f"  root := {rat(s['root'])}",f"  cap := {rat(s['cap'])}",
-                  f"theorem rows_size : rows.size = {T} := by decide",
-                  "theorem score_checked : ReflectiveScore.check score = true := by decide",
+                  f"theorem rows_size : rows.size = {T} := by decide +kernel",
+                  "theorem score_checked : ReflectiveScore.check score = true := by decide +kernel",
                   "#print axioms rows_size","#print axioms score_checked"]
         write(a.out,name,lines)
     print("R185 emitted 5 channel, 2669 cell and 20 score checks in Lean.")

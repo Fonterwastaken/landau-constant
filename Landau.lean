@@ -91,3 +91,6 @@ import Landau.HalfScores
 import Landau.MixedTail
 import Landau.ArchivePolar
 import Landau.TrigReflection
+import Landau.TaylorAlgebra
+import Landau.CoverPhase
+import Landau.LeadingEnergy

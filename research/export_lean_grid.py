@@ -22,7 +22,7 @@ def bounds(q,scale):
     return Q(max(-scale,c.l*scale//S),scale),Q(min(scale,up(c.h*scale,S)),scale)
 def rat(x):
     x=Q(x)
-    return f'(({x.numerator}:ℚ)/{x.denominator})'
+    return f'(({x.numerator}/{x.denominator}):ℚ)'
 
 def generate(start,end):
     lines=['import Landau.ArchiveGrid','namespace Landau.GeneratedArchiveGrid',

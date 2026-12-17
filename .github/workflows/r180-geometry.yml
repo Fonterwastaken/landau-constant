@@ -1,0 +1,60 @@
+name: R180 isolated archive geometry verification
+on:
+  push:
+    branches: [r177-archive-phase]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r180-geometry-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  uniformization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - run: python3 -m pip install numpy
+      - run: python3 research/r179_grid_arc_receipts.py --output /tmp/r179-grid.json
+      - name: Archive rational arc receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: r179-grid
+          path: /tmp/r179-grid.json
+          if-no-files-found: error
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - name: Verify actual dependency revisions
+        run: |
+          test "$(git -C .lake/packages/jordan_pick rev-parse HEAD)" = 7905cd4c75038b823a8204e5474996905dd50800
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 074063781836922cb02701cd12943c9f51731afa
+          test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
+      - run: lake exe cache get
+      - run: python3 scripts/port_uniformization_435.py
+      - run: lake build Landau.ArchiveCellReceipt
+      - name: Audit isolated geometry theorems (not a release gate)
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'import Landau.ArchiveCellReceipt' '#print axioms Landau.ArchivePhase.shifted' '#print axioms Landau.ArchivePhase.reflected' '#print axioms Landau.ArchivePhase.archive_cap' '#print axioms Landau.ArchivePhase.real_phase' '#print axioms Landau.ArchiveOrdinaryLeaf.arc_sound' '#print axioms Landau.ArchiveOrdinaryLeaf.fourier_excludes' '#print axioms Landau.ArchiveOrdinaryLeaf.plain_excludes' '#print axioms Landau.ArchiveCellReceipt.cos_sound' '#print axioms Landau.ArchiveCellReceipt.point_sound' '#print axioms Landau.ArchiveCellReceipt.pair_sound' > AuditR180.lean
+          lake env lean -DwarningAsError=true AuditR180.lean | tee axioms-r180.log
+          python3 - <<'PY'
+          import re
+          s=open('axioms-r180.log').read()
+          for n in ('ArchivePhase.shifted','ArchivePhase.reflected','ArchivePhase.archive_cap','ArchivePhase.real_phase','ArchiveOrdinaryLeaf.arc_sound','ArchiveOrdinaryLeaf.fourier_excludes','ArchiveOrdinaryLeaf.plain_excludes','ArchiveCellReceipt.cos_sound','ArchiveCellReceipt.point_sound','ArchiveCellReceipt.pair_sound'):
+              m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None, n
+              assert set(x.strip() for x in m[1].split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY

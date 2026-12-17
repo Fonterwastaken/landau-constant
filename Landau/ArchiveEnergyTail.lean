@@ -158,5 +158,31 @@ theorem actual_bound (g : ℂ → ℂ) (a r M : ℝ)
   simp_rw [he]
   exact htail.trans (hmat.trans hcert)
 
+/-- All powers beyond the four stored finite forms have nonpositive
+remainder. No missing positive tail is assigned a zero certificate. -/
+theorem beyond_four (g : ℂ → ℂ) (a r M : ℝ)
+    (hr : 0 < r) (hra : r < a) (hM : 0 < M) (hM28 : M ≤ 28)
+    (hg : DifferentiableOn ℂ g (ball 0 a))
+    (k j : ℕ) (hk : 4 ≤ k) (hj : j ≤ 3) (v : ℂ) (hv : ‖v‖ ≤ 1) :
+    (∑' n : ℕ, InversePowerEnergy.modeTerm g r M j v k (n+(k+2))) ≤ 0 := by
+  let F := InversePowerEnergy.power g k
+  let x := fun n : ℕ => ‖X F r (k+3+n)‖
+  let u := fun n : ℕ => crossTerm j v (X F r (k+3+n)) (X F r (k+3+(n+j)))
+  have hF : DifferentiableOn ℂ F (ball 0 a) := hg.pow (k+1)
+  have htail := FourierTailInputs.actual_remainder F a r M hr hra hF (k+3) j
+    (by omega) hj hM hM28 v hv
+  have he (n : ℕ) : InversePowerEnergy.modeTerm g r M j v k (n+(k+2)) =
+      TailSummation.diagonal (k+3) M x n+TailSummation.edge (k+3) j M u n := by
+    have h1 : n+(k+2)+1=k+3+n := by omega
+    have h2 : n+(k+2)+1+j=k+3+(n+j) := by omega
+    unfold InversePowerEnergy.modeTerm TailSummation.diagonal TailSummation.edge
+    dsimp [x,u,F]
+    rw [h2,h1]
+    push_cast
+    ring
+  simp_rw [he]
+  have hzero : 7-(k+3)=0 := by omega
+  simpa [hzero] using htail
+
 end
 end Landau.ArchiveEnergyTail

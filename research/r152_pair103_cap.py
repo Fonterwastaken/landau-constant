@@ -17,6 +17,8 @@ The normalized leading term includes K=r^2/(4*M). The elementary
 bounds on -log(1-x) and pi yield a fully rational upper comparison.
 """
 from fractions import Fraction as Q
+from pathlib import Path
+import re
 
 
 def certificate():
@@ -54,8 +56,36 @@ def certificate():
     return bounds, rem, integral_upper
 
 
+def audit_lean_literals(bounds):
+    """Regression: compare the independent convolution to ALL frozen Lean caps.
+    Catch transcription errors before spending time on a full Lean build.
+    This is a source consistency audit, not a proof of the analytic lemmas.
+    """
+    base = Path(__file__).resolve().parents[1] / "Landau"
+    scalar = (base / "Pair103Scalar.lean").read_text()
+    energy = (base / "Pair103Energy.lean").read_text()
+    expected = [k*b for k,b in enumerate(bounds,1)]
+    for k in range(1,4):
+        pattern = rf"theorem remainder{k}\b[\s\S]*?≤\s*(\d+/\d+)\s*:= by"
+        m = re.search(pattern,scalar)
+        assert m and Q(m[1]) == expected[k-1], ("remainder",k,m and m[1],expected[k-1])
+        m = re.search(rf"\(h{k}\s*:\s*R{k}\s*≤\s*(\d+/\d+)\)",scalar)
+        assert m and Q(m[1]) == expected[k-1], ("arithmetic cap",k,m and m[1],expected[k-1])
+        m = re.search(rf"if k={k-1} then\s*(\d+/\d+)",energy)
+        assert m and Q(m[1]) == expected[k-1], ("energy cap",k,m and m[1],expected[k-1])
+    assert expected[3]==0
+    # The weaker log bound used in the actual Lean scalar calculation.
+    x=Q(81,400); M=Q(22)
+    conservative_mean = Q(226276,1000000)-x/M*((1-x)**-2-1)+sum(bounds)
+    m=re.search(r"have hmean : E ≤ \((\d+/\d+) : ℝ\)",scalar)
+    assert m and conservative_mean <= Q(m[1]), ("mean cap",conservative_mean,m and m[1])
+    assert 2*Q(22,7)*Q(m[1]) < Q(7,5)
+    print("R197 cross-check PASS: all nine stored scalar remainder literals and final mean bound agree with independent convolution.")
+
+
 if __name__ == '__main__':
     bounds, rem, cap = certificate()
+    audit_lean_literals(bounds)
     print('Per-power remainder upper bounds:', ', '.join(map(str,bounds)))
     print('Remainder upper:', rem)
     print('Exact integral upper:', cap)

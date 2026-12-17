@@ -98,7 +98,7 @@ theorem integral_sin_freq (j : ℝ) (hj : 0 < j) (a b : ℝ) :
   intro t _
   have h := ((((Real.hasDerivAt_cos (j*t)).comp t ((hasDerivAt_id t).const_mul j)).neg).div_const j)
   change HasDerivAt (fun x : ℝ => -Real.cos (j*x)/j) (-(-Real.sin (j*t)*(j*1))/j) t at h
-  have hd : -(-Real.sin (j*t)*(j*1))/j = Real.sin (j*t) := by field_simp [hj.ne']; ring
+  have hd : -(-Real.sin (j*t)*(j*1))/j = Real.sin (j*t) := by field_simp [hj.ne']
   rwa [hd] at h
 
 /-- The panel's exact trigonometric integrals are bounded using two

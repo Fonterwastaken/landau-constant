@@ -76,7 +76,7 @@ theorem power_split (g : ℂ → ℂ) (a r M : ℝ)
         dsimp [q,t]
         push_cast
         rw [pow_add (r:ℂ) (k+1) j,pow_succ (r:ℂ) k,pow_succ ((r:ℂ)/2) k,div_pow]
-        rw [show (1/2:ℂ)^k=1/(2:ℂ)^k by simp [div_pow]]
+        rw [one_pow, div_pow]
         ring
       have hp : crossTerm j v 1 (c g (j+1)) = projection g j v := by
         simp [crossTerm,projection,h,show j≠0 by omega,Complex.mul_re]

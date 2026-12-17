@@ -56,12 +56,11 @@ theorem derivative_Q (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
   have he : n+j+1=n+1+j := by omega
   unfold Q
   rw [derivative_X F r hr n,derivative_X F r hr (n+j),he]
-  have h1 : (((n:ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1)/r:ℝ):ℂ) := by push_cast; rfl
+  have h1 : (((n:ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1)/r:ℝ):ℂ) := by push_cast <;> ring
   have h2 : ((((n+j:ℕ):ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1+j)/r:ℝ):ℂ) := by
     push_cast
     ring
-  rw [h1,h2,cross_scale,norm_mul,Complex.norm_real,Real.norm_eq_abs,sq_abs,mul_pow]
-  ring
+  rw [h1,h2,cross_scale,norm_mul,Complex.norm_real,Real.norm_eq_abs,mul_pow,sq_abs] <;> ring
 
 /-- Exact weighted quadratic numerator in the energy expansion,
 with all modes aligned and no positivity or truncation assumption. -/
@@ -81,7 +80,7 @@ theorem numerator (F : ℂ → ℂ) (a r M : ℝ)
     weighted (deriv F) a r hr hra hD j v
   have hW : Continuous (W j v) := by
     by_cases hj : j=0
-    · simp [W,hj]; exact continuous_const
+    · simpa [W,hj] using (continuous_const : Continuous (fun _ : ℝ => (1:ℝ)))
     · simp only [W,hj,ite_false]
       exact continuous_const.add (Complex.continuous_re.comp
         (continuous_const.mul (mode_continuous j)))
@@ -106,7 +105,7 @@ theorem numerator (F : ℂ → ℂ) (a r M : ℝ)
   convert h using 1
   funext n
   rw [derivative_Q F r hr]
-  simp only [Q,show n+1+j=n+1+j by rfl]
+  simp only [Q]
   field_simp [hr.ne',hM.ne']
   <;> ring
 

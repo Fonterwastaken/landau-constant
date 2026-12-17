@@ -52,8 +52,8 @@ theorem power_sum (g : ℂ → ℂ) (a : ℝ)
     have hx := hz (n+1) (by omega)
     simp [f,F,InversePowerEnergy.modeTerm,show X (InversePowerEnergy.power g k) (9/10) (n+1) = 0 from hx,crossTerm]
   have hnext : f (k+1) = 0 := by
-    change (1-((k+1:ℕ):ℝ+1)^2/22)*‖X F (9/10) (k+2)‖^2 +
-      (1-((k+1:ℕ):ℝ+1)*((k+1:ℕ):ℝ+1+1)/22)*
+    change (1-(((k+1:ℕ):ℝ)+1)^2/22)*‖X F (9/10) (k+2)‖^2 +
+      (1-(((k+1:ℕ):ℝ)+1)*(((k+1:ℕ):ℝ)+1+1)/22)*
         crossTerm 1 v (X F (9/10) (k+2)) (X F (9/10) (k+2+1)) = 0
     simp [hX0,crossTerm]
   have hlead : f k = lead k := by
@@ -61,7 +61,7 @@ theorem power_sum (g : ℂ → ℂ) (a : ℝ)
       (1-((k:ℝ)+1)*((k:ℝ)+1+1)/22)*
         crossTerm 1 v (X F (9/10) (k+1)) (X F (9/10) (k+2)) = _
     rw [hX,hX0]
-    simp only [crossTerm,map_zero,mul_zero,Complex.zero_re,add_zero,norm_pow]
+    simp only [crossTerm,map_zero,mul_zero,Complex.zero_re,if_t_t,add_zero,norm_pow]
     have hc : ‖(9/20:ℂ)‖ = 9/20 := by
       norm_num [norm_div]
     rw [hc,←pow_mul, Nat.mul_comm (k+1) 2,pow_mul]
@@ -99,6 +99,63 @@ theorem rem_total :
   rw [he,tsum_zero,add_zero] at h
   norm_num [Finset.sum_range_succ] at h
   linarith only [h]
+
+/-- The actual weighted integral with its logarithmic part removed.
+For j=1 that logarithmic integral is zero. The constant term is
+included by 2*pi*K. All power sums are compared before integration;
+no illicit interchange of two infinite sums is required. -/
+theorem residual_integral_cap (g : ℂ → ℂ) (a : ℝ)
+    (ha : (9/10:ℝ) < a) (hg : DifferentiableOn ℂ g (ball 0 a))
+    (hm : MapsTo g (ball 0 a) (ball 0 1)) (hg0 : g 0 = 0)
+    (hn : ∀ w ∈ ball (0:ℂ) a, deriv g w ≠ 0)
+    (hg1 : c g 1 = 1/2) (hg2 : c g 2 = 0)
+    (hp : ∀ i ≤ 6, ‖c g i‖ ≤ PowerMajorants.archiveP i)
+    (v : ℂ) (hv : ‖v‖ ≤ 1) :
+    2*Real.pi*(81/400/22)+(∫ t in (0:ℝ)..2*Real.pi,
+      (SpectralEnergy.energy ((9/10)^2/(4*22))
+        (2*‖deriv g (circleMap 0 (9/10) t)‖/(1-‖g (circleMap 0 (9/10) t)‖^2))-
+        Real.log (2*‖deriv g (circleMap 0 (9/10) t)‖)-(9/10)^2/(4*22))*
+        WeightedQuadratic.W 1 v t) < 7/5 := by
+  let d := fun k : ℕ => lead k/((k:ℝ)+1)
+  let r := fun k : ℕ => Pair103Energy.remCap k/((k:ℝ)+1)
+  have hD : HasSum d (-Real.log (1-81/400)- (81/400)/(22*(1-81/400)^2)) :=
+    LeadingEnergy.diagonal (81/400) 22 (by norm_num) (by norm_num) (by norm_num)
+  have hR : Summable r := rem_summable
+  have hN := InversePowerEnergy.nested g a (9/10) 22 (by norm_num) ha
+    (by norm_num) hg hm hg0 hn 1 v
+  have hb (k : ℕ) :
+      (∑' m : ℕ, (2*Real.pi/((k:ℝ)+1))*InversePowerEnergy.modeTerm g (9/10) 22 1 v k m)
+        ≤ 2*Real.pi*(d k+r k) := by
+    rw [tsum_mul_left]
+    have h := mul_le_mul_of_nonneg_left (power_sum g a ha hg hg0 hg1 hg2 hp k v hv)
+      (show 0 ≤ 2*Real.pi/((k:ℝ)+1) by positivity)
+    dsimp [d,r]
+    convert h using 1
+    ring
+  have ht := hN.summable.tsum_le_tsum hb ((hD.summable.add hR).mul_left (2*Real.pi))
+  rw [hN.tsum_eq,tsum_mul_left,hD.summable.tsum_add hR,hD.tsum_eq] at ht
+  change _ ≤ 2*Real.pi*((-Real.log (1-81/400)- (81/400)/(22*(1-81/400)^2))+
+    (∑' k : ℕ, Pair103Energy.remCap k/((k:ℝ)+1))) at ht
+  rw [rem_total] at ht
+  let E : ℝ := -Real.log (319/400)-(81/400)/22*((319/400:ℝ)⁻¹^2-1)+
+    Pair103Energy.remCap 0+Pair103Energy.remCap 1/2+Pair103Energy.remCap 2/3
+  have hc : 2*Real.pi*E < 7/5 := by
+    apply Pair103Scalar.arithmetic_cap E (Pair103Energy.remCap 0)
+      (Pair103Energy.remCap 1) (Pair103Energy.remCap 2) 0
+    · norm_num [Pair103Energy.remCap]
+    · norm_num [Pair103Energy.remCap]
+    · norm_num [Pair103Energy.remCap]
+    · norm_num
+    · dsimp [E]
+      simp
+  have he : 2*Real.pi*E =
+      2*Real.pi*(81/400/22)+2*Real.pi*((-Real.log (1-81/400)- (81/400)/(22*(1-81/400)^2))+
+      (Pair103Energy.remCap 0+Pair103Energy.remCap 1/2+Pair103Energy.remCap 2/3)) := by
+    dsimp [E]
+    norm_num
+    ring
+  rw [he] at hc
+  linarith only [ht,hc]
 
 end
 end Landau.Pair103Sum

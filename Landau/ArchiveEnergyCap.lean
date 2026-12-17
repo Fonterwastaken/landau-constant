@@ -241,8 +241,8 @@ theorem ordinary_four (g : ℂ → ℂ) (a r M : ℝ)
   have hAll (k : ℕ) :
       (∑' n : ℕ, InversePowerEnergy.modeTerm g r M j v k (n+(k+2))) ≤ four B k := by
     by_cases hk : k < 4
-    · simpa only [four,dif_pos hk] using hTail ⟨k,hk⟩
-    · simpa only [four,dif_neg hk] using
+    · simpa only [four,dite_eq_left hk] using hTail ⟨k,hk⟩
+    · simpa only [four,dite_eq_right hk] using
         ArchiveEnergyTail.beyond_four g a r M hr hra hM hM28 hg k j (by omega) hj v hv
   have h := ordinary g a r M hr hra hr1 hM hg hm hg0 hn hg1 hg2 hp j hj v hv hE
     (four B) (four_summable B) hAll

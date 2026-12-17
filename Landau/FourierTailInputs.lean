@@ -26,8 +26,10 @@ theorem degree_squares (F : ℂ → ℂ) (a r : ℝ)
   convert h using 1
   funext n
   rw [derivative_X F r hr n]
-  have he : (((n:ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1)/r:ℝ):ℂ) := by push_cast
-  rw [he,norm_mul,Complex.norm_real,Real.norm_eq_abs,mul_pow,sq_abs]
+  have he : (((n:ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1)/r:ℝ):ℂ) := by
+    push_cast
+    rfl
+  rw [he,norm_mul,Complex.norm_real,Real.norm_eq_abs,pow_two,abs_of_nonneg (show 0 ≤ ((n:ℝ)+1)/r by positivity)]
   field_simp [hr.ne']
 
 /-- Both summable square sequences are available after every positive
@@ -74,8 +76,8 @@ theorem diagonal_summable (k : ℕ) (M : ℝ) (x : ℕ → ℝ)
   have hc : |1-a^2/M| ≤ 1+a^2/M := by
     have hp : 0 ≤ a^2/M := div_nonneg (sq_nonneg _) hM.le
     exact abs_le.mpr ⟨by linarith,by linarith⟩
-  rw [TailSummation.diagonal,Real.norm_eq_abs,abs_mul,abs_of_nonneg (sq_nonneg _)]
-  change |1-a^2/M|*(x n)^2 ≤ (x n)^2+(1/M)*(a*x n)^2
+  rw [TailSummation.diagonal,Real.norm_eq_abs,abs_mul,abs_of_nonneg (sq_nonneg (x n))]
+  change |1-a^2/M| * (x n)^2 ≤ (x n)^2+(1/M)*(a*x n)^2
   calc
     _ ≤ (1+a^2/M)*(x n)^2 := mul_le_mul_of_nonneg_right hc (sq_nonneg _)
     _ = _ := by ring
@@ -109,7 +111,7 @@ theorem edge_summable (k j : ℕ) (M : ℝ) (x u : ℕ → ℝ)
   rw [Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _),TailSummation.edge,
     Real.norm_eq_abs,abs_mul]
   rw [show k+n+j=k+(n+j) by omega]
-  change |1-a*b/M|*|u n| ≤
+  change |1-a*b/M| * |u n| ≤
     (1/2)*((x n)^2+(x (n+j))^2)+(1/(2*M))*((a*x n)^2+(b*x (n+j))^2)
   calc
     _ ≤ (1+a*b/M)*(x n*x (n+j)) :=
@@ -144,8 +146,9 @@ theorem left_summable (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
     TailSummation.leftCoeff,Real.norm_eq_abs]
   change |(a*b/M-1)*a/(2*b)*(x n)^2| ≤
     (1/2)*(x n)^2+(1/(2*M))*(a*x n)^2
-  rw [abs_mul,abs_of_nonneg (sq_nonneg _),abs_div,abs_mul,
-    abs_of_nonneg ha.le,abs_of_nonneg (by positivity : 0 ≤ 2*b)]
+  rw [abs_mul ((a*b/M-1)*a/(2*b)) ((x n)^2),abs_of_nonneg (sq_nonneg (x n)),
+    abs_div,abs_mul (a*b/M-1) a,abs_of_nonneg ha.le,
+    abs_of_nonneg (by positivity : 0 ≤ 2*b)]
   calc
     _ ≤ (1+a*b/M)*a/(2*b)*(x n)^2 := by
       exact mul_le_mul_of_nonneg_right
@@ -190,8 +193,9 @@ theorem right_summable (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
   rw [show k+(n+j)=k+n+j by omega]
   change |(a*b/M-1)*b/(2*a)*(x (n+j))^2| ≤
     (1/2+1/(2*M))*(b*x (n+j))^2
-  rw [abs_mul,abs_of_nonneg (sq_nonneg _),abs_div,abs_mul,
-    abs_of_nonneg hb0.le,abs_of_nonneg (by positivity : 0 ≤ 2*a)]
+  rw [abs_mul ((a*b/M-1)*b/(2*a)) ((x (n+j))^2),abs_of_nonneg (sq_nonneg (x (n+j))),
+    abs_div,abs_mul (a*b/M-1) b,abs_of_nonneg hb0.le,
+    abs_of_nonneg (by positivity : 0 ≤ 2*a)]
   calc
     _ ≤ (1+a*b/M)*b/(2*a)*(x (n+j))^2 := by
       exact mul_le_mul_of_nonneg_right

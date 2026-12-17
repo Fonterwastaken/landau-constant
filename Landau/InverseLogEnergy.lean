@@ -71,11 +71,11 @@ theorem logarithm (g : ℂ → ℂ) (a : ℝ) (ha : 0 < a)
   have l2 : c L 2 = 6*c g 3 := by
     have h := log_recurrence A L hAa hLa he 1
     norm_num [Finset.sum_range_succ,a0,a1,a2,l1] at h
-    linear_combination -h/2
+    exact h.symm
   have l3 : c L 3 = 8*c g 4 := by
     have h := log_recurrence A L hAa hLa he 2
     norm_num [Finset.sum_range_succ,a0,a1,a2,a3,l1,l2] at h
-    linear_combination -h/3
+    exact h.symm
   exact ⟨L,hL,hL0,hre,l1,l2,l3⟩
 
 def W (j : ℕ) (v : ℂ) (t : ℝ) : ℝ :=

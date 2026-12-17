@@ -87,7 +87,7 @@ theorem remainder3 (x5 x6 u5 : ℝ)
     (_h6 : 0 ≤ x6) (_b6 : x6 ≤ 4612376439/256000000000)
     (e5 : |u5| ≤ x5*x6) :
     (1-25/22)*x5^2+(1-30/22)*u5 +
-      (1-36/22)*x6^2+(42/22-1)*6/(2*7)*x6^2 ≤ 63149152286511/4505600000000000000000 := by
+      (1-36/22)*x6^2+(42/22-1)*6/(2*7)*x6^2 ≤ 63149152286511/4505600000000000000 := by
   have E5 := signed_edge (1-30/22) (59049/3200000) (4612376439/256000000000) x5 x6 u5
     (by norm_num) (by norm_num) e5
   have R5 := scalar_row (18111/440000) x5 (59049/3200000) h5 b5
@@ -103,13 +103,13 @@ theorem remainder3 (x5 x6 u5 : ℝ)
           linarith only [h]
         _ = _ := by ring
     _ ≤ _ := by
-      have hR : (18111/440000:ℝ)*x5^2 ≤ 63149152286511/4505600000000000000000 := by
+      have hR : (18111/440000:ℝ)*x5^2 ≤ 63149152286511/4505600000000000000 := by
         rw [max_eq_left (by norm_num : (0:ℝ) ≤ 18111/440000)] at R5
         calc
           _ ≤ (18111/440000:ℝ)*(59049/3200000)^2 := R5
           _ = _ := by norm_num
       calc
-        _ ≤ 63149152286511/4505600000000000000000 + 0 := add_le_add hR hnonpos
+        _ ≤ 63149152286511/4505600000000000000 + 0 := add_le_add hR hnonpos
         _ = _ := add_zero _
 
 /-- Exact finite remainder bound for inverse power 4, at r=9/10,
@@ -163,21 +163,21 @@ with an upper bound on the actual integral is a separate theorem. -/
 theorem arithmetic_cap (E R1 R2 R3 R4 : ℝ)
     (h1 : R1 ≤ 14121462410430787557/11264000000000000000000)
     (h2 : R2 ≤ 95958140481312317937/358400000000000000000000)
-    (h3 : R3 ≤ 63149152286511/4505600000000000000000)
+    (h3 : R3 ≤ 63149152286511/4505600000000000000)
     (h4 : R4 ≤ 0)
     (hE : E ≤ -Real.log (319/400) - (81/400)/22*((319/400 : ℝ)⁻¹^2-1)
       + R1+R2/2+R3/3+R4/4) :
     2*Real.pi*E < 7/5 := by
   have hlog := log_upper
-  have hmean : E ≤ (2224/10000 : ℝ) := by
+  have hmean : E ≤ (222401/1000000 : ℝ) := by
     norm_num at hE
     linarith only [hE,hlog,h1,h2,h3,h4]
   have hpi : Real.pi < 22/7 := by
     have h := Real.pi_lt_d20
     linarith
   calc
-    _ ≤ 2*Real.pi*(2224/10000) := mul_le_mul_of_nonneg_left hmean (by positivity)
-    _ < 2*(22/7)*(2224/10000) := by
+    _ ≤ 2*Real.pi*(222401/1000000) := mul_le_mul_of_nonneg_left hmean (by positivity)
+    _ < 2*(22/7)*(222401/1000000) := by
       nlinarith only [hpi]
     _ < _ := by norm_num
 

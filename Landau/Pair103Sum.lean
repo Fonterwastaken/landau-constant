@@ -36,21 +36,21 @@ theorem power_sum (g : ℂ → ℂ) (a : ℝ)
   have hz (n : ℕ) (hn : n < k+1) : X F (9/10) n = 0 := by
     have h := PowerMajorants.below g hgA g0 k n hn
     change c F n = 0 at h
-    unfold X
+    change (9/10:ℂ)^n*c F n = 0
     rw [h,mul_zero]
   obtain ⟨hl,hn⟩ := PowerMajorants.leading g hgA g0 hg1 hg2 k
   change c F (k+1) = _ at hl
   change c F (k+2) = 0 at hn
   have hX : X F (9/10) (k+1) = (9/20:ℂ)^(k+1) := by
-    unfold X
+    change (9/10:ℂ)^(k+1)*c F (k+1) = (9/20:ℂ)^(k+1)
     rw [hl,←mul_pow]
     norm_num
   have hX0 : X F (9/10) (k+2) = 0 := by
-    unfold X
+    change (9/10:ℂ)^(k+2)*c F (k+2) = 0
     rw [hn,mul_zero]
   have hzero (n : ℕ) (hn : n < k) : f n = 0 := by
     have hx := hz (n+1) (by omega)
-    simp [f,F,InversePowerEnergy.modeTerm,show X (InversePowerEnergy.power g k) (9/10) (n+1) = 0 from hx,crossTerm]
+    simp [f,InversePowerEnergy.modeTerm,show X (InversePowerEnergy.power g k) (9/10) (n+1) = 0 from hx,crossTerm]
   have hnext : f (k+1) = 0 := by
     change (1-(((k+1:ℕ):ℝ)+1)^2/22)*‖X F (9/10) (k+2)‖^2 +
       (1-(((k+1:ℕ):ℝ)+1)*(((k+1:ℕ):ℝ)+1+1)/22)*
@@ -168,7 +168,7 @@ theorem weight_integral (v : ℂ) :
     simpa [CauchyCoefficients.coefficient,iteratedDeriv_succ] using hm
   have hc : Continuous (fun t => (v*RealFourier.mode 1 t).re) :=
     Complex.continuous_re.comp (continuous_const.mul (RealFourier.mode_continuous 1))
-  simp only [WeightedQuadratic.W,one_ne_zero,if_false]
+  simp only [WeightedQuadratic.W,one_ne_zero,ite_false]
   rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable _ _)
     (hc.intervalIntegrable _ _),hz]
   simp

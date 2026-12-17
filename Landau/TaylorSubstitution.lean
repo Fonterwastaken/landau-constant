@@ -107,7 +107,9 @@ theorem jet_comp (f g : ℂ → ℂ)
   rw [coeff_sum (Finset.range (n+1)) (fun i w => c f i*g w^i) hh]
   apply Finset.sum_congr rfl
   intro i _
-  rw [jet_coeff,coeff_const_mul,← jet_coeff (g^i),jet_pow g hg i]
+  rw [jet_coeff,coeff_const_mul]
+  change c f i * c (g^i) n = c f i * coeff n (jet g^i)
+  rw [← jet_coeff (g^i),jet_pow g hg i]
 
 /-- F(g(w))=w on any neighborhood of zero now yields the exact
 formal substitution identity expected by the already checked R115. -/

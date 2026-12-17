@@ -149,3 +149,10 @@ R144 and R145 remain experimental branches: actual polar panel and witness seman
 - Remaining first-record obligations: integrated kernel/axiom PASS; recombine the signed logarithmic moment, exact constant integral and coordinate change; apply PairTerminal103.actual_record_exclusion. Then generalize the caps and actual semantic checkers to all 11,257 records, including directional, half-profile, multi-probe and fine-grid records; instantiate CoherentCover.TerminalObligation. Do not equate complete numerical coverage or separate module builds with this theorem.
 
 Release status: HOLD. No unconditional terminal obligation or final theorem claimed.
+
+### R159–R160 — first coherent terminal exclusion candidate
+
+- R159 Pair103Sum.integral_cap recombines the actual signed logarithmic moment and the constant integral for every unit phase of j=1. The energy continuity premise is supplied by the actual normalized metric.
+- R160 Pair103Completion transports the analytic circle integral through the actual archive rotation or reflection by exact periodic change of variables, obtains the actual inverse from CoherentCover.GlobalData using ActualInverseJets.actual, and applies the existing actual-record exclusion. The candidate declaration Pair103Completion.actual_exclusion has no separate analytic cap hypothesis; its model, slab and rectangle assumptions are exactly the intended local terminal assumptions.
+- The module is now imported and its cap and exclusion are included in the standard axiom allowlist audit. **No kernel PASS for R153–R160 is known at this checkpoint.** In particular the first local record must not be counted as verified before the integrated build and audit pass. This does not certify Slab 20 or the other archive records.
+- Final release gate is unchanged and remains HOLD.

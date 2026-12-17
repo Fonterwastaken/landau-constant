@@ -5,7 +5,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 namespace Landau.ArchiveOrdinaryLeaf
 
 open Set Metric MeasureTheory intervalIntegral SpectralAssembly SpectralReduction
-open ReflectiveScore TerminalPanels ActualPairPanels
+open AnalyticBridge ReflectiveScore TerminalPanels ActualPairPanels
 noncomputable section
 
 /-- All panels are rational multiples of pi. The full-circle interval

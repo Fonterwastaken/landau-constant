@@ -52,7 +52,7 @@ theorem sound (a : ℚ) (e : End) (h : check a e = true) :
       simpa [hf] using hc
     have hr : Real.pi*(a:ℝ) = Real.pi*(e.q:ℝ)+(e.turns:ℝ)*(2*Real.pi) := by
       rw [he]
-      simp only [hf,ite_false]
+      simp only [hf]
       push_cast
       ring
     rw [hr,Real.cos_add_int_mul_two_pi,Real.sin_add_int_mul_two_pi]
@@ -62,7 +62,7 @@ theorem sound (a : ℚ) (e : End) (h : check a e = true) :
 no sampling. Reduce by a common period, then bound absolute distance
 from zero. A cell meeting an odd multiple of pi can instead use -1. -/
 theorem cos_interval (t θ A : ℝ) (m : ℤ)
-    (hA : 0 ≤ A) (hπ : A ≤ Real.pi)
+    (_hA : 0 ≤ A) (hπ : A ≤ Real.pi)
     (hl : -A ≤ t-θ-(m:ℝ)*(2*Real.pi))
     (hu : t-θ-(m:ℝ)*(2*Real.pi) ≤ A) :
     Real.cos A ≤ Real.cos (t-θ) := by
@@ -83,7 +83,7 @@ theorem integral_cos_freq (j : ℝ) (hj : 0 < j) (a b : ℝ) :
   intro t _
   have h := (((Real.hasDerivAt_sin (j*t)).comp t ((hasDerivAt_id t).const_mul j)).div_const j)
   convert h using 1
-  simp [hj.ne']
+  field_simp [hj.ne']
 
 theorem integral_sin_freq (j : ℝ) (hj : 0 < j) (a b : ℝ) :
     (∫ t in a..b, Real.sin (j*t)) =
@@ -97,8 +97,10 @@ theorem integral_sin_freq (j : ℝ) (hj : 0 < j) (a b : ℝ) :
   intro t _
   have h := ((((Real.hasDerivAt_cos (j*t)).comp t ((hasDerivAt_id t).const_mul j)).neg).div_const j)
   convert h using 1
-  field_simp [hj.ne']
-  ring
+  · funext x
+    simp only [Function.comp_apply,div_eq_mul_inv]
+    ring
+  · field_simp [hj.ne']
 
 /-- The panel's exact trigonometric integrals are bounded using two
 checked endpoints. This is shared by all score transcripts. -/

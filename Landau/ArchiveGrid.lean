@@ -32,19 +32,19 @@ theorem cosine_shift (a q : ℚ) (m : ℤ) (reflect flip : Bool)
       Real.cos (Real.pi*(a:ℝ)) ≤ (if flip then -lo else hi) := by
   cases reflect <;> cases flip
   · have hr : Real.pi*(a:ℝ) = Real.pi*(q:ℝ)+(m:ℝ)*(2*Real.pi) := by
-      rw [he]; norm_num; push_cast; ring
+      rw [he]; norm_num; ring
     simp only [Bool.false_eq_true,ite_false,hr,Real.cos_add_int_mul_two_pi]
     exact h
   · have hr : Real.pi*(a:ℝ) = Real.pi*(q:ℝ)+Real.pi+(m:ℝ)*(2*Real.pi) := by
-      rw [he]; norm_num; push_cast; ring
+      rw [he]; norm_num; ring
     simp only [ite_true,hr,Real.cos_add_int_mul_two_pi,Real.cos_add_pi]
     exact ⟨by linarith [h.2],by linarith [h.1]⟩
   · have hr : Real.pi*(a:ℝ) = -(Real.pi*(q:ℝ))+(m:ℝ)*(2*Real.pi) := by
-      rw [he]; norm_num; push_cast; ring
+      rw [he]; norm_num; ring
     simp only [Bool.false_eq_true,ite_false,hr,Real.cos_add_int_mul_two_pi,Real.cos_neg]
     exact h
   · have hr : Real.pi*(a:ℝ) = -(Real.pi*(q:ℝ))+Real.pi+(m:ℝ)*(2*Real.pi) := by
-      rw [he]; norm_num; push_cast; ring
+      rw [he]; norm_num; ring
     simp only [ite_true,hr,Real.cos_add_int_mul_two_pi,Real.cos_add_pi,Real.cos_neg]
     exact ⟨by linarith [h.2],by linarith [h.1]⟩
 

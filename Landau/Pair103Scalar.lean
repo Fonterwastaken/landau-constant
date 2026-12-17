@@ -11,10 +11,10 @@ form. The two weights may be chosen from rational majorants. -/
 theorem signed_edge (w a b x y u : ℝ)
     (ha : 0 < a) (hb : 0 < b) (hu : |u| ≤ x*y) :
     w*u ≤ |w|/2*(b/a*x^2+a/b*y^2) := by
-  have h1 : w*u ≤ |w|*(x*y) := by
+  have h1 : w*u ≤ |w| * (x*y) := by
     calc
       _ ≤ |w*u| := le_abs_self _
-      _ = |w|*|u| := abs_mul _ _
+      _ = |w| * |u| := abs_mul _ _
       _ ≤ _ := mul_le_mul_of_nonneg_left hu (abs_nonneg _)
   have h2 := mul_le_mul_of_nonneg_left
     (HessianTail.weighted_young b a x y hb ha)
@@ -93,7 +93,7 @@ theorem remainder3 (x5 x6 u5 : ℝ)
   have R5 := scalar_row (18111/440000) x5 (59049/3200000) h5 b5
   have R6 := scalar_row (-364109/6014547) x6 (4612376439/256000000000) h6 b6
   norm_num at E5 R5 R6 ⊢
-  linarith only [E5,R5,R6]
+  nlinarith only [E5,R5,R6, sq_nonneg x6]
 
 /-- Exact finite remainder bound for inverse power 4, at r=9/10,
 M=22, j=1. The input magnitudes are the archive polynomial coefficients. -/

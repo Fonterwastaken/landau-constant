@@ -32,13 +32,20 @@ theorem quadratic_bound {ι : Type*} [Fintype ι]
     exact Finset.sum_le_sum (fun j _ => hedge i j)
   have hswap : (∑ i, ∑ j, L j i) = ∑ i, ∑ j, L i j := Finset.sum_comm
   have he : (∑ i, ∑ j, (L i j + L j i)/2) = ∑ i, ∑ j, L i j := by
-    simp_rw [add_div, Finset.sum_add_distrib, Finset.sum_div]
-    rw [hswap]
-    ring
+    calc
+      _ = ∑ i, (∑ j, L i j + L j i)/2 := by
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [Finset.sum_div]
+      _ = (∑ i, ∑ j, L i j + L j i)/2 := by rw [Finset.sum_div]
+      _ = _ := by
+        simp only [Finset.sum_add_distrib]
+        rw [hswap]
+        ring
   rw [he] at hsum
   calc
     _ ≤ (∑ i, d i * (x i)^2) + (∑ i, ∑ j, L i j) :=
-      add_le_add_left hsum _
+      add_le_add (le_refl _) hsum
     _ = ∑ i, (d i + ∑ j, A i j * (v j / v i)) * (x i)^2 := by
       rw [← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl
@@ -110,7 +117,7 @@ theorem check_sound {N : ℕ} (a : Certificate N) (h : check a = true)
         (a.b i : ℝ)^2 := by
     unfold upper
     push_cast
-    simp only [ReflectiveScore.rat_cast_max, Rat.cast_zero, hrow]
+    simp only [hrow]
   rw [← he] at hbnd
   exact hbnd.trans (by exact_mod_cast hcap)
 

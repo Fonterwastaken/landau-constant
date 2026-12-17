@@ -56,7 +56,7 @@ theorem derivative_Q (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
   have he : n+j+1=n+1+j := by omega
   unfold Q
   rw [derivative_X F r hr n,derivative_X F r hr (n+j),he]
-  have h1 : (((n:ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1)/r:ℝ):ℂ) := by push_cast
+  have h1 : (((n:ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1)/r:ℝ):ℂ) := by push_cast <;> rfl
   have h2 : ((((n+j:ℕ):ℂ)+1)/(r:ℂ)) = ((((n:ℝ)+1+j)/r:ℝ):ℂ) := by
     push_cast
     ring
@@ -111,7 +111,7 @@ theorem numerator (F : ℂ → ℂ) (a r M : ℝ)
   rw [derivative_Q F r hr]
   simp only [Q]
   field_simp [hr.ne',hM.ne']
-  <;> ring
+  ring
 
 end
 end Landau.WeightedEnergyForm

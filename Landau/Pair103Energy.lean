@@ -51,7 +51,7 @@ theorem actual_tail (g : ℂ → ℂ) (a : ℝ)
     have h2 : n+(k+2)+1+1=k+3+(n+1) := by omega
     unfold InversePowerEnergy.modeTerm TailSummation.diagonal TailSummation.edge
     dsimp [x,u,F]
-    rw [h1,h2]
+    rw [h2,h1]
     push_cast
     ring
   simp_rw [he]

@@ -82,7 +82,7 @@ theorem panel_bounds {N : ℕ} (a : Score N) (q : ℕ → ℚ)
 archive circle. The remaining geometric obligation is that each
 stored lower value is a lower bound at EVERY angle of its panel. -/
 theorem fourier_excludes {z : PairData} (M : PairModel z) (i : Fin 21)
-    (hs : z.InSlab i) (r K : ℝ) (hr : 0 ≤ r) (hra : r < SpectralCover.lower i)
+    (hs : z.InSlab i) (r K : ℝ) (hr : 0 ≤ r) (hra : r < SpectralReduction.lower i)
     {N : ℕ} (a : Score N) (hcheck : check a = true)
     (q : ℕ → ℚ) (hq : ∀ k < N, q k ≤ q (k+1))
     (hperiod : q N=q 0+2)
@@ -114,7 +114,7 @@ theorem fourier_excludes {z : PairData} (M : PairModel z) (i : Fin 21)
 /-- Zero-frequency scores are not Fourier scores with C=cos(0):
 they use exactly the constant weight one. -/
 theorem plain_excludes {z : PairData} (M : PairModel z) (i : Fin 21)
-    (hs : z.InSlab i) (r K : ℝ) (hr : 0 ≤ r) (hra : r < SpectralCover.lower i)
+    (hs : z.InSlab i) (r K : ℝ) (hr : 0 ≤ r) (hra : r < SpectralReduction.lower i)
     {N : ℕ} (a : Score N) (hcheck : checkWeighted a = true)
     (q : ℕ → ℚ) (hq : ∀ k < N, q k ≤ q (k+1))
     (hperiod : q N=q 0+2)

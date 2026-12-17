@@ -33,7 +33,6 @@ theorem pointwise (g : ℂ → ℂ) (a r M : ℝ)
     rw [← pow_mul,← pow_mul,Nat.mul_comm (n+1) 2]]
   have hn : (n:ℝ)+1 ≠ 0 := by positivity
   field_simp [hM.ne',hn]
-  <;> ring
 
 /-- Each power contributes precisely its Fourier numerator divided by
 the power index. This uses the same phase in the scalar and Fourier

@@ -106,7 +106,8 @@ theorem point_sound {z : PairData} (M : PairModel z) (i : Fin 21)
       have hh : (r:ℝ)^2+(p.radiusUpper:ℝ)^2-2*(r:ℝ)*(p.radiusUpper:ℝ)*(p.cosine.lower:ℝ) ≤ (p.cell.D:ℝ)^2 := by
         exact_mod_cast hround
       unfold sqDist
-      convert hh using 1 <;> ring
+      convert hh using 1
+      ring
     exact (cell_of_rep M i hs r t ‖w‖ θ p.radiusUpper p.cosine.lower hr hra
       w hw hrep rfl hB hcosR c p.cell hc hcell hroundR hDR hdmin htop).2
 

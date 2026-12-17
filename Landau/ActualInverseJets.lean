@@ -74,7 +74,7 @@ theorem covering_coefficients (F L : ℂ → ℂ)
   rw [a5] at d5
   norm_num at d1 d2 d3 d4 d5
   refine ⟨by rwa [coefficient_one],?_,?_,?_,?_,?_⟩
-  · linear_combination -d1/2
+  · exact d1
   · linear_combination -d2/3
   · linear_combination -d3/4
   · linear_combination -d4/5
@@ -169,9 +169,18 @@ theorem actual {U : Set ℂ} {M : AnalyticBridge.MetricData U}
   obtain ⟨g1,g2,g3,g4,g5,g6⟩ := inverse_formula H.F g L a ha H.diff hg
     hL.1 H.zero hg0 hH hL1 hE hi
   have l2 := SecondMoment.quadratic_cap L hL hL0 hL1
-  have l3 : ‖c L 3‖ ≤ 2893/1000 := by exact_mod_cast (ArchivedAnalyticCaps.cap3 L hL).le
-  have l4 : ‖c L 4‖ ≤ 3966/1000 := by exact_mod_cast (ArchivedAnalyticCaps.cap4 L hL).le
-  have l5 : ‖c L 5‖ ≤ 4721/1000 := by exact_mod_cast (ArchivedAnalyticCaps.cap5 L hL).le
+  have l3 : ‖c L 3‖ ≤ 2893/1000 := by
+    have h := (ArchivedAnalyticCaps.cap3 L hL).le
+    norm_num at h ⊢
+    exact h
+  have l4 : ‖c L 4‖ ≤ 3966/1000 := by
+    have h := (ArchivedAnalyticCaps.cap4 L hL).le
+    norm_num at h ⊢
+    exact h
+  have l5 : ‖c L 5‖ ≤ 4721/1000 := by
+    have h := (ArchivedAnalyticCaps.cap5 L hL).le
+    norm_num at h ⊢
+    exact h
   exact ⟨g,hg,hm,hg0,hn,hrho,g1,g2,majorants g L l2 l3 l4 l5 g3 g4 g5 g6⟩
 
 end

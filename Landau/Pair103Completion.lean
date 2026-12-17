@@ -153,7 +153,7 @@ theorem actual_cap {z : PairData} (M : PairModel z) (G : CoherentCover.GlobalDat
   · have hh (t : ℝ) : SpectralEnergy.energy PairTerminal103.K (PairTerminal103.actualRho M t) =
         e (c-t) := by
       unfold PairTerminal103.actualRho
-      rw [archive_angle,if_pos h]
+      rw [archive_angle,ite_eq_left h]
       rfl
     simp_rw [hh]
     rw [reflected e hper c]
@@ -161,7 +161,7 @@ theorem actual_cap {z : PairData} (M : PairModel z) (G : CoherentCover.GlobalDat
   · have hh (t : ℝ) : SpectralEnergy.energy PairTerminal103.K (PairTerminal103.actualRho M t) =
         e (t-c) := by
       unfold PairTerminal103.actualRho
-      rw [archive_angle,if_neg h]
+      rw [archive_angle,ite_eq_right h]
       rfl
     simp_rw [hh]
     rw [shifted e hper c]

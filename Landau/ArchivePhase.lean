@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 namespace Landau.ArchivePhase
 
 open Set Metric MeasureTheory intervalIntegral SpectralAssembly SpectralReduction
-open ArchivePolar ArchiveProbes ActualPairPanels RealFourier WeightedQuadratic
+open AnalyticBridge ArchivePolar ArchiveProbes ActualPairPanels RealFourier WeightedQuadratic
 open scoped ComplexConjugate
 noncomputable section
 
@@ -32,7 +32,6 @@ theorem mode_neg (j : ℕ) (t : ℝ) :
   rw [mode_exp,mode_exp,←Complex.exp_conj]
   congr 1
   simp [map_mul]
-  ring
 
 theorem mode_period (j : ℕ) (t : ℝ) :
     mode j (t+2*Real.pi) = mode j t := by
@@ -47,14 +46,14 @@ theorem weight_add (j : ℕ) (v : ℂ) (s t : ℝ) :
     W j v (s+t) = W j (v*mode j s) t := by
   by_cases hj : j=0
   · simp [W,hj]
-  · simp only [W,hj,if_false,mode_add,mul_assoc]
+  · simp only [W,hj,ite_false,mode_add,mul_assoc]
 
 theorem weight_reflect (j : ℕ) (v : ℂ) (s t : ℝ) :
     W j v (s-t) = W j (conj (v*mode j s)) t := by
   by_cases hj : j=0
   · simp [W,hj]
   · rw [sub_eq_add_neg,weight_add]
-    simp only [W,hj,if_false,mode_neg]
+    simp only [W,hj,ite_false,mode_neg]
     congr 1
     have hh := Complex.conj_re ((v*mode j s)*conj (mode j t))
     rw [map_mul,Complex.conj_conj] at hh
@@ -183,9 +182,14 @@ theorem real_phase (j : ℕ) (hj : 0 < j) (c s t : ℝ) :
     rw [mode_exp]
     push_cast
     rfl
-  simp only [W,show j≠0 by omega,if_false,hmode,TerminalPanels.phaseWeight]
-  simp [Complex.mul_re,Complex.mul_im,Complex.exp_ofReal_mul_I_re,
-    Complex.exp_ofReal_mul_I_im]
+  have hre : (mode j t).re = Real.cos ((j:ℝ)*t) := by
+    rw [hmode,Complex.exp_ofReal_mul_I_re]
+  have him : (mode j t).im = Real.sin ((j:ℝ)*t) := by
+    rw [hmode,Complex.exp_ofReal_mul_I_im]
+  simp only [W,show j≠0 by omega,ite_false,TerminalPanels.phaseWeight,
+    Complex.mul_re,Complex.mul_im,Complex.sub_re,Complex.sub_im,
+    Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
+    mul_zero,zero_mul,sub_zero,add_zero,mul_one,zero_add,hre,him]
   ring
 
 theorem real_phase_norm (c s : ℝ) (h : c^2+s^2=1) :

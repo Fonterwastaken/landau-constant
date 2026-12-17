@@ -33,11 +33,11 @@ theorem quadratic_bound {ι : Type*} [Fintype ι]
   have hswap : (∑ i, ∑ j, L j i) = ∑ i, ∑ j, L i j := Finset.sum_comm
   have he : (∑ i, ∑ j, (L i j + L j i)/2) = ∑ i, ∑ j, L i j := by
     calc
-      _ = ∑ i, (∑ j, L i j + L j i)/2 := by
+      _ = ∑ i, (∑ j, (L i j + L j i))/2 := by
         apply Finset.sum_congr rfl
         intro i _
         rw [Finset.sum_div]
-      _ = (∑ i, ∑ j, L i j + L j i)/2 := by rw [Finset.sum_div]
+      _ = (∑ i, ∑ j, (L i j + L j i))/2 := by rw [Finset.sum_div]
       _ = _ := by
         simp only [Finset.sum_add_distrib]
         rw [hswap]

@@ -114,3 +114,7 @@ import Landau.SecondMoment
 import Landau.ActualInverseJets
 
 import Landau.FourierTailInputs
+
+import Landau.PowerMajorants
+import Landau.Pair103Scalar
+import Landau.Pair103Energy

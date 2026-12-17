@@ -61,7 +61,7 @@ theorem power_sum (g : ℂ → ℂ) (a : ℝ)
       (1-((k:ℝ)+1)*((k:ℝ)+1+1)/22)*
         crossTerm 1 v (X F (9/10) (k+1)) (X F (9/10) (k+2)) = _
     rw [hX,hX0]
-    simp only [crossTerm,map_zero,mul_zero,Complex.zero_re,if_t_t,add_zero,norm_pow]
+    rw [show crossTerm 1 v ((9/20:ℂ)^(k+1)) 0 = 0 by simp [crossTerm],mul_zero,add_zero,norm_pow]
     have hc : ‖(9/20:ℂ)‖ = 9/20 := by
       norm_num [norm_div]
     rw [hc,←pow_mul, Nat.mul_comm (k+1) 2,pow_mul]

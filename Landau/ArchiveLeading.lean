@@ -42,18 +42,20 @@ theorem power_split (g : ℂ → ℂ) (a r M : ℝ)
   have hz (n : ℕ) (hn : n < k+1) : X F r n = 0 := by
     have h := PowerMajorants.below g hgA g0 k n hn
     change c F n = 0 at h
-    unfold X
+    change (r:ℂ)^n * c F n = 0
     rw [h,mul_zero]
   obtain ⟨hl,hn⟩ := PowerMajorants.leading g hgA g0 hg1 hg2 k
   change c F (k+1) = _ at hl
   change c F (k+2) = 0 at hn
   have hX : X F r (k+1) = (t:ℂ) := by
-    unfold X
+    change (r:ℂ)^(k+1)*c F (k+1) = (t:ℂ)
     rw [hl,←mul_pow]
     simp only [t,Complex.ofReal_pow,Complex.ofReal_div,Complex.ofReal_ofNat]
     congr 1
     ring
-  have hX0 : X F r (k+2) = 0 := by unfold X; rw [hn,mul_zero]
+  have hX0 : X F r (k+2) = 0 := by
+    change (r:ℂ)^(k+2)*c F (k+2) = 0
+    rw [hn,mul_zero]
   have ht : 0 ≤ t := by dsimp [t]; positivity
   have htsq : t^2 = (r^2/4)^(k+1) := by
     dsimp [t]
@@ -69,7 +71,7 @@ theorem power_split (g : ℂ → ℂ) (a r M : ℝ)
       change c F (k+1+j) = _ at hgap
       let q : ℝ := 2*((k:ℝ)+1)*r^j*t
       have hY : X F r (k+1+j) = (q:ℂ)*c g (j+1) := by
-        unfold X
+        change (r:ℂ)^(k+1+j)*c F (k+1+j) = (q:ℂ)*c g (j+1)
         rw [hgap]
         dsimp [q,t]
         push_cast
@@ -78,7 +80,6 @@ theorem power_split (g : ℂ → ℂ) (a r M : ℝ)
         ring
       have hp : crossTerm j v 1 (c g (j+1)) = projection g j v := by
         simp [crossTerm,projection,h,show j≠0 by omega,Complex.mul_re]
-        ring
       calc
         _ = crossTerm j v ((t:ℂ)*1) ((q:ℂ)*c g (j+1)) := by rw [hX,hY,mul_one]
         _ = _ := by rw [cross_scale,hp]; dsimp [q]; ring
@@ -88,7 +89,7 @@ theorem power_split (g : ℂ → ℂ) (a r M : ℝ)
       · simp [crossTerm,projection,hX0]
   have hzero (n : ℕ) (hn : n < k) : f n = 0 := by
     have hx := hz (n+1) (by omega)
-    simp [f,F,InversePowerEnergy.modeTerm,show X (InversePowerEnergy.power g k) r (n+1)=0 from hx,crossTerm]
+    simp [f,InversePowerEnergy.modeTerm,show X (InversePowerEnergy.power g k) r (n+1)=0 from hx,crossTerm]
   have hnext : f (k+1)=0 := by
     change (1-(((k+1:ℕ):ℝ)+1)^2/M)*‖X F r (k+2)‖^2+
       (1-(((k+1:ℕ):ℝ)+1)*(((k+1:ℕ):ℝ)+1+j)/M)*
@@ -125,7 +126,6 @@ theorem leading_sum (g : ℂ → ℂ) (r M : ℝ) (j : ℕ) (v : ℂ)
   funext k
   unfold lead
   field_simp [show (k:ℝ)+1 ≠ 0 by positivity]
-  ring
 
 end
 end Landau.ArchiveLeading

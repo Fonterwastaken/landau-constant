@@ -53,8 +53,7 @@ hypothesis of the verified Young edge transfer for every unit phase. -/
 theorem projection (j : ℕ) (v x y : ℂ) (hv : ‖v‖ ≤ 1) :
     |crossTerm j v x y| ≤ ‖x‖*‖y‖ := by
   by_cases hj : j=0
-  · simp [crossTerm,hj]
-    positivity
+  · simpa [crossTerm,hj] using mul_nonneg (norm_nonneg x) (norm_nonneg y)
   · simp only [crossTerm,hj,ite_false]
     calc
       _ ≤ ‖v*x*conj y‖ := Complex.abs_re_le_norm _
@@ -109,6 +108,7 @@ theorem edge_summable (k j : ℕ) (M : ℝ) (x u : ℕ → ℝ)
   have h4 := div_le_div_of_nonneg_right h3 hM.le
   rw [Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _),TailSummation.edge,
     Real.norm_eq_abs,abs_mul]
+  rw [show k+n+j=k+(n+j) by omega]
   change |1-a*b/M|*|u n| ≤
     (1/2)*((x n)^2+(x (n+j))^2)+(1/(2*M))*((a*x n)^2+(b*x (n+j))^2)
   calc
@@ -118,6 +118,115 @@ theorem edge_summable (k j : ℕ) (M : ℝ) (x u : ℕ → ℝ)
     _ ≤ ((x n)^2+(x (n+j))^2)/2+
         (((a*x n)^2+(b*x (n+j))^2)/2)/M := add_le_add h1 h4
     _ = _ := by ring
+
+/-- Left endpoint of the high-edge Young transfer is controlled by
+the unweighted and degree-weighted squares of that very endpoint. -/
+theorem left_summable (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
+    (hk : 0 < k) (hM : 0 < M) (h0 : Summable (fun n => (x n)^2))
+    (h2 : Summable (fun n : ℕ => (((k+n:ℕ):ℝ)*x n)^2)) :
+    Summable (fun n => ‖TailSummation.leftTerm k j M x n‖) := by
+  have h := (h0.mul_left (1/2:ℝ)).add (h2.mul_left (1/(2*M)))
+  apply h.of_norm_bounded
+  intro n
+  let a : ℝ := ((k+n:ℕ):ℝ)
+  let b : ℝ := ((k+n+j:ℕ):ℝ)
+  have ha : 0 < a := by
+    dsimp [a]
+    exact_mod_cast (show 0 < k+n by omega)
+  have hab : a ≤ b := by
+    dsimp [a,b]
+    exact_mod_cast (show k+n ≤ k+n+j by omega)
+  have hb : 0 < b := ha.trans_le hab
+  have hp : 0 ≤ a*b/M := div_nonneg (mul_nonneg ha.le hb.le) hM.le
+  have hc : |a*b/M-1| ≤ 1+a*b/M := abs_le.mpr ⟨by linarith,by linarith⟩
+  have hsmall : a/(2*b) ≤ 1/2 := (div_le_iff₀ (by positivity)).2 (by linarith)
+  rw [Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _),TailSummation.leftTerm,
+    TailSummation.leftCoeff,Real.norm_eq_abs]
+  change |(a*b/M-1)*a/(2*b)*(x n)^2| ≤
+    (1/2)*(x n)^2+(1/(2*M))*(a*x n)^2
+  rw [abs_mul,abs_of_nonneg (sq_nonneg _),abs_div,abs_mul,
+    abs_of_nonneg ha.le,abs_of_nonneg (by positivity : 0 ≤ 2*b)]
+  calc
+    _ ≤ (1+a*b/M)*a/(2*b)*(x n)^2 := by
+      exact mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hc ha.le) (by positivity))
+        (sq_nonneg _)
+    _ = (a/(2*b)+a^2/(2*M))*(x n)^2 := by
+      field_simp [hM.ne',hb.ne'] <;> ring
+    _ ≤ (1/2+a^2/(2*M))*(x n)^2 :=
+      mul_le_mul_of_nonneg_right (add_le_add_right hsmall _) (sq_nonneg _)
+    _ = _ := by ring
+
+/-- Right endpoint of the high-edge transfer. Positive starting
+degree is essential; the factor b/a is bounded by b² for a,b>=1. -/
+theorem right_summable (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
+    (hk : 0 < k) (hM : 0 < M)
+    (h2 : Summable (fun n : ℕ => (((k+n:ℕ):ℝ)*x n)^2)) :
+    Summable (fun n => ‖TailSummation.rightTerm k j M x n‖) := by
+  have hs := (summable_nat_add_iff j).2 h2
+  have h := hs.mul_left (1/2+1/(2*M))
+  apply h.of_norm_bounded
+  intro n
+  let a : ℝ := ((k+n:ℕ):ℝ)
+  let b : ℝ := ((k+n+j:ℕ):ℝ)
+  have ha : 1 ≤ a := by
+    dsimp [a]
+    exact_mod_cast (show 1 ≤ k+n by omega)
+  have hab : a ≤ b := by
+    dsimp [a,b]
+    exact_mod_cast (show k+n ≤ k+n+j by omega)
+  have hb : 1 ≤ b := ha.trans hab
+  have ha0 : 0 < a := by linarith
+  have hb0 : 0 < b := by linarith
+  have hp : 0 ≤ a*b/M := div_nonneg (mul_nonneg ha0.le hb0.le) hM.le
+  have hc : |a*b/M-1| ≤ 1+a*b/M := abs_le.mpr ⟨by linarith,by linarith⟩
+  have hsmall : b/(2*a) ≤ b^2/2 := by
+    calc
+      _ ≤ b/2 := (div_le_iff₀ (by positivity)).2 (by
+        nlinarith [mul_nonneg (sub_nonneg.mpr ha) hb0.le])
+      _ ≤ _ := by nlinarith [mul_nonneg (sub_nonneg.mpr hb) hb0.le]
+  rw [Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _),TailSummation.rightTerm,
+    TailSummation.rightCoeff,Real.norm_eq_abs]
+  rw [show k+(n+j)=k+n+j by omega]
+  change |(a*b/M-1)*b/(2*a)*(x (n+j))^2| ≤
+    (1/2+1/(2*M))*(b*x (n+j))^2
+  rw [abs_mul,abs_of_nonneg (sq_nonneg _),abs_div,abs_mul,
+    abs_of_nonneg hb0.le,abs_of_nonneg (by positivity : 0 ≤ 2*a)]
+  calc
+    _ ≤ (1+a*b/M)*b/(2*a)*(x (n+j))^2 := by
+      exact mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hc hb0.le) (by positivity))
+        (sq_nonneg _)
+    _ = (b/(2*a)+b^2/(2*M))*(x (n+j))^2 := by
+      field_simp [hM.ne',ha0.ne'] <;> ring
+    _ ≤ (b^2/2+b^2/(2*M))*(x (n+j))^2 :=
+      mul_le_mul_of_nonneg_right (add_le_add_right hsmall _) (sq_nonneg _)
+    _ = _ := by ring
+
+/-- Instantiate all four summability hypotheses in R133 with the
+actual Fourier coefficients. No unproved tail premise remains in
+this reduction to the finite low-mode sum. -/
+theorem actual_remainder (F : ℂ → ℂ) (a r M : ℝ)
+    (hr : 0 < r) (hra : r < a) (hF : DifferentiableOn ℂ F (ball 0 a))
+    (k j : ℕ) (hk : 0 < k) (hj : j ≤ 3) (hM : 0 < M) (hM28 : M ≤ 28)
+    (v : ℂ) (hv : ‖v‖ ≤ 1) :
+    let x := fun n => ‖X F r (k+n)‖
+    let u := fun n => crossTerm j v (X F r (k+n)) (X F r (k+(n+j)))
+    (∑' n, (TailSummation.diagonal k M x n+TailSummation.edge k j M u n)) ≤
+      ∑ n ∈ Finset.range (7-k),
+        (TailSummation.diagonal k M x n+MixedTail.low k j (TailSummation.edge k j M u) n+
+          MixedTail.high k j (TailSummation.leftTerm k j M x) n) := by
+  let x := fun n => ‖X F r (k+n)‖
+  let u := fun n => crossTerm j v (X F r (k+n)) (X F r (k+(n+j)))
+  obtain ⟨h0,h2⟩ := shifted F a r hr hra hF k hk
+  have hx : ∀ n, 0 ≤ x n := fun n => norm_nonneg _
+  have hu : ∀ n, |u n| ≤ x n*x (n+j) :=
+    fun n => projection j v _ _ hv
+  exact MixedTail.finite_remainder k j M x u hj hM hM28 hx hu
+    (diagonal_summable k M x hM h0 h2)
+    (edge_summable k j M x u hM hx hu h0 h2)
+    (left_summable k j M x hk hM h0 h2)
+    (right_summable k j M x hk hM h2)
 
 end
 end Landau.FourierTailInputs

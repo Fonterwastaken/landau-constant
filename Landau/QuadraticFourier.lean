@@ -50,7 +50,8 @@ theorem absolute (F : ℂ → ℂ) (a r : ℝ)
     Complex.norm_real,Real.norm_eq_abs,abs_of_pos hr]
   calc
     _ ≤ r^n*(B/s^n) := mul_le_mul_of_nonneg_left hcoef (pow_nonneg hr.le _)
-    _ = _ := by rw [div_pow]; ring
+    _ = B*(r^n/s^n) := by ring
+    _ = B*(r/s)^n := by rw [div_pow]
 
 theorem series (F : ℂ → ℂ) (a r : ℝ)
     (hr : 0 < r) (hra : r < a) (hF : DifferentiableOn ℂ F (ball 0 a)) (t : ℝ) :
@@ -113,7 +114,7 @@ theorem correlation (F : ℂ → ℂ) (a r : ℝ)
         rw [uIoc_of_le hpi] at ht
         have htc : t ∈ Icc 0 (2*Real.pi) := ⟨ht.1.le,ht.2⟩
         dsimp only [f]
-        rw [norm_mul,norm_mul,mode_norm,mul_one,norm_star]
+        rw [norm_mul,norm_mul,mode_norm,mul_one,Complex.norm_conj]
         exact mul_le_mul_of_nonneg_left (hw htc) (norm_nonneg _))
     · exact ae_of_all _ (fun _ _ => hS.mul_right B)
     · exact continuous_const.intervalIntegrable _ _

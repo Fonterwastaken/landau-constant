@@ -155,7 +155,7 @@ theorem left_summable (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
         (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hc ha.le) (by positivity))
         (sq_nonneg _)
     _ = (a/(2*b)+a^2/(2*M))*(x n)^2 := by
-      field_simp [hM.ne',hb.ne'] <;> ring
+      field_simp [hM.ne',hb.ne']
     _ ≤ (1/2+a^2/(2*M))*(x n)^2 :=
       mul_le_mul_of_nonneg_right (by linarith only [hsmall]) (sq_nonneg _)
     _ = _ := by ring
@@ -202,7 +202,7 @@ theorem right_summable (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
         (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hc hb0.le) (by positivity))
         (sq_nonneg _)
     _ = (b/(2*a)+b^2/(2*M))*(x (n+j))^2 := by
-      field_simp [hM.ne',ha0.ne'] <;> ring
+      field_simp [hM.ne',ha0.ne']
     _ ≤ (b^2/2+b^2/(2*M))*(x (n+j))^2 :=
       mul_le_mul_of_nonneg_right (by linarith only [hsmall]) (sq_nonneg _)
     _ = _ := by ring

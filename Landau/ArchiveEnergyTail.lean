@@ -52,8 +52,8 @@ theorem low_bound (k j : ℕ) (M : ℝ) (x u : ℕ → ℝ)
   · simp [MixedTail.low,TailSummation.edge,hj,hz hj n]
   · by_cases h : 7 ≤ k+n+j
     · simp [MixedTail.low,h,not_lt.mpr h]
-    · simp only [MixedTail.low,h,if_false,hj,ne_eq,not_false_eq_true,
-        not_le.mp h,true_and,if_true]
+    · simp only [MixedTail.low,h,ite_false,hj,ne_eq,not_false_eq_true,
+        not_le.mp h,true_and,ite_true]
       unfold TailSummation.edge edgeWeight
       calc
         _ ≤ |(1-((k+n:ℕ):ℝ)*((k+n+j:ℕ):ℝ)/M)*u n| := le_abs_self _

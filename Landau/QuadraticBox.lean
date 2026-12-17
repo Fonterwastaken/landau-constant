@@ -191,7 +191,7 @@ theorem actual_symm (k j M : ℕ) (i l : Fin (5-k)) :
   · subst l
     rfl
   · have h' : l ≠ i := Ne.symm h
-    simp [actualMatrix,h,h',max_comm,min_comm,edge,mul_comm,mul_left_comm,mul_assoc]
+    simp [actualMatrix,h,h',max_comm,min_comm,edge,mul_comm]
 
 theorem actual_offdiag (k j M : ℕ) (i l : Fin (5-k)) (h : i ≠ l) :
     0 ≤ actualMatrix k j M i l := by

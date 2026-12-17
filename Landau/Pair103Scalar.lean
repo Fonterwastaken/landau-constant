@@ -84,16 +84,25 @@ theorem remainder2 (x4 x5 x6 u4 u5 : ℝ)
 M=22, j=1. The input magnitudes are the archive polynomial coefficients. -/
 theorem remainder3 (x5 x6 u5 : ℝ)
     (h5 : 0 ≤ x5) (b5 : x5 ≤ 59049/3200000)
-    (h6 : 0 ≤ x6) (b6 : x6 ≤ 4612376439/256000000000)
+    (_h6 : 0 ≤ x6) (_b6 : x6 ≤ 4612376439/256000000000)
     (e5 : |u5| ≤ x5*x6) :
     (1-25/22)*x5^2+(1-30/22)*u5 +
       (1-36/22)*x6^2+(42/22-1)*6/(2*7)*x6^2 ≤ 63149152286511/4505600000000000000000 := by
   have E5 := signed_edge (1-30/22) (59049/3200000) (4612376439/256000000000) x5 x6 u5
     (by norm_num) (by norm_num) e5
   have R5 := scalar_row (18111/440000) x5 (59049/3200000) h5 b5
-  have R6 := scalar_row (-364109/6014547) x6 (4612376439/256000000000) h6 b6
-  norm_num at E5 R5 R6 ⊢
-  nlinarith only [E5,R5,R6, sq_nonneg x6]
+  have hnonpos : ((-19/77:ℝ)+(2/11)*(80000/78111))*x6^2 ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg (by norm_num) (sq_nonneg _)
+  calc
+    _ ≤ (18111/440000)*x5^2+((-19/77)+(2/11)*(80000/78111))*x6^2 := by
+      calc
+        _ ≤ (1-25/22)*x5^2+(2/11)*((78111/80000)*x5^2+(80000/78111)*x6^2) +
+              (1-36/22)*x6^2+(42/22-1)*6/(2*7)*x6^2 := by
+          have h := E5
+          norm_num at h
+          linarith only [h]
+        _ = _ := by ring
+    _ ≤ _ := by linarith only [R5,hnonpos]
 
 /-- Exact finite remainder bound for inverse power 4, at r=9/10,
 M=22, j=1. The input magnitudes are the archive polynomial coefficients. -/

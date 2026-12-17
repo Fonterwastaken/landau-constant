@@ -129,27 +129,64 @@ def audit(rows):
         data.append(dict(r=rs,M=M,witnesses=witnesses))
     return margins,data
 
-def main():
+def replay(rows,data):
+    """Independent data-only replay. This function never calls the search."""
+    require(len(rows)==len(data)==5,"channel count")
+    margins=[]
+    for (rs,M,caps),ch in zip(rows,data,strict=True):
+        require(ch["r"]==rs and ch["M"]==M,"channel identity")
+        r=Q(rs); E=[Q(0)]*4
+        require(len(ch["witnesses"])==16,"all sixteen forms")
+        for (k,j,C,b),w in zip(forms(r,M),ch["witnesses"],strict=True):
+            require(w["k"]==k and w["j"]==j,"form identity")
+            v=list(map(Q,w["weights"]))
+            bound=check_young(C,b,v)
+            require(bound==Q(w["upper"]),"forged finite upper")
+            E[j]+=bound/k
+        for j in range(4):
+            margin=Q(caps[j])-cap_bound(r,M,E,j)
+            require(margin>=0,("archive cap exceeded",rs,M,j))
+            margins.append(margin)
+    return margins
+
+def archive():
     raw=(PACKAGE/"GLOBAL.json").read_bytes()
     require(hashlib.sha256(raw).hexdigest()==PIN,"manifest hash")
-    manifest=json.loads(raw); all_margins=[]; data=[]
+    manifest=json.loads(raw)
     for i in range(7,21):
         row=manifest["slabs"][i]
         require(row["slab"]==i,"slab order")
         raw=(PACKAGE/f"slab-{i}"/"cover.json").read_bytes()
         require(hashlib.sha256(raw).hexdigest()==row["cover_sha256"],"cover hash")
-        margins,witnesses=audit(json.loads(raw)["energy_bounds"])
+        yield i,json.loads(raw)["energy_bounds"]
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--output",type=Path)
+    parser.add_argument("--verify",type=Path)
+    args=parser.parse_args()
+    require(not (args.output and args.verify),"choose generation or replay")
+    all_margins=[]; data=[]
+    source=json.loads(args.verify.read_text()) if args.verify else None
+    if source is not None:
+        require(len(source)==14,"all slabs")
+    for i,rows in archive():
+        if source is None:
+            margins,witnesses=audit(rows)
+            checked=replay(rows,witnesses)
+            require(checked==margins,"generation and replay disagree")
+            data.append(dict(slab=i,channels=witnesses))
+        else:
+            entry=source[i-7]
+            require(entry["slab"]==i,"slab identity")
+            margins=replay(rows,entry["channels"])
         all_margins.extend(margins)
-        data.append(dict(slab=i,channels=witnesses))
         print(f"SLAB {i}: {len(margins)}/20 exact caps PASS")
     require(len(all_margins)==280,"all caps")
     require(min(all_margins)>Q(1,10**16),"positive minimum")
     print("R163: 280/280 exact caps PASS; 1120 finite forms")
     print("Minimum margin > 10^-16. Analytic soundness remains separate.")
-    import argparse
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--output",type=Path)
-    args=parser.parse_args()
     if args.output:
         args.output.write_text(json.dumps(data,separators=(",",":"))+"\n")
 

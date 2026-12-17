@@ -37,12 +37,12 @@ jobs:
       - name: Audit integrated conditional proof (not a release gate)
         run: |
           set -euo pipefail
-          printf '%s\n' 'import Landau.ReleaseReduction' 'import Landau.TailSummation' 'import Landau.WeightedEnergyForm' 'import Landau.InversePowerEnergy' '#print axioms Landau.InversePowerEnergy.nested' '#print axioms Landau.WeightedEnergyForm.numerator' '#print axioms Landau.WeightedQuadratic.weighted' '#print axioms Landau.ReleaseReduction.conditional_0526' '#print axioms Landau.ReleaseReduction.log_caps' '#print axioms Landau.TailSummation.tail_nonpositive' > AuditR99.lean
+          printf '%s\n' 'import Landau.ReleaseReduction' 'import Landau.TailSummation' 'import Landau.WeightedEnergyForm' 'import Landau.InversePowerEnergy' 'import Landau.ActualInverseJets' '#print axioms Landau.SecondMoment.quadratic_cap' '#print axioms Landau.ActualInverseJets.actual' '#print axioms Landau.InversePowerEnergy.nested' '#print axioms Landau.WeightedEnergyForm.numerator' '#print axioms Landau.WeightedQuadratic.weighted' '#print axioms Landau.ReleaseReduction.conditional_0526' '#print axioms Landau.ReleaseReduction.log_caps' '#print axioms Landau.TailSummation.tail_nonpositive' > AuditR99.lean
           lake env lean -DwarningAsError=true AuditR99.lean | tee axioms.log
           python3 - <<'PY'
           import re
           s=open('axioms.log').read()
-          for n in ('ReleaseReduction.conditional_0526','ReleaseReduction.log_caps','TailSummation.tail_nonpositive','WeightedEnergyForm.numerator','WeightedQuadratic.weighted','InversePowerEnergy.nested'):
+          for n in ('ReleaseReduction.conditional_0526','ReleaseReduction.log_caps','TailSummation.tail_nonpositive','WeightedEnergyForm.numerator','WeightedQuadratic.weighted','InversePowerEnergy.nested','SecondMoment.quadratic_cap','ActualInverseJets.actual'):
               m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m is not None, n
               assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]

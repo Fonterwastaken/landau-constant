@@ -42,7 +42,7 @@ theorem power_integral (g : ℂ → ℂ) (a r M : ℝ)
     (hr : 0 < r) (hra : r < a) (hM : 0 < M)
     (hg : DifferentiableOn ℂ g (ball 0 a)) (hg0 : g 0 = 0)
     (j : ℕ) (v : ℂ) (n : ℕ) :
-    HasSum (fun m => (2*Real.pi/((n:ℝ)+1))*modeTerm g r M j v n m)
+    HasSum (fun m : ℕ => (2*Real.pi/((n:ℝ)+1))*modeTerm g r M j v n m)
       (∫ t in (0:ℝ)..2*Real.pi,
         EnergyIntegration.term (r^2/(4*M)) (‖g (circleMap 0 r t)‖^2)
           ‖deriv g (circleMap 0 r t)‖ n*WeightedQuadratic.W j v t) := by
@@ -77,7 +77,7 @@ theorem nested (g : ℂ → ℂ) (a r M : ℝ)
     (hm : MapsTo g (ball 0 a) (ball 0 1)) (hg0 : g 0 = 0)
     (hn : ∀ w ∈ ball (0:ℂ) a, deriv g w ≠ 0)
     (j : ℕ) (v : ℂ) :
-    HasSum (fun n => ∑' m, (2*Real.pi/((n:ℝ)+1))*modeTerm g r M j v n m)
+    HasSum (fun n : ℕ => ∑' m : ℕ, (2*Real.pi/((n:ℝ)+1))*modeTerm g r M j v n m)
       (∫ t in (0:ℝ)..2*Real.pi,
         (SpectralEnergy.energy (r^2/(4*M))
           (2*‖deriv g (circleMap 0 r t)‖/(1-‖g (circleMap 0 r t)‖^2))-

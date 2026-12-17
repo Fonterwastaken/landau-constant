@@ -1,0 +1,49 @@
+name: R147 integrated Lean 4.35 dependency verification
+on:
+  push:
+    branches: [r147-integrated-435]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  uniformization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - name: Verify actual dependency revisions
+        run: |
+          test "$(git -C .lake/packages/jordan_pick rev-parse HEAD)" = 7905cd4c75038b823a8204e5474996905dd50800
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 074063781836922cb02701cd12943c9f51731afa
+          test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
+      - run: lake exe cache get
+      - run: python3 scripts/port_uniformization_435.py
+      - run: lake build Landau
+      - name: Audit integrated conditional proof (not a release gate)
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'import Landau.ReleaseReduction' 'import Landau.TailSummation' '#print axioms Landau.ReleaseReduction.conditional_0526' '#print axioms Landau.ReleaseReduction.log_caps' '#print axioms Landau.TailSummation.tail_nonpositive' > AuditR99.lean
+          lake env lean -DwarningAsError=true AuditR99.lean | tee axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('axioms.log').read()
+          for n in ('ReleaseReduction.conditional_0526','ReleaseReduction.log_caps','TailSummation.tail_nonpositive'):
+              m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None, n
+              assert set(x.strip() for x in m[1].split(',')) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY

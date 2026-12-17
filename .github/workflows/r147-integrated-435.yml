@@ -27,6 +27,13 @@ jobs:
       - run: python3 research/r152_pair103_cap.py
       - run: python3 research/r161_slab20_young_caps.py
       - run: python3 research/r163_positive_young_caps.py --output /tmp/r163-young-witnesses.json
+      - run: python3 research/r163_positive_young_caps.py --verify /tmp/r163-young-witnesses.json
+      - name: Archive independently replayed Young witnesses
+        uses: actions/upload-artifact@v4
+        with:
+          name: r163-young-witnesses
+          path: /tmp/r163-young-witnesses.json
+          if-no-files-found: error
       - name: Install elan
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none

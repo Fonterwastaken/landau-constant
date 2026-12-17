@@ -57,6 +57,16 @@ def geometry(box,rad,lo,hi,r,cos):
     d=rad*rad+rr*rr-(2*rad*rr*cs)//CS
     idx=np.clip((d*DS+RS**2-1)//RS**2,0,DS)
     return idx,cs
+def angle_receipt(t,lo,hi,co,cos):
+    # All tick endpoints are exact rational multiples of 2*pi/T.
+    # A common period must enclose the ENTIRE difference interval.
+    if co==-CS:
+        return [0,0]
+    a=t-hi;b=t+1-lo;m=(a+T//2)//T
+    A=max(abs(a-m*T),abs(b-m*T))
+    req(0<=A<=T//2 and -A<=a-m*T<=b-m*T<=A,('angle interval',t,lo,hi))
+    req(co<=int(cos[A]),('cos receipt',t,lo,hi,co,A))
+    return [A,m]
 def radii(box):
     hl,hh,dl,dh=box;dl=Q(dl,RS);dh=Q(dh,RS)
     p=min(A1+2*dh,R+KAP*dh*(1-dh/R)+dh)
@@ -95,7 +105,9 @@ def audit(records,rows,grid,tables,original=None):
                     positive+=1
                     B=Q(rad,RS);cl=Q(co,CS)
                     req(r*r+B*B-2*r*B*cl<=cert['D']**2,('distance',i,t,idx))
-                receipt.append([side,idx,co,key])
+                lo,hi=(-hh,-hl) if side==0 else (T//2+hl,T//2+hh)
+                A,m=angle_receipt(t,lo,hi,co,cos) if val else (0,0)
+                receipt.append([side,idx,co,key,A,m])
             data.append(dict(index=i,box=box,channel=k,score=s,radii=[pr,qr],panels=receipt))
             print('PAIR',i,'channel',k,'frequency',s['j'],'4096 panel receipts PASS',flush=True)
             break

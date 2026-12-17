@@ -56,7 +56,9 @@ theorem weight_reflect (j : ℕ) (v : ℂ) (s t : ℝ) :
   · rw [sub_eq_add_neg,weight_add]
     simp only [W,hj,if_false,mode_neg]
     congr 1
-    rw [← Complex.conj_re ((v*mode j s)*conj (mode j t)),map_mul,Complex.conj_conj]
+    have hh := Complex.conj_re ((v*mode j s)*conj (mode j t))
+    rw [map_mul,Complex.conj_conj] at hh
+    exact hh.symm
 
 theorem weight_period (j : ℕ) (v : ℂ) :
     Function.Periodic (W j v) (2*Real.pi) := by

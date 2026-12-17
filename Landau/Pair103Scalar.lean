@@ -104,8 +104,10 @@ theorem remainder3 (x5 x6 u5 : ℝ)
         _ = _ := by ring
     _ ≤ _ := by
       have hR : (18111/440000:ℝ)*x5^2 ≤ 63149152286511/4505600000000000000000 := by
-        norm_num at R5
-        exact R5
+        rw [max_eq_left (by norm_num : (0:ℝ) ≤ 18111/440000)] at R5
+        calc
+          _ ≤ (18111/440000:ℝ)*(59049/3200000)^2 := R5
+          _ = _ := by norm_num
       calc
         _ ≤ 63149152286511/4505600000000000000000 + 0 := add_le_add hR hnonpos
         _ = _ := add_zero _

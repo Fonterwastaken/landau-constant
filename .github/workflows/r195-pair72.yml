@@ -1,0 +1,66 @@
+name: R195 end-to-end pair72 canary
+on:
+  push:
+    branches: [r195-pair72-end-to-end]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r195-pair72-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  uniformization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Fetch exact commit
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then format=sha256; fi
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 scripts/audit_lean.py
+      - run: python3 research/r163_positive_young_caps.py --output /tmp/r163-young-witnesses.json
+      - run: python3 research/r163_positive_young_caps.py --verify /tmp/r163-young-witnesses.json
+      - run: python3 -m pip install numpy
+      - run: python3 research/r188_coarse_pair_receipts.py --output /tmp/r188-pair.json
+      - run: python3 research/r195_integrate_pair72.py /tmp/r163-young-witnesses.json /tmp/r188-pair.json /tmp/r195/Pair72.lean
+      - name: Archive independently replayed Young witnesses
+        uses: actions/upload-artifact@v4
+        with:
+          name: r163-young-witnesses
+          path: |
+            /tmp/r163-young-witnesses.json
+            /tmp/r188-pair.json
+            /tmp/r195/Pair72.lean
+          if-no-files-found: error
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update
+      - name: Verify actual dependency revisions
+        run: |
+          test "$(git -C .lake/packages/jordan_pick rev-parse HEAD)" = 7905cd4c75038b823a8204e5474996905dd50800
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 074063781836922cb02701cd12943c9f51731afa
+          test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
+      - run: lake exe cache get
+      - run: python3 scripts/port_uniformization_435.py
+      - run: lake build Landau.ModelEnergyCap Landau.ArchivePairLeaf Landau.Archive0526.Slab20
+      - name: Check integrated actual terminal 72 and audit axioms
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true /tmp/r195/Pair72.lean | tee /tmp/r195-axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r195-axioms.log').read()
+          for name in ('Landau.R195.pair72_exclusion','Landau.R189.Pair72.conditional_exclusion','Landau.GeneratedYoung.Slab20.ordinary_0_1_metric'):
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m is not None,name
+              assert set(x.strip() for x in m[1].split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'},m[1]
+          print('R195 actual pair72 exclusion kernel PASS, not the global release gate')
+          PY

@@ -24,7 +24,7 @@ def mat(xs):
     return "![" + ", ".join(vec(x) for x in xs) + "]"
 
 
-def generate(slab,rows,data,out):
+def generate(slab,rows,data,out,selected=None):
     replay(rows,data)
     lines=["import Landau.ModelEnergyCap",
            "import Mathlib.Analysis.Real.Pi.Bounds",
@@ -42,6 +42,8 @@ def generate(slab,rows,data,out):
         upper_by_j=[[] for _ in range(4)]
         for (k,j,C,b),w in zip(forms(r,M),record["witnesses"],strict=True):
             require(w["k"]==k and w["j"]==j,"form identity")
+            if selected is not None and (ch,j)!=selected:
+                continue
             v=list(map(Q,w["weights"]))
             upper=check_young(C,b,v)
             upper_by_j[j].append(upper)
@@ -75,6 +77,8 @@ def generate(slab,rows,data,out):
                 ""]
             count+=1
         for j in range(4):
+            if selected is not None and (ch,j)!=selected:
+                continue
             B=upper_by_j[j]
             require(len(B)==4,"four finite powers")
             E=[Q(0)]*4
@@ -127,9 +131,9 @@ def generate(slab,rows,data,out):
                 f"#print axioms {name}_metric",
                 ""]
             cap_count+=1
-    require(cap_count==20,"all 20 ordinary caps per slab")
+    require(cap_count==(1 if selected is not None else 20),"selected ordinary caps")
     lines += ["end", f"end Landau.GeneratedYoung.Slab{slab:02}"]
-    require(count==80,"all 80 forms per slab")
+    require(count==(4 if selected is not None else 80),"selected finite forms")
     (out/f"Slab{slab:02}.lean").write_text("\n".join(lines)+"\n")
     return count
 

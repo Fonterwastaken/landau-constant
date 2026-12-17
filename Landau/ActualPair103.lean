@@ -360,7 +360,7 @@ theorem analytic_cap_upper : analyticCap ≤ 7/5 := by
     norm_num [logHi,logLo,zeta,Finset.sum_range_succ,K,oldRem,oldRow,r,c3,c4,c5,c6]
   have hbase : -Real.log (319/400)-K*(((319/400:ℝ)⁻¹)^2-1)+oldRem ≤ 49/220 := by linarith
   have hp : Real.pi ≤ 22/7 := by
-    first | exact Real.pi_lt_22_div_7.le | linarith [Real.pi_lt_d4]
+    linarith [Real.pi_lt_d4]
   unfold analyticCap
   calc
     _ ≤ 2*Real.pi*(49/220) := mul_le_mul_of_nonneg_left hbase (by positivity)

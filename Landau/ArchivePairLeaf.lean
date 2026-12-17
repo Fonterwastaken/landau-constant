@@ -41,7 +41,7 @@ theorem minorant {z : PairData} (M : PairModel z) (i : Fin 21)
       ((max (P k').cell.v (Q k').cell.v : ℚ):ℝ) := by exact_mod_cast hv k'
   rw [ReflectiveScore.rat_cast_max] at hvR
   change vals a k ≤ _
-  rw [vals,dif_pos hk]
+  rw [vals,dite_eq_left hk]
   exact hvR.trans hp
 
 /-- A fully checked pair-only leaf consumes a single ordinary analytic

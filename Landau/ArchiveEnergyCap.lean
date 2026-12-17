@@ -70,7 +70,7 @@ theorem weight_integral (j : ℕ) (hj : j ≤ 3) (v : ℂ) :
       simpa [hz] using hm
     have hc : Continuous (fun t => (v*RealFourier.mode j t).re) :=
       Complex.continuous_re.comp (continuous_const.mul (RealFourier.mode_continuous j))
-    simp only [WeightedQuadratic.W,h0,if_false]
+    simp only [WeightedQuadratic.W,h0,ite_false]
     rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable _ _)
       (hc.intervalIntegrable _ _),hzero]
     simp
@@ -103,7 +103,7 @@ theorem cross_bound (g : ℂ → ℂ) (r M : ℝ) (hr : 0 < r)
     r^j*((j:ℝ)+1+2*LeadingEnergy.S (r^2/4) M j)*ArchiveLeading.projection g j v ≤
       crossCap r M j := by
   by_cases h : 2 ≤ j
-  · rw [crossCap,if_pos h,ArchiveLeading.projection,if_pos h]
+  · rw [crossCap,ite_eq_left h,ArchiveLeading.projection,ite_eq_left h]
     let p : ℝ := (conj v*c g (j+1)).re
     let s : ℝ := LeadingEnergy.S (r^2/4) M j
     let b : ℝ := PowerMajorants.archiveP (j+1)

@@ -96,3 +96,5 @@ import Landau.CoverPhase
 import Landau.LeadingEnergy
 import Landau.TaylorSubstitution
 import Landau.InverseLogEnergy
+import Landau.ActualPairPanels
+import Landau.ActualPair103Bridge

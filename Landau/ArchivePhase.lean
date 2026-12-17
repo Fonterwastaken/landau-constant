@@ -10,7 +10,7 @@ open scoped ComplexConjugate
 noncomputable section
 
 /-- All frequencies use the original complex phase convention.
-A rotation or reflection changes the phase but never its norm. -/
+A ArchiveProbes.rotation or reflection changes the phase but never its norm. -/
 theorem mode_exp (j : ℕ) (t : ℝ) :
     mode j t = Complex.exp (((j:ℂ)*(t:ℂ))*Complex.I) := by
   unfold mode
@@ -123,9 +123,9 @@ theorem archive_angle {z : PairData} (M : PairModel z) (r t : ℝ) :
     fromArchive M (polar r t) =
       if M.p.arg < 0 then polar r ((Real.pi+z.h)-t)
       else polar r (t-(Real.pi+z.h)) := by
-  have hrot : star (rotation z) = Complex.exp (((-(Real.pi+z.h):ℝ):ℂ)*Complex.I) := by
+  have hrot : star (ArchiveProbes.rotation z) = Complex.exp (((-(Real.pi+z.h):ℝ):ℂ)*Complex.I) := by
     calc
-      _ = star (polar 1 (Real.pi+z.h)) := by simp [rotation,polar]
+      _ = star (polar 1 (Real.pi+z.h)) := by simp [ArchiveProbes.rotation,polar]
       _ = polar 1 (-(Real.pi+z.h)) := star_polar _ _
       _ = _ := by simp [polar]
   unfold fromArchive
@@ -159,14 +159,14 @@ theorem archive_cap {z : PairData} (M : PairModel z) (r K T l : ℝ)
   by_cases h : M.p.arg < 0
   · have hh (t : ℝ) : observation M r K t = original M r K (c-t) := by
       unfold observation original
-      rw [archive_angle,if_pos h]
+      rw [archive_angle,ite_eq_left h]
     simp_rw [hh]
     rw [reflected _ hper l c j v]
     apply hcap
     rwa [Complex.norm_conj,norm_mul,mode_norm,mul_one]
   · have hh (t : ℝ) : observation M r K t = original M r K (t-c) := by
       unfold observation original
-      rw [archive_angle,if_neg h]
+      rw [archive_angle,ite_eq_right h]
     simp_rw [hh]
     rw [shifted _ hper l c j v]
     apply hcap
@@ -189,7 +189,7 @@ theorem real_phase (j : ℕ) (hj : 0 < j) (c s t : ℝ) :
   simp only [W,show j≠0 by omega,ite_false,TerminalPanels.phaseWeight,
     Complex.mul_re,Complex.mul_im,Complex.sub_re,Complex.sub_im,
     Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
-    mul_zero,zero_mul,sub_zero,add_zero,mul_one,zero_add,hre,him]
+    mul_zero,sub_zero,add_zero,mul_one,hre,him]
   ring
 
 theorem real_phase_norm (c s : ℝ) (h : c^2+s^2=1) :

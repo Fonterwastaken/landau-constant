@@ -10,6 +10,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   uniformization:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [geometry, arithmetic]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -29,16 +33,17 @@ jobs:
       - name: Archive rational arc receipts
         uses: actions/upload-artifact@v4
         with:
-          name: r179-grid
+          name: r179-grid-${{ matrix.target }}
           path: /tmp/r179-grid.json
           if-no-files-found: error
       - run: python3 research/r182_pair_receipts.py --output /tmp/r182-pair-receipts.json
       - name: Archive actual pair receipt data
         uses: actions/upload-artifact@v4
         with:
-          name: r182-pair-receipts
+          name: r182-pair-receipts-${{ matrix.target }}
           path: /tmp/r182-pair-receipts.json
           if-no-files-found: error
+      - run: python3 research/r185_emit_pair_checks.py /tmp/r182-pair-receipts.json /tmp/r185-lean
       - name: Install elan
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -51,17 +56,41 @@ jobs:
           test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = 1f9b4414105d86e487a4ac4c3d3397076a44d0d2
       - run: lake exe cache get
       - run: python3 scripts/port_uniformization_435.py
-      - run: lake build Landau.ArchiveCellReceipt
+      - if: matrix.target == 'geometry'
+        run: lake build Landau.ArchivePairLeaf
       - name: Audit isolated geometry theorems (not a release gate)
+        if: matrix.target == 'geometry'
         run: |
           set -euo pipefail
-          printf '%s\n' 'import Landau.ArchiveCellReceipt' '#print axioms Landau.ArchivePhase.shifted' '#print axioms Landau.ArchivePhase.reflected' '#print axioms Landau.ArchivePhase.archive_cap' '#print axioms Landau.ArchivePhase.real_phase' '#print axioms Landau.ArchiveOrdinaryLeaf.arc_sound' '#print axioms Landau.ArchiveOrdinaryLeaf.fourier_excludes' '#print axioms Landau.ArchiveOrdinaryLeaf.plain_excludes' '#print axioms Landau.ArchiveCellReceipt.cos_sound' '#print axioms Landau.ArchiveCellReceipt.point_sound' '#print axioms Landau.ArchiveCellReceipt.pair_sound' > AuditR180.lean
+          printf '%s\n' 'import Landau.ArchivePairLeaf' '#print axioms Landau.ArchivePairLeaf.minorant' '#print axioms Landau.ArchivePairLeaf.excludes' '#print axioms Landau.ArchivePhase.shifted' '#print axioms Landau.ArchivePhase.reflected' '#print axioms Landau.ArchivePhase.archive_cap' '#print axioms Landau.ArchivePhase.real_phase' '#print axioms Landau.ArchiveOrdinaryLeaf.arc_sound' '#print axioms Landau.ArchiveOrdinaryLeaf.fourier_excludes' '#print axioms Landau.ArchiveOrdinaryLeaf.plain_excludes' '#print axioms Landau.ArchiveCellReceipt.cos_sound' '#print axioms Landau.ArchiveCellReceipt.point_sound' '#print axioms Landau.ArchiveCellReceipt.pair_sound' > AuditR180.lean
           lake env lean -DwarningAsError=true AuditR180.lean | tee axioms-r180.log
           python3 - <<'PY'
           import re
           s=open('axioms-r180.log').read()
-          for n in ('ArchivePhase.shifted','ArchivePhase.reflected','ArchivePhase.archive_cap','ArchivePhase.real_phase','ArchiveOrdinaryLeaf.arc_sound','ArchiveOrdinaryLeaf.fourier_excludes','ArchiveOrdinaryLeaf.plain_excludes','ArchiveCellReceipt.cos_sound','ArchiveCellReceipt.point_sound','ArchiveCellReceipt.pair_sound'):
+          for n in ('ArchivePhase.shifted','ArchivePhase.reflected','ArchivePhase.archive_cap','ArchivePhase.real_phase','ArchiveOrdinaryLeaf.arc_sound','ArchiveOrdinaryLeaf.fourier_excludes','ArchiveOrdinaryLeaf.plain_excludes','ArchiveCellReceipt.cos_sound','ArchiveCellReceipt.point_sound','ArchiveCellReceipt.pair_sound','ArchivePairLeaf.minorant','ArchivePairLeaf.excludes'):
               m=re.search(r"'Landau\."+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m is not None, n
               assert set(x.strip() for x in m[1].split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, m[1]
+          PY
+      - if: matrix.target == 'arithmetic'
+        run: lake build Landau.ReflectiveProfile Landau.ReflectiveScore
+      - name: Check concrete pair channel, cell and score arithmetic in kernel
+        if: matrix.target == 'arithmetic'
+        run: |
+          set -euo pipefail
+          for f in /tmp/r185-lean/*.lean; do
+            lake env lean -DwarningAsError=true "$f" | tee -a /tmp/r185-axioms.log
+          done
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r185-axioms.log').read()
+          rows=re.findall(r"'(Landau\.R185\.[^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s)
+          names=[n for n,_ in rows]
+          assert len(names)==len(set(names)), 'duplicate axiom receipt'
+          assert sum(n.endswith('_checked') and '.Channels.' in n for n in names)==5
+          assert sum(n.endswith('_checked') and '.Cells' in n for n in names)==2669
+          assert sum(n.endswith('.score_checked') for n in names)==20
+          for name,axioms in rows:
+              assert set(x.strip() for x in axioms.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, (name,axioms)
+          print('R185 kernel arithmetic PASS: 5 channels, 2669 cells, 20 scores')
           PY

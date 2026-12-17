@@ -121,7 +121,7 @@ theorem cross_bound (g : ℂ → ℂ) (r M : ℝ) (hr : 0 < r)
     change r^j*((j:ℝ)+1+2*s)*p ≤ r^j*b*((j:ℝ)+1+2*|s|)
     calc
       _ ≤ |r^j*((j:ℝ)+1+2*s)*p| := le_abs_self _
-      _ = r^j*|(j:ℝ)+1+2*s|*|p| := by
+      _ = r^j*|(j:ℝ)+1+2*s| * |p| := by
         rw [abs_mul,abs_mul,abs_of_nonneg (pow_nonneg hr.le _)]
       _ ≤ r^j*((j:ℝ)+1+2*|s|)*b :=
         mul_le_mul (mul_le_mul_of_nonneg_left hs (pow_nonneg hr.le _))
@@ -198,6 +198,56 @@ theorem ordinary (g : ℂ → ℂ) (a r M : ℝ)
   calc
     _ ≤ _ := hcap
     _ ≤ _ := by linarith only [hcross]
+
+/-- Only four inverse powers can have positive remainder. -/
+def four (B : Fin 4 → ℝ) (k : ℕ) : ℝ :=
+  if h : k < 4 then B ⟨k,h⟩ else 0
+
+theorem four_summable (B : Fin 4 → ℝ) :
+    Summable (fun k : ℕ => four B k/((k:ℝ)+1)) := by
+  apply (summable_nat_add_iff 4).mp
+  have he : (fun k : ℕ => four B (k+4)/(((k+4:ℕ):ℝ)+1)) = fun _ => 0 := by
+    funext k
+    simp [four,show ¬k+4<4 by omega]
+  rw [he]
+  exact summable_zero
+
+theorem four_total (B : Fin 4 → ℝ) :
+    (∑' k : ℕ, four B k/((k:ℝ)+1)) = B 0+B 1/2+B 2/3+B 3/4 := by
+  have h := (four_summable B).sum_add_tsum_nat_add 4
+  have he : (fun k : ℕ => four B (k+4)/(((k+4:ℕ):ℝ)+1)) = fun _ => 0 := by
+    funext k
+    simp [four,show ¬k+4<4 by omega]
+  rw [he,tsum_zero,add_zero] at h
+  norm_num [Finset.sum_range_succ,four] at h
+  linarith only [h]
+
+/-- End of the ordinary analytic reduction. Four checked finite
+certificates suffice; the infinite remaining powers are nonpositive. -/
+theorem ordinary_four (g : ℂ → ℂ) (a r M : ℝ)
+    (hr : 0 < r) (hra : r < a) (hr1 : r < 1) (hM : 0 < M) (hM28 : M ≤ 28)
+    (hg : DifferentiableOn ℂ g (ball 0 a))
+    (hm : MapsTo g (ball 0 a) (ball 0 1)) (hg0 : g 0 = 0)
+    (hn : ∀ w ∈ ball (0:ℂ) a, deriv g w ≠ 0)
+    (hg1 : c g 1 = 1/2) (hg2 : c g 2 = 0)
+    (hp : ∀ i ≤ 6, ‖c g i‖ ≤ PowerMajorants.archiveP i)
+    (j : ℕ) (hj : j ≤ 3) (v : ℂ) (hv : ‖v‖ ≤ 1)
+    (hE : Continuous (energy g r M))
+    (B : Fin 4 → ℝ)
+    (hTail : ∀ k : Fin 4,
+      (∑' n : ℕ, InversePowerEnergy.modeTerm g r M j v k.val (n+(k.val+2))) ≤ B k) :
+    (∫ t in (0:ℝ)..2*Real.pi, energy g r M t*WeightedQuadratic.W j v t) ≤
+      2*Real.pi*(base r M+(B 0+B 1/2+B 2/3+B 3/4)+crossCap r M j) := by
+  have hAll (k : ℕ) :
+      (∑' n : ℕ, InversePowerEnergy.modeTerm g r M j v k (n+(k+2))) ≤ four B k := by
+    by_cases hk : k < 4
+    · simpa only [four,dif_pos hk] using hTail ⟨k,hk⟩
+    · simpa only [four,dif_neg hk] using
+        ArchiveEnergyTail.beyond_four g a r M hr hra hM hM28 hg k j (by omega) hj v hv
+  have h := ordinary g a r M hr hra hr1 hM hg hm hg0 hn hg1 hg2 hp j hj v hv hE
+    (four B) (four_summable B) hAll
+  rw [four_total] at h
+  exact h
 
 end
 end Landau.ArchiveEnergyCap

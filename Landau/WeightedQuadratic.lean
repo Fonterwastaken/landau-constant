@@ -52,7 +52,9 @@ theorem plain (F : ℂ → ℂ) (a r : ℝ)
   simp only [Nat.add_zero,one_mul,mode,pow_zero,Complex.one_re,mul_one] at h
   convert h using 1
   funext n
-  rw [mul_assoc,Complex.mul_conj',← Complex.ofReal_pow]
+  rw [show ((2*Real.pi:ℝ):ℂ)*X F r n*conj (X F r n) =
+    ((2*Real.pi:ℝ):ℂ)*(X F r n*conj (X F r n)) by ring,
+    Complex.mul_conj',← Complex.ofReal_pow]
   simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
 
 /-- Exact weighted Parseval for the holomorphic function itself.
@@ -70,8 +72,19 @@ theorem weighted (F : ℂ → ℂ) (a r : ℝ)
   have hc := (circle_continuous F r hr (hF.mono (closedBall_subset_ball hra))).norm.pow 2
   have hv : Continuous (fun t => (v*mode j t).re) :=
     Complex.continuous_re.comp (continuous_const.mul (mode_continuous j))
-  rw [← intervalIntegral.integral_add (hc.intervalIntegrable _ _)
-    ((hc.mul hv).intervalIntegrable _ _)] at h
+  have hi : (∫ t in (0:ℝ)..2*Real.pi, ‖F (circleMap 0 r t)‖^2*W j v t) =
+      (∫ t in (0:ℝ)..2*Real.pi, ‖F (circleMap 0 r t)‖^2) +
+      (∫ t in (0:ℝ)..2*Real.pi, ‖F (circleMap 0 r t)‖^2*(v*mode j t).re) := by
+    calc
+      _ = ∫ t in (0:ℝ)..2*Real.pi, (‖F (circleMap 0 r t)‖^2 +
+          ‖F (circleMap 0 r t)‖^2*(v*mode j t).re) := by
+        congr 1
+        funext t
+        simp only [W,hj,ite_false]
+        ring
+      _ = _ := intervalIntegral.integral_add (hc.intervalIntegrable _ _)
+        ((hc.mul hv).intervalIntegrable _ _)
+  rw [hi]
   convert h using 1
   · funext n
     simp only [hj,ite_false]
@@ -79,11 +92,7 @@ theorem weighted (F : ℂ → ℂ) (a r : ℝ)
       ((2*Real.pi:ℝ):ℂ)*(v*X F r n*conj (X F r (n+j))) by ring]
     simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
     ring
-  · congr 1
-    funext t
-    simp only [W,hj,ite_false]
-    ring
-
+  
 /-- The derivative introduces the exact n/r factor in the
 scaled Taylor coefficients. This supplies the n(n+j)/M part
 of the energy form after reindexing. -/
@@ -91,6 +100,8 @@ theorem derivative_X (F : ℂ → ℂ) (r : ℝ) (hr : 0 < r) (n : ℕ) :
     X (deriv F) r n = (((n:ℂ)+1)/(r:ℂ))*X F r (n+1) := by
   have hr' : (r:ℂ) ≠ 0 := by exact_mod_cast hr.ne'
   unfold X
+  change (r:ℂ)^n * TaylorAlgebra.c (deriv F) n =
+    (((n:ℂ)+1)/(r:ℂ))*((r:ℂ)^(n+1)*TaylorAlgebra.c F (n+1))
   rw [TaylorAlgebra.derivative,pow_succ]
   field_simp [hr']
 

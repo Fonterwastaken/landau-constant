@@ -32,6 +32,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: python3 -m pip install numpy
       - run: python3 research/export_slab20_transcripts.py --start ${{ matrix.start }} --end ${{ matrix.end }} --output out/trace.json
+      - name: Independently verify final transcript trees and exact score arithmetic
+        run: |
+          python3 research/audit_slab20_caps.py
+          python3 research/audit_slab20_transcripts.py --start ${{ matrix.start }} --end ${{ matrix.end }} --input out/trace.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

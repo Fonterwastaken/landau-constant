@@ -9,6 +9,7 @@ from math import isqrt
 from pathlib import Path
 import argparse, hashlib, json
 import numpy as np
+import r182_pair_receipts as base
 from r182_pair_receipts import T,DS,RS,CS,FS,BS,A0,A1,R,PIN,req,floor,ceil,channel,cell,radii
 from r179_grid_arc_receipts import endpoint,PI_LO
 from r28_fast_table import table
@@ -42,6 +43,36 @@ def score(values,caps,count):
         if margin>0:
             return dict(j=j,root=Q(root,scale),cap=Q(caps[j]),w=Q(wt,FS),margin=margin)
     return None
+
+def shorten_series(rows,channels,shared):
+    """Regenerate, never round down, every selected finite-series receipt.
+    The original score values, distance upper bounds and channel cap stay fixed.
+    A failure is fatal, not silently replaced by an unchecked approximation.
+    """
+    precisions={0:56,2:64,3:56}
+    new_channels=list(channels)
+    new_cells={}
+    try:
+        for k,(rs,M,_) in enumerate(rows):
+            base.N=precisions.get(k,160)
+            base.logs.cache_clear()
+            old=channels[k]
+            ch=base.channel(Q(rs),M)
+            req(all(ch[x]==old[x] for x in ("K","top","dmin","eTop")),("changed channel",k))
+            new_channels[k]=ch
+            for key,ce in shared.items():
+                a,idx=key.split(":")
+                if int(a)!=k:continue
+                tick=ce["v"]*BS
+                req(tick.denominator==1,"integer profile tick")
+                fresh=base.cell(ch,0 if idx=="zero" else int(idx),int(tick))
+                req(fresh["D"]==ce["D"] and fresh["v"]==ce["v"],("changed cell",key))
+                new_cells[key]=fresh
+        req(new_cells.keys()==shared.keys(),"all shared receipts retained")
+        return new_channels,new_cells
+    finally:
+        base.N=160
+        base.logs.cache_clear()
 
 def main():
     parser=argparse.ArgumentParser()
@@ -100,6 +131,8 @@ def main():
     total=sum(x["N"] for x in data)
     req(total==20992 and len(shared)==3419,"independent reproduction count")
     req(all(x["score"]["margin"]>0 for x in data),"strict score")
+    channels,shared=shorten_series(rows,channels,shared)
+    print('R192: every original lower profile tick and distance preserved; precisions', [x['precision'] for x in channels],flush=True)
     out=dict(channels=channels,energy_bounds=rows,cells=shared,records=data,T=T,FS=FS,BS=BS,CS=CS,RS=RS)
     args.output.write_text(json.dumps(out,default=str,separators=(",",":"))+"\n")
     print("R188 PASS: 20/20 pair records; 20992 panels; 3419 shared cells.")

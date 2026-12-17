@@ -83,7 +83,7 @@ theorem quadratic_cap (L : ℂ → ℂ) (h : ArchivedAnalyticCaps.Envelope L)
       field_simp [hd.ne']
       ring
     rw [hfrac] at hl
-    exact (mul_le_mul_iff_left₀ (sq_pos_of_pos ht)).mp (hcap.trans hl)
+    exact (mul_le_mul_iff_left₀ (sq_pos_of_pos ht)).mp (by simpa only [mul_comm] using hcap.trans hl)
   have hlim1 : Tendsto (fun t : ℝ => ‖a‖+t*B t) (𝓝[>] 0) (𝓝 ‖a‖) := by
     have hc := (continuousAt_const.add (continuousAt_id.mul hB)).tendsto
     simpa using hc.mono_left nhdsWithin_le_nhds

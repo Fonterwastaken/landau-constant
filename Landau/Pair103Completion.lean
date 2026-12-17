@@ -82,9 +82,9 @@ theorem archive_angle {z : PairData} (M : PairModel z) (r t : ℝ) :
     fromArchive M (polar r (t-Real.pi/2)) =
       if M.p.arg < 0 then polar r ((Real.pi+z.h+Real.pi/2)-t)
       else polar r (t-(Real.pi+z.h+Real.pi/2)) := by
-  have hrot : star (rotation z) = Complex.exp (((-(Real.pi+z.h):ℝ):ℂ)*Complex.I) := by
+  have hrot : star (ArchiveProbes.rotation z) = Complex.exp (((-(Real.pi+z.h):ℝ):ℂ)*Complex.I) := by
     calc
-      _ = star (polar 1 (Real.pi+z.h)) := by simp [rotation,polar]
+      _ = star (polar 1 (Real.pi+z.h)) := by simp [ArchiveProbes.rotation,polar]
       _ = polar 1 (-(Real.pi+z.h)) := star_polar _ _
       _ = _ := by simp [polar]
   unfold fromArchive

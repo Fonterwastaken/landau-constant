@@ -85,7 +85,7 @@ theorem diagonal_summable (k : ℕ) (M : ℝ) (x : ℕ → ℝ)
 /-- The absolute mixed term is summable: apply Young once to the
 unweighted factors and once to the degree-weighted factors. -/
 theorem edge_summable (k j : ℕ) (M : ℝ) (x u : ℕ → ℝ)
-    (hM : 0 < M) (hx : ∀ n, 0 ≤ x n)
+    (hM : 0 < M) (_hx : ∀ n, 0 ≤ x n)
     (hu : ∀ n, |u n| ≤ x n*x (n+j))
     (h0 : Summable (fun n => (x n)^2))
     (h2 : Summable (fun n : ℕ => (((k+n:ℕ):ℝ)*x n)^2)) :
@@ -157,7 +157,7 @@ theorem left_summable (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
     _ = (a/(2*b)+a^2/(2*M))*(x n)^2 := by
       field_simp [hM.ne',hb.ne'] <;> ring
     _ ≤ (1/2+a^2/(2*M))*(x n)^2 :=
-      mul_le_mul_of_nonneg_right (add_le_add_right hsmall _) (sq_nonneg _)
+      mul_le_mul_of_nonneg_right (by linarith only [hsmall]) (sq_nonneg _)
     _ = _ := by ring
 
 /-- Right endpoint of the high-edge transfer. Positive starting
@@ -204,7 +204,7 @@ theorem right_summable (k j : ℕ) (M : ℝ) (x : ℕ → ℝ)
     _ = (b/(2*a)+b^2/(2*M))*(x (n+j))^2 := by
       field_simp [hM.ne',ha0.ne'] <;> ring
     _ ≤ (b^2/2+b^2/(2*M))*(x (n+j))^2 :=
-      mul_le_mul_of_nonneg_right (add_le_add_right hsmall _) (sq_nonneg _)
+      mul_le_mul_of_nonneg_right (by linarith only [hsmall]) (sq_nonneg _)
     _ = _ := by ring
 
 /-- Instantiate all four summability hypotheses in R133 with the

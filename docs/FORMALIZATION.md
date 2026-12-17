@@ -145,3 +145,17 @@ R144 and R145 remain experimental branches: actual polar panel and witness seman
 - [R147 integrated 4.35 branch](https://github.com/Fonterwastaken/landau-constant/tree/r147-integrated-435) brings the R132 construction and main's later modules together with weighted Fourier and generic grid modules. The dependency revisions and existing source/axiom checks remain pinned.
 - R148 adds `WeightedEnergyForm.numerator`, aligning the nonconstant function and derivative Fourier series and deriving weights 1-n²/M and 1-n(n+j)/M without changing the phase. This is a candidate theorem, not yet a verified receipt. [Combined build and axiom audit](https://github.com/Fonterwastaken/landau-constant/actions/runs/50079687718).
 - Remaining: specialize the numerator to each actual inverse power, establish absolute summability and low-mode majorants for the tail reduction, assemble sharp channel caps, check actual outward profiles/geometry and all terminal transcripts, then prove TerminalObligation and pass the exact final gate. No unconditional new lower bound or exact-value result is claimed here.
+
+### R149–R150 analytic energy and archive inventory — 17 December 2026
+
+Verified receipts:
+- [R137](https://github.com/Fonterwastaken/landau-constant/actions/runs/50078994534): kernel and standard axioms PASS for `SecondMoment.quadratic_cap`.
+- [R143](https://github.com/Fonterwastaken/landau-constant/actions/runs/50079081989): generic GridPanels and ArchiveGrid plus all 2049 generated first-quadrant cosine endpoints and geometry bounds, kernel and standard axiom audit PASS on 4.34.
+- R139 advanced to ActualInverseJets; the second-coefficient equality and rational-cast elaboration failures were repaired without modifying the statement. [New separate CI](https://github.com/Fonterwastaken/landau-constant/actions/runs/50095947731).
+- R147/R148 combined 4.35 build failed at an unused tactic in ActualPair103 and at Fourier numerator elaboration (natural index inference, continuity and integral factor types). Candidate repairs committed.
+- R149 adds `InversePowerEnergy.nested` to specialize the weighted numerator to all actual inverse powers, with the original phase and no exchange of nested sums.
+- R150 adds `FourierTailInputs.actual_remainder`: candidate derivation of the four R133 summability hypotheses from ordinary and derivative Parseval and Young bounds on the signed edge and both endpoints. These two new modules have NOT yet passed kernel verification. [Combined CI, revision c2821b8c10f92070e1348ec2a797ce2e4860c4450dcf46de78baaa2a3324f455](https://github.com/Fonterwastaken/landau-constant/actions/runs/50097059683).
+
+Full archive inventory from the 21 actual cover.json files: p=744; z=2313; q/p=16; q/c=65; q/w=3213; w=2655; m=72; d=1753; a=26; c=330; f=27; i=6; v=37. Total 11257, matching the frozen manifest. Method counts: r51=7, r46=5, r41=2, r36=7. This counts outer terminal records, not semantic leaf theorems or proof completion. The six i records are radial infeasibility; p/q-p are pair tests; w/v/c/q-w/q-c are witness tests; z/m/a/d use catalog/multi/conditional/direct replay; f invokes the fine-grid replay. All must retain actual witness and panel semantics. Slab 20 ordinary-score-only transcript simplification does not establish that the other slabs avoid directional or half scores.
+
+Release remains HOLD. No unconditional terminal theorem, archive-wide real semantic checker, sharp cap assembly, or integrated PASS at the new revision. The exact-value problem is a separate open research objective.

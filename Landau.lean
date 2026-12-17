@@ -118,3 +118,5 @@ import Landau.FourierTailInputs
 import Landau.PowerMajorants
 import Landau.Pair103Scalar
 import Landau.Pair103Energy
+
+import Landau.Pair103Sum

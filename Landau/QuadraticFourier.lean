@@ -51,7 +51,7 @@ theorem absolute (F : ℂ → ℂ) (a r : ℝ)
   calc
     _ ≤ r^n*(B/s^n) := mul_le_mul_of_nonneg_left hcoef (pow_nonneg hr.le _)
     _ = B*(r^n/s^n) := by ring
-    _ = B*(r/s)^n := by rw [div_pow]
+    _ = B*(r/s)^n := congrArg (B * ·) (div_pow r s n).symm
 
 theorem series (F : ℂ → ℂ) (a r : ℝ)
     (hr : 0 < r) (hra : r < a) (hF : DifferentiableOn ℂ F (ball 0 a)) (t : ℝ) :

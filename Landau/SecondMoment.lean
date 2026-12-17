@@ -85,8 +85,9 @@ theorem quadratic_cap (L : ℂ → ℂ) (h : ArchivedAnalyticCaps.Envelope L)
     rw [hfrac] at hl
     exact (mul_le_mul_iff_left₀ (sq_pos_of_pos ht)).mp (by simpa only [mul_comm] using hcap.trans hl)
   have hlim1 : Tendsto (fun t : ℝ => ‖a‖+t*B t) (𝓝[>] 0) (𝓝 ‖a‖) := by
-    have hc := (continuousAt_const.add (continuousAt_id.mul hB)).tendsto
-    simpa using hc.mono_left nhdsWithin_le_nhds
+    have hc : ContinuousAt (fun t : ℝ => ‖a‖+t*B t) 0 :=
+      continuousAt_const.add (continuousAt_id.mul hB)
+    simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
   have hlim2 : Tendsto (fun t : ℝ => 1/(1-t^2)) (𝓝[>] 0) (𝓝 (1:ℝ)) := by
     have hc : ContinuousAt (fun t : ℝ => 1/(1-t^2)) 0 := by fun_prop (disch := norm_num)
     simpa using hc.tendsto.mono_left nhdsWithin_le_nhds

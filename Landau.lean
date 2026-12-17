@@ -105,3 +105,5 @@ import Landau.QuadraticFourier
 import Landau.WeightedQuadratic
 import Landau.GridPanels
 import Landau.ArchiveGrid
+
+import Landau.WeightedEnergyForm

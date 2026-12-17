@@ -125,7 +125,7 @@ theorem observation_continuous {z : PairData} (M : PairModel z) (i : Fin 21)
     · fun_prop
     · fun_prop
   have hρ : Continuous (fun t => M.metric.rho (w t)) :=
-    continuous_iff_continuousOn_univ.mpr
+    continuousOn_univ.mp
       (M.metric.continuous.comp hw.continuousOn (fun t _ => observation_mem M i hs r t hr hra))
   have hn (t : ℝ) : M.metric.rho (w t) ≠ 0 :=
     ne_of_gt (lt_of_lt_of_le zero_lt_one
@@ -158,7 +158,7 @@ theorem projection_identity (b θ : ℝ) (c : ℂ) :
     _ = _ := by
       calc
         _ = b^2-2*b*(c.re*Real.cos θ+c.im*Real.sin θ)+
-            (c.re^2+c.im^2)*((Real.cos θ)^2+(Real.sin θ)^2) := by rw [h,mul_one]
+            (c.re^2+c.im^2)*((Real.cos θ)^2+(Real.sin θ)^2) := by rw [h,mul_one]; ring
         _ = _ := by ring
 
 /-- Outward projection-root certificate for the SAME selected witness.

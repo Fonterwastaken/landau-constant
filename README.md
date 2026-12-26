@@ -71,3 +71,7 @@ The targeted global search and exact scalar replay (Actions [49675290511](https:
 ### R19–R20 checkpoint
 
 R19 full scalar-replayed cover reached 0.5155113250563542. R20 exact composite of completed global and focused replays reached **67582489376021233801421 / 131072000000000000000000 ≈ 0.5156134748536776**; all 444 roots, 51 below .516. Conditional on the original analytic proof; not an end-to-end Lean theorem. See [R20 status](research/R20_STATUS.md) and [analytical audit](research/R20_ANALYTIC_AUDIT.md). The nonlinear PDE experiment improves two fixed configurations but is not a universal bound.
+
+## Licensing
+
+Original project software and verification code: [Apache-2.0](LICENSE). Original project-authored research text, diagrams, and documentation for which the project controls rights: [CC BY 4.0](CONTENT-LICENSE.md). Third-party works and imported material retain their own licenses and attribution; see [NOTICE](NOTICE). Licensing is not independent validation or a publication-status change.
